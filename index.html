@@ -8,7 +8,7 @@
 <meta name="keywords" content="ИИ-смета, строительная смета, смета онлайн, составление смет, ФЕР, ТСН, автоматизация смет">
 <link rel="canonical" href="https://smetapro-app.github.io/">
 <meta name="yandex-verification" content="74c0b92b4966cb60" />
-<meta name="theme-color" content="#0B0D10">
+<meta name="theme-color" content="#08090C">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Smetapro">
 <meta property="og:title" content="Smetapro — смета за минуты, а не за неделю">
@@ -20,18 +20,18 @@
 <meta name="twitter:description" content="Смета за минуты, а не за неделю. Загрузите документы — получите готовый расчёт.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 :root{
-  --bg:#0B0D10;
-  --bg2:#111419;
-  --panel:#151A21;
-  --ink:#EAE6DC;
+  --bg:#08090C;
+  --bg2:#0E1116;
+  --panel:#12161D;
+  --ink:#EDE9DF;
   --muted:#9AA1AC;
   --gold:#C9A86A;
-  --gold-bright:#E3C98F;
+  --gold-bright:#EAD3A0;
   --gold-dim:rgba(201,168,106,.35);
-  --line:rgba(201,168,106,.18);
+  --line:rgba(201,168,106,.20);
   --hairline:rgba(234,230,220,.08);
 }
 *{margin:0;padding:0;box-sizing:border-box}
@@ -43,403 +43,224 @@ body{
   line-height:1.7;
   -webkit-font-smoothing:antialiased;
   overflow-x:hidden;
+  position:relative;
+}
+/* ambient premium glow layers */
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(800px 480px at 18% -8%, rgba(201,168,106,.12), transparent 65%),
+    radial-gradient(640px 420px at 88% 12%, rgba(201,168,106,.07), transparent 60%),
+    radial-gradient(1000px 640px at 50% 108%, rgba(201,168,106,.06), transparent 65%);
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
 }
 .mono{font-family:'JetBrains Mono',monospace}
-.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
-a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 ::selection{background:var(--gold-dim);color:#fff}
 
 /* ===== header ===== */
 header{
   position:sticky;top:0;z-index:20;
-  background:rgba(11,13,16,.82);
-  backdrop-filter:blur(14px);
-  -webkit-backdrop-filter:blur(14px);
+  background:rgba(8,9,12,.72);
+  backdrop-filter:blur(18px) saturate(140%);
+  -webkit-backdrop-filter:blur(18px) saturate(140%);
   border-bottom:1px solid var(--hairline);
 }
-.nav{display:flex;align-items:center;justify-content:space-between;height:76px}
+.nav{display:flex;align-items:center;justify-content:space-between;height:78px}
 .logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
 .logo-mark{
-  width:34px;height:34px;border:1px solid var(--gold-dim);border-radius:3px;
+  width:38px;height:38px;border:1px solid var(--gold-dim);border-radius:4px;
   display:grid;place-items:center;color:var(--gold);
-  font-family:'Cormorant Garamond',serif;font-weight:600;font-size:17px;
-  transition:transform .4s cubic-bezier(.2,.8,.2,1), box-shadow .4s;
+  font-family:'Cormorant Garamond',serif;font-weight:600;font-size:18px;
+  background:linear-gradient(145deg,rgba(201,168,106,.10),rgba(201,168,106,.02));
+  box-shadow:0 0 0 1px rgba(0,0,0,.3), 0 6px 18px -8px rgba(201,168,106,.4);
+  transition:transform .5s cubic-bezier(.2,.8,.2,1), box-shadow .5s;
 }
-.logo:hover .logo-mark{transform:rotate(-6deg) scale(1.08);box-shadow:0 0 20px -4px var(--gold-dim)}
-.logo-text{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:22px;letter-spacing:.04em}
+.logo:hover .logo-mark{transform:rotate(-8deg) scale(1.1);box-shadow:0 0 28px -4px rgba(201,168,106,.55)}
+.logo-text{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:24px;letter-spacing:.04em}
 .logo-text span{color:var(--gold)}
-.nav-links{display:flex;gap:36px;list-style:none}
-.nav-links a{
-  color:var(--muted);text-decoration:none;font-weight:500;font-size:13px;
-  letter-spacing:.12em;text-transform:uppercase;transition:color .25s;
-  position:relative;
+.nav-right{display:flex;align-items:center;gap:26px}
+.nav-link{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;transition:color .25s}
+.nav-link:hover{color:var(--gold)}
+.nav-cta{
+  text-decoration:none;font-weight:600;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--gold);border:1px solid var(--gold-dim);padding:10px 20px;border-radius:3px;
+  transition:all .3s;background:rgba(201,168,106,.05);
 }
-.nav-links a::after{
-  content:"";position:absolute;left:0;bottom:-6px;width:0;height:1px;
-  background:var(--gold);transition:width .35s cubic-bezier(.2,.8,.2,1);
+.nav-cta:hover{background:rgba(201,168,106,.12);border-color:var(--gold);box-shadow:0 0 24px -8px rgba(201,168,106,.5)}
+@media(max-width:720px){.nav-link{display:none}}
+
+/* ===== hero ===== */
+.hero{padding:130px 0 120px;text-align:center;position:relative}
+.hero .eyebrow{
+  display:inline-flex;align-items:center;gap:14px;
+  font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;
+  letter-spacing:.24em;text-transform:uppercase;color:var(--gold);
+  margin-bottom:30px;
 }
-.nav-links a:hover{color:var(--gold)}
-.nav-links a:hover::after{width:100%}
+.hero .eyebrow::before,.hero .eyebrow::after{content:"";width:44px;height:1px;background:linear-gradient(90deg,transparent,var(--gold-dim))}
+.hero .eyebrow::after{background:linear-gradient(90deg,var(--gold-dim),transparent)}
+h1{
+  font-family:'Cormorant Garamond',serif;font-weight:500;
+  font-size:clamp(42px,6.6vw,84px);line-height:1.05;
+  letter-spacing:-.01em;margin-bottom:26px;
+}
+h1 em{
+  font-style:italic;color:var(--gold);
+  text-shadow:0 0 44px rgba(201,168,106,.4);
+}
+.hero-sub{color:var(--muted);max-width:62ch;margin:0 auto 44px;font-size:17.5px}
+.hero-actions{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-bottom:56px}
 .btn{
-  display:inline-block;text-decoration:none;cursor:pointer;border:none;
-  font-family:'Manrope',sans-serif;font-weight:600;font-size:13px;
-  letter-spacing:.14em;text-transform:uppercase;
-  padding:14px 30px;transition:all .3s;
-  background:transparent;color:var(--gold);
-  border:1px solid var(--gold-dim);
-  position:relative;overflow:hidden;
+  display:inline-block;cursor:pointer;border:none;position:relative;overflow:hidden;
+  font-family:'Manrope',sans-serif;font-weight:600;font-size:14px;
+  letter-spacing:.14em;text-transform:uppercase;text-decoration:none;text-align:center;
+  padding:18px 38px;
+  background:linear-gradient(180deg,var(--gold-bright),var(--gold));
+  color:#0B0D10;border:1px solid rgba(255,255,255,.22);
+  box-shadow:0 14px 34px -12px rgba(201,168,106,.55), inset 0 1px 0 rgba(255,255,255,.4);
+  transition:transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s, filter .3s;
 }
 .btn::before{
   content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;
-  background:linear-gradient(105deg,transparent,rgba(227,201,143,.25),transparent);
-  transform:skewX(-20deg);transition:left .6s cubic-bezier(.2,.8,.2,1);
+  background:linear-gradient(105deg,transparent,rgba(255,255,255,.45),transparent);
+  transform:skewX(-20deg);transition:left .65s cubic-bezier(.2,.8,.2,1);
 }
 .btn:hover::before{left:130%}
-.btn:hover{border-color:var(--gold);color:var(--gold-bright);box-shadow:0 0 24px -6px var(--gold-dim)}
-.btn-solid{background:var(--gold);color:#0B0D10;border-color:var(--gold)}
-.btn-solid:hover{background:var(--gold-bright);color:#0B0D10;box-shadow:0 8px 32px -8px var(--gold-dim)}
-@media(max-width:820px){.nav-links{display:none}}
-
-/* ===== hero ===== */
-.hero{
-  position:relative;
-  padding:110px 0 90px;
-  background:
-    radial-gradient(ellipse 60% 50% at 75% 10%, rgba(201,168,106,.09), transparent 60%),
-    radial-gradient(ellipse 50% 40% at 15% 90%, rgba(201,168,106,.05), transparent 60%);
-  overflow:hidden;
+.btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 20px 44px -12px rgba(201,168,106,.65), inset 0 1px 0 rgba(255,255,255,.5);
+  filter:brightness(1.04);
 }
-.hero::before{
-  content:"";position:absolute;inset:0;
-  background:
-    linear-gradient(var(--hairline) 1px, transparent 1px),
-    linear-gradient(90deg, var(--hairline) 1px, transparent 1px);
-  background-size:72px 72px;
-  -webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 30%, #000 20%, transparent 75%);
-  mask-image:radial-gradient(ellipse 80% 70% at 50% 30%, #000 20%, transparent 75%);
+.btn:active{transform:translateY(0)}
+.btn[disabled]{opacity:.6;cursor:wait;transform:none}
+.btn-ghost{
+  background:rgba(201,168,106,.04);color:var(--gold);border:1px solid var(--gold-dim);
+  box-shadow:none;
 }
-.hero-glow{
-  position:absolute;width:560px;height:560px;border-radius:50%;
-  background:radial-gradient(circle, rgba(201,168,106,.10), transparent 65%);
-  pointer-events:none;transform:translate(-50%,-50%);
-  transition:opacity .5s;opacity:0;z-index:1;
+.btn-ghost:hover{
+  background:rgba(201,168,106,.10);box-shadow:0 0 28px -10px rgba(201,168,106,.45);
+  border-color:var(--gold);color:var(--gold-bright);
 }
-.particle{
-  position:absolute;border-radius:50%;pointer-events:none;z-index:1;
-  background:var(--gold);opacity:0;
-  animation:float linear infinite;
+.hero-stats{
+  display:flex;justify-content:center;gap:56px;flex-wrap:wrap;
+  padding-top:36px;border-top:1px solid var(--hairline);max-width:760px;margin:0 auto;
 }
-@keyframes float{
-  0%{transform:translateY(0) translateX(0);opacity:0}
-  10%{opacity:.5}
-  90%{opacity:.15}
-  100%{transform:translateY(-120px) translateX(24px);opacity:0}
+.hstat .n{
+  font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:600;color:var(--gold-bright);
+  display:block;line-height:1.1;
 }
-.hero-grid{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:72px;align-items:center;z-index:2}
-@media(max-width:960px){.hero-grid{grid-template-columns:1fr;gap:56px}}
-.eyebrow{
-  display:inline-flex;align-items:center;gap:12px;
-  font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;
-  letter-spacing:.22em;text-transform:uppercase;color:var(--gold);
-  margin-bottom:32px;
+.hstat .l{
+  font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--muted);
 }
-.eyebrow::before,.eyebrow::after{content:"";width:36px;height:1px;background:var(--gold-dim)}
-h1{
-  font-family:'Cormorant Garamond',serif;font-weight:500;
-  font-size:clamp(40px,5.4vw,68px);line-height:1.08;letter-spacing:-.01em;
-  margin-bottom:26px;
-}
-h1 em{font-style:italic;color:var(--gold)}
-@supports (-webkit-background-clip:text) or (background-clip:text){
-  h1 em{
-    background:linear-gradient(110deg,var(--gold) 20%,var(--gold-bright) 40%,#fff2d9 50%,var(--gold-bright) 60%,var(--gold) 80%);
-    background-size:220% 100%;
-    -webkit-background-clip:text;background-clip:text;
-    -webkit-text-fill-color:transparent;color:transparent;
-    animation:shimmer 4.5s ease-in-out infinite;
-  }
-}
-@keyframes shimmer{
-  0%,100%{background-position:0% 0}
-  50%{background-position:100% 0}
-}
-.hero p.lead{font-size:17px;color:var(--muted);max-width:50ch;margin-bottom:40px;font-weight:400}
-.hero-cta{display:flex;gap:16px;flex-wrap:wrap}
-.hero-note{margin-top:22px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--gold);letter-spacing:.06em}
-
-/* estimate card — signature */
-.estimate{
-  background:linear-gradient(160deg,var(--panel),#10131a);
-  border:1px solid var(--line);border-radius:4px;
-  box-shadow:0 40px 80px -32px rgba(0,0,0,.7), 0 0 0 1px rgba(0,0,0,.4);
-  font-family:'JetBrains Mono',monospace;font-size:13px;
-  position:relative;
-  transform-style:preserve-3d;
-  transition:transform .18s ease-out, box-shadow .3s;
-  will-change:transform;
-}
-.estimate:hover{box-shadow:0 50px 100px -32px rgba(0,0,0,.8), 0 0 40px -10px var(--gold-dim), 0 0 0 1px rgba(0,0,0,.4)}
-.estimate .sweep{
-  position:absolute;inset:0;pointer-events:none;z-index:1;
-  background:linear-gradient(115deg,transparent 42%,rgba(227,201,143,.12) 50%,transparent 58%);
-  background-size:300% 100%;
-  animation:sweep 5s ease-in-out infinite;
-}
-@keyframes sweep{
-  0%{background-position:120% 0}
-  55%,100%{background-position:-120% 0}
-}
-.estimate .topline{position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold-dim),transparent);z-index:2}
-.est-head{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;border-bottom:1px solid var(--hairline);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);position:relative;z-index:2}
-.est-head .stamp{
-  display:inline-block;color:var(--gold);border:1px solid var(--gold-dim);border-radius:2px;
-  padding:3px 10px;letter-spacing:.18em;transform:rotate(-2deg);
-  animation:stampIn .6s 1.2s cubic-bezier(.2,1.6,.4,1) backwards;
-}
-@keyframes stampIn{
-  from{transform:scale(2.2) rotate(-14deg);opacity:0}
-  to{transform:scale(1) rotate(-2deg);opacity:1}
-}
-table{width:100%;border-collapse:collapse;position:relative;z-index:2}
-td{padding:14px 24px;border-bottom:1px solid var(--hairline);color:#C9CFD8}
-td.num{text-align:right;color:var(--ink)}
-tbody tr{animation:rowIn .5s ease-out backwards}
-tbody tr:nth-child(1){animation-delay:.6s}
-tbody tr:nth-child(2){animation-delay:.72s}
-tbody tr:nth-child(3){animation-delay:.84s}
-tbody tr:nth-child(4){animation-delay:.96s}
-tbody tr:nth-child(5){animation-delay:1.08s}
-@keyframes rowIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
-tr.fill td{color:var(--gold-bright)}
-tr.fill .bar{display:inline-block;height:2px;border-radius:1px;background:linear-gradient(90deg,var(--gold),var(--gold-bright));margin-right:10px;vertical-align:middle}
-.est-total{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;background:rgba(201,168,106,.06);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);position:relative;z-index:2}
-.est-total b{font-size:19px;color:var(--gold-bright);letter-spacing:.02em;font-weight:500}
-.est-foot{padding:14px 24px;font-size:11px;letter-spacing:.1em;color:#5C6470;display:flex;justify-content:space-between;text-transform:uppercase;position:relative;z-index:2}
 
 /* ===== sections ===== */
 section{padding:110px 0;position:relative}
 section + section{border-top:1px solid var(--hairline)}
-.sec-label{
-  font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;
-  letter-spacing:.24em;text-transform:uppercase;color:var(--gold);
-  display:flex;align-items:center;gap:16px;margin-bottom:22px;
+.sec-head{text-align:center;max-width:640px;margin:0 auto 64px}
+.sec-eyebrow{
+  display:inline-flex;align-items:center;gap:12px;
+  font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:20px;
 }
-.sec-label::after{content:"";width:48px;height:1px;background:var(--gold-dim)}
+.sec-eyebrow::before,.sec-eyebrow::after{content:"";width:32px;height:1px;background:linear-gradient(90deg,transparent,var(--gold-dim))}
+.sec-eyebrow::after{background:linear-gradient(90deg,var(--gold-dim),transparent)}
 h2{
   font-family:'Cormorant Garamond',serif;font-weight:500;
-  font-size:clamp(30px,3.8vw,46px);line-height:1.15;margin-bottom:20px;
+  font-size:clamp(30px,4vw,46px);line-height:1.12;letter-spacing:-.01em;
 }
-h2 em{font-style:italic;color:var(--gold)}
-.sec-lead{color:var(--muted);max-width:58ch;margin-bottom:56px}
+h2 em{font-style:italic;color:var(--gold);text-shadow:0 0 30px rgba(201,168,106,.3)}
+.sec-head p{color:var(--muted);margin-top:14px}
 
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--hairline);border:1px solid var(--hairline)}
-@media(max-width:820px){.steps{grid-template-columns:1fr}}
-.step{background:var(--bg);padding:40px 34px;position:relative;transition:background .35s;overflow:hidden}
-.step::after{
-  content:"";position:absolute;top:0;left:0;width:2px;height:0;
-  background:linear-gradient(180deg,var(--gold),transparent);
-  transition:height .6s cubic-bezier(.2,.8,.2,1);
+/* how it works */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+@media(max-width:860px){.steps{grid-template-columns:1fr}}
+.step{
+  padding:40px 34px;border:1px solid var(--hairline);border-radius:6px;
+  background:linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,.008) 55%);
+  box-shadow:0 24px 60px -34px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.05);
+  position:relative;overflow:hidden;
+  transition:transform .4s cubic-bezier(.2,.8,.2,1), border-color .4s, box-shadow .4s;
 }
-.step:hover::after{height:100%}
-.step:hover{background:var(--bg2)}
-.step::before{
-  content:attr(data-n);
-  font-family:'Cormorant Garamond',serif;font-weight:500;font-style:italic;
-  font-size:52px;color:var(--gold-dim);display:block;margin-bottom:18px;line-height:1;
-  transition:color .35s, transform .5s cubic-bezier(.2,.8,.2,1);
+.step::before{content:"";position:absolute;top:0;left:12%;right:12%;height:1px;background:linear-gradient(90deg,transparent,var(--gold-dim),transparent)}
+.step:hover{transform:translateY(-6px);border-color:var(--line);box-shadow:0 30px 70px -30px rgba(0,0,0,.85), 0 0 40px -18px rgba(201,168,106,.35)}
+.step .n{
+  font-family:'Cormorant Garamond',serif;font-size:52px;font-weight:500;line-height:1;
+  color:var(--gold);opacity:.85;margin-bottom:18px;
 }
-.step:hover::before{color:var(--gold);transform:translateX(6px)}
 .step h3{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:23px;margin-bottom:10px}
-.step p{font-size:15px;color:var(--muted)}
+.step p{color:var(--muted);font-size:14.5px}
 
-.dark{background:var(--bg2)}
-.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--hairline);border:1px solid var(--hairline)}
-@media(max-width:960px){.feats{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:640px){.feats{grid-template-columns:1fr}}
-.feat{background:var(--bg2);padding:36px 30px;transition:background .35s;position:relative}
-.feat:hover{background:#181d25}
-.feat h3{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:22px;margin-bottom:8px;color:var(--ink)}
-.feat p{font-size:14.5px;color:var(--muted)}
-.feat .ico{
-  font-size:20px;margin-bottom:20px;display:inline-grid;place-items:center;
-  width:48px;height:48px;border:1px solid var(--line);border-radius:3px;
-  background:rgba(201,168,106,.05);
-  transition:transform .5s cubic-bezier(.2,1.4,.4,1), box-shadow .4s, border-color .4s;
+/* estimate preview */
+.est{max-width:780px;margin:0 auto;border:1px solid var(--line);border-radius:6px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,.006) 55%);
+  box-shadow:0 30px 80px -34px rgba(0,0,0,.85), 0 0 60px -28px rgba(201,168,106,.28);
 }
-.feat:hover .ico{transform:translateY(-6px) scale(1.1) rotate(-4deg);box-shadow:0 12px 28px -8px var(--gold-dim);border-color:var(--gold-dim)}
+.est-head{padding:22px 24px;border-bottom:1px solid var(--hairline);display:flex;justify-content:space-between;align-items:center}
+.est-head .t{font-family:'Cormorant Garamond',serif;font-size:21px}
+.est-head .mono{font-size:11px;color:var(--gold);letter-spacing:.1em}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);text-align:left;padding:14px 24px;border-bottom:1px solid var(--hairline);font-weight:500}
+th.num{text-align:right}
+td{padding:14px 24px;border-bottom:1px solid var(--hairline);color:#C9CFD8}
+td.num{text-align:right;color:var(--ink)}
+tbody tr{transition:background .3s}
+tbody tr:hover{background:rgba(201,168,106,.04)}
+tr.fill td{color:var(--gold-bright)}
+tr.fill .bar{display:inline-block;height:2px;border-radius:1px;background:linear-gradient(90deg,var(--gold),var(--gold-bright));margin-right:10px;vertical-align:middle}
+.est-total{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;background:rgba(201,168,106,.06);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.est-total b{font-size:20px;color:var(--gold-bright);letter-spacing:.02em;font-weight:500}
+.est-foot{padding:14px 24px;font-size:11px;letter-spacing:.1em;color:#565E6B;display:flex;justify-content:space-between;text-transform:uppercase}
 
-/* ===== examples ===== */
-.examples{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
-@media(max-width:820px){.examples{grid-template-columns:1fr}}
-.example{
-  border:1px solid var(--hairline);border-radius:4px;
-  background:var(--panel);padding:28px 26px;
-  font-family:'JetBrains Mono',monospace;font-size:12px;
-  transition:border-color .35s, transform .35s, box-shadow .35s;
+/* ===== cta form ===== */
+.cta{max-width:640px;margin:0 auto;text-align:center}
+.cta h2{margin-bottom:10px}
+.cta > p{color:var(--muted);margin-bottom:40px}
+.lead-form{
+  display:grid;gap:20px;text-align:left;
+  padding:42px 38px 36px;
+  border:1px solid var(--hairline);border-radius:6px;
+  background:linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,.008) 55%);
+  box-shadow:0 24px 60px -30px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.05);
   position:relative;overflow:hidden;
 }
-.example::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold-dim),transparent)}
-.example:hover{border-color:var(--gold-dim);transform:translateY(-6px);box-shadow:0 24px 48px -24px rgba(0,0,0,.7)}
-.example .ex-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-size:10px}
-.example .ex-head .badge{color:var(--gold);border:1px solid var(--gold-dim);border-radius:2px;padding:2px 8px}
-.example h3{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:20px;margin-bottom:6px;letter-spacing:0}
-.example .ex-sub{color:#5C6470;font-size:11px;margin-bottom:16px}
-.example .ex-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--hairline);color:#C9CFD8}
-.example .ex-total{display:flex;justify-content:space-between;padding-top:14px;color:var(--gold-bright);font-size:13px;letter-spacing:.08em}
-
-/* ===== testimonials ===== */
-.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
-@media(max-width:820px){.quotes{grid-template-columns:1fr}}
-.quote{
-  border:1px solid var(--hairline);border-radius:4px;
-  background:var(--panel);padding:34px 30px;position:relative;
-  transition:border-color .35s, transform .35s, box-shadow .35s;
-}
-.quote:hover{border-color:var(--gold-dim);transform:translateY(-6px);box-shadow:0 24px 48px -24px rgba(0,0,0,.7)}
-.quote::before{
-  content:"“";
-  font-family:'Cormorant Garamond',serif;font-size:96px;line-height:1;
-  color:var(--gold-dim);position:absolute;top:14px;right:24px;pointer-events:none;
-}
-.quote p{font-size:15px;color:#C9CFD8;margin-bottom:26px;position:relative}
-.quote .who{display:flex;align-items:center;gap:14px}
-.quote .ava{
-  width:44px;height:44px;border-radius:50%;flex-shrink:0;
-  display:grid;place-items:center;
-  font-family:'Cormorant Garamond',serif;font-weight:600;font-size:17px;color:#0B0D10;
-  background:linear-gradient(135deg,var(--gold-bright),var(--gold));
-}
-.quote .who b{display:block;font-weight:600;font-size:14.5px}
-.quote .who span{font-size:12px;color:var(--muted)}
-.quote .stars{color:var(--gold);letter-spacing:3px;font-size:12px;margin-bottom:14px}
-
-/* ===== pricing — premium ===== */
-.plans{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:28px;align-items:stretch;
-  padding:24px 0 8px;
-}
-@media(max-width:820px){.plans{grid-template-columns:1fr}}
-.plan{
-  background:var(--panel);border:1px solid var(--hairline);border-radius:6px;
-  padding:44px 36px 40px;display:flex;flex-direction:column;
-  transition:border-color .35s, transform .35s, box-shadow .35s;
-  position:relative;overflow:hidden;
-}
-.plan::after{
-  content:"";position:absolute;left:12%;right:12%;bottom:0;height:1px;
-  background:linear-gradient(90deg,transparent,var(--gold),transparent);
-  opacity:0;transition:opacity .4s;
-}
-.plan:hover{border-color:var(--gold-dim);transform:translateY(-10px);box-shadow:0 36px 72px -32px rgba(0,0,0,.8)}
-.plan:hover::after{opacity:1}
-.plan.hot{
-  background:linear-gradient(170deg,#1d2129,var(--panel) 70%);
-  border:1px solid transparent;
-  box-shadow:0 32px 64px -32px rgba(201,168,106,.22);
-}
-@media(min-width:821px){
-  .plan.hot{transform:scale(1.04)}
-  .plan.hot:hover{transform:scale(1.04) translateY(-10px)}
-}
-.plan.hot::before{
-  content:"";position:absolute;inset:0;border-radius:6px;padding:1px;
-  background:linear-gradient(160deg,var(--gold-bright),var(--gold-dim) 40%,transparent 70%);
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-  -webkit-mask-composite:xor;mask-composite:exclude;
-  pointer-events:none;
-}
-.plan .tag{
-  align-self:flex-start;font-family:'JetBrains Mono',monospace;font-size:10px;
-  letter-spacing:.2em;text-transform:uppercase;color:#0B0D10;
-  background:linear-gradient(90deg,var(--gold),var(--gold-bright));
-  padding:6px 14px;border-radius:2px;margin-bottom:20px;
-  box-shadow:0 8px 24px -8px var(--gold-dim);
-}
-.plan h3{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:27px}
-.price{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:46px;color:var(--gold-bright);margin:14px 0 2px;line-height:1.05;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.price small{font-family:'Manrope',sans-serif;font-weight:400;font-size:13px;color:var(--muted)}
-.price-was{font-family:'Manrope',sans-serif;font-size:13px;color:#5C6470;text-decoration:line-through;margin-bottom:4px}
-.plan ul{list-style:none;margin:28px 0 36px;flex:1}
-.plan li{font-size:14.5px;padding:10px 0;border-bottom:1px solid var(--hairline);color:#C9CFD8;display:flex;gap:12px;align-items:baseline}
-.plan li::before{
-  content:"✓";color:var(--gold);font-weight:700;font-size:13px;flex-shrink:0;
-}
-.plan .btn{width:100%;text-align:center}
-.plan .btn-solid{padding:16px 30px;font-size:14px}
-.trust-row{
-  display:flex;justify-content:center;gap:40px;flex-wrap:wrap;margin-top:44px;
-  font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;
-  text-transform:uppercase;color:#5C6470;
-}
-.trust-row span{display:inline-flex;align-items:center;gap:10px}
-.trust-row span::before{content:"◆";color:var(--gold-dim);font-size:8px}
-.save-note{
-  text-align:center;margin-top:26px;font-size:14px;color:var(--muted);
-}
-.save-note b{color:var(--gold-bright);font-weight:600}
-
-/* cta + form */
-.cta{
-  border:1px solid var(--line);border-radius:4px;padding:72px 48px;text-align:center;
-  background:
-    radial-gradient(ellipse 60% 80% at 50% 0%, rgba(201,168,106,.08), transparent 65%),
-    var(--bg2);
-  position:relative;overflow:hidden;
-}
-.cta::before{content:"";position:absolute;top:0;left:20%;right:20%;height:1px;background:linear-gradient(90deg,transparent,var(--gold-dim),transparent)}
-.cta h2{margin-bottom:16px}
-.cta > p{color:var(--muted);max-width:48ch;margin:0 auto 44px}
-.lead-form{max-width:480px;margin:0 auto;text-align:left;display:grid;gap:20px}
+.lead-form::before{content:"";position:absolute;top:0;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,var(--gold-dim),transparent)}
 .lead-form label{
   font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;
   color:var(--gold);letter-spacing:.16em;text-transform:uppercase;display:block;margin-bottom:8px;
 }
 .lead-form input,.lead-form textarea{
-  width:100%;padding:14px 16px;border-radius:2px;
+  width:100%;padding:15px 17px;border-radius:3px;
   border:1px solid var(--hairline);
-  background:rgba(255,255,255,.03);color:var(--ink);
+  background:rgba(0,0,0,.28);color:var(--ink);
   font-family:'Manrope',sans-serif;font-size:15px;
   transition:border-color .3s, box-shadow .3s, background .3s;
 }
-.lead-form input::placeholder,.lead-form textarea::placeholder{color:#5C6470}
-.lead-form input:focus,.lead-form textarea:focus{outline:none;border-color:var(--gold-dim);background:rgba(201,168,106,.04);box-shadow:0 0 0 3px rgba(201,168,106,.08)}
-.lead-form .btn{width:100%;background:var(--gold);color:#0B0D10;font-size:14px;padding:16px}
-.lead-form .btn:hover{background:var(--gold-bright)}
-.lead-form .btn[disabled]{opacity:.6;cursor:wait}
-.lead-note{text-align:center;font-size:12px;color:#5C6470;margin-top:2px}
+.lead-form input::placeholder,.lead-form textarea::placeholder{color:#565E6B}
+.lead-form input:focus,.lead-form textarea:focus{
+  outline:none;border-color:var(--gold-dim);background:rgba(201,168,106,.05);
+  box-shadow:0 0 0 4px rgba(201,168,106,.08), 0 0 24px -8px rgba(201,168,106,.4);
+}
+.lead-form .btn{width:100%;margin-top:4px}
+.lead-note{text-align:center;font-size:12px;color:#565E6B}
 
 /* footer */
-footer{border-top:1px solid var(--hairline);padding:40px 0;font-size:13px;color:#5C6470}
+footer{border-top:1px solid var(--hairline);padding:44px 0;font-size:13px;color:#565E6B;position:relative;z-index:1}
 .foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 .foot .mono{color:var(--gold);letter-spacing:.06em}
 
-/* motion */
-@keyframes grow{from{width:0}}
-.bar{animation:grow 1.4s .5s cubic-bezier(.2,.8,.2,1) backwards}
-@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
-.hero-copy>*{animation:rise .8s ease-out backwards}
-.hero-copy>*:nth-child(2){animation-delay:.12s}
-.hero-copy>*:nth-child(3){animation-delay:.24s}
-.hero-copy>*:nth-child(4){animation-delay:.36s}
-.estimate{animation:rise 1s .45s ease-out backwards}
-.reveal{opacity:0;transform:translateY(30px);transition:opacity .9s ease, transform .9s cubic-bezier(.2,.8,.2,1)}
-.reveal.in{opacity:1;transform:none}
-.reveal .step,.reveal .feat,.reveal .plan,.reveal .example,.reveal .quote{
-  opacity:0;transform:translateY(26px) scale(.98);
-  transition:opacity .7s ease, transform .7s cubic-bezier(.2,.8,.2,1);
-}
-.reveal.in .step,.reveal.in .feat,.reveal.in .plan,.reveal.in .example,.reveal.in .quote{opacity:1;transform:none}
-.reveal.in .step:nth-child(2),.reveal.in .feat:nth-child(2),.reveal.in .plan:nth-child(2),
-.reveal.in .example:nth-child(2),.reveal.in .quote:nth-child(2){transition-delay:.12s}
-.reveal.in .step:nth-child(3),.reveal.in .feat:nth-child(3),.reveal.in .plan:nth-child(3),
-.reveal.in .example:nth-child(3),.reveal.in .quote:nth-child(3){transition-delay:.24s}
-.reveal.in .feat:nth-child(4){transition-delay:.36s}
-.reveal.in .feat:nth-child(5){transition-delay:.48s}
-.reveal.in .feat:nth-child(6){transition-delay:.6s}
-@media(min-width:821px){
-  .reveal.in .plan.hot{transform:scale(1.04)}
-}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal,.reveal .step,.reveal .feat,.reveal .plan,.reveal .example,.reveal .quote{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.hero>*{animation:rise .9s cubic-bezier(.2,.8,.2,1) backwards}
+.hero>*:nth-child(2){animation-delay:.08s}
+.hero>*:nth-child(3){animation-delay:.16s}
+.hero>*:nth-child(4){animation-delay:.24s}
+.hero>*:nth-child(5){animation-delay:.32s}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -447,238 +268,102 @@ footer{border-top:1px solid var(--hairline);padding:40px 0;font-size:13px;color:
 <header>
   <div class="wrap nav">
     <a class="logo" href="/"><span class="logo-mark">См</span><span class="logo-text">Smeta<span>pro</span></span></a>
-    <ul class="nav-links">
-      <li><a href="#how">Процесс</a></li>
-      <li><a href="#features">Возможности</a></li>
-      <li><a href="#examples">Примеры</a></li>
-      <li><a href="#pricing">Тарифы</a></li>
-    </ul>
-    <a class="btn" href="/upload.html">Загрузить документы</a>
+    <div class="nav-right">
+      <a class="nav-link" href="#how">Как это работает</a>
+      <a class="nav-cta" href="/upload.html">Загрузить документы</a>
+    </div>
   </div>
 </header>
 
 <main>
-  <div class="hero" id="hero">
-    <div class="hero-glow" id="hero-glow"></div>
-    <div class="wrap hero-grid">
-      <div class="hero-copy">
-        <span class="eyebrow">ИИ-сметы · Москва</span>
-        <h1>Смета за минуты,<br>а не <em>за неделю</em></h1>
-        <p class="lead">Smetapro читает ваши чертежи, ведомости и ТЗ и сам составляет точную строительную смету. Загрузите документы — получите готовый расчёт с расценками.</p>
-        <div class="hero-cta">
-          <a class="btn btn-solid" href="/upload.html">Загрузить документы</a>
-          <a class="btn" href="#how">Как это работает</a>
-        </div>
-        <p class="hero-note">Первые 3 сметы — бесплатно, без карты</p>
-      </div>
-
-      <div class="estimate" id="estimate" role="img" aria-label="Пример сметы, составленной Smetapro">
-        <span class="sweep" aria-hidden="true"></span>
-        <span class="topline" aria-hidden="true"></span>
-        <div class="est-head"><span>Смета № 2026-114</span><span class="stamp">Проверено ИИ</span></div>
-        <table>
-          <tbody>
-            <tr><td>Кладка стен, кирпич 1.5</td><td class="num">2 480 м²</td></tr>
-            <tr class="fill"><td><span class="bar" style="width:64px"></span>Утепление фасада</td><td class="num">1 120 м²</td></tr>
-            <tr><td>Монолитный каркас</td><td class="num">860 м³</td></tr>
-            <tr class="fill"><td><span class="bar" style="width:40px"></span>Кровля, мягкая черепица</td><td class="num">540 м²</td></tr>
-            <tr><td>Чистовая отделка</td><td class="num">3 200 м²</td></tr>
-          </tbody>
-        </table>
-        <div class="est-total"><span>Итого</span><b id="est-total-num" data-target="18412640">0 ₽</b></div>
-        <div class="est-foot"><span>ФЕР · ТСН-2001 · ТЕР</span><span>готово · 4 мин</span></div>
-      </div>
+  <div class="hero wrap">
+    <span class="eyebrow">ИИ-СМЕТЫ · МОСКВА</span>
+    <h1>Смета за минуты,<br>а не за <em>неделю</em></h1>
+    <p class="hero-sub">Smetapro читает чертежи, ведомости объёмов и ТЗ — и сам составляет точную строительную смету с расценками ФЕР и ТСН. Первые 3 сметы бесплатно.</p>
+    <div class="hero-actions">
+      <a class="btn" href="/upload.html">Загрузить документы</a>
+      <a class="btn btn-ghost" href="#how">Как это работает</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat"><span class="n">мин</span><span class="l">вместо недели</span></div>
+      <div class="hstat"><span class="n">3</span><span class="l">сметы бесплатно</span></div>
+      <div class="hstat"><span class="n">ФЕР · ТСН</span><span class="l">расценки</span></div>
     </div>
   </div>
 
   <section id="how">
     <div class="wrap">
-      <p class="sec-label">01 · Процесс</p>
-      <h2>Три шага до <em>готовой сметы</em></h2>
-      <p class="sec-lead">Никаких таблиц вручную и звонков сметчикам. Сервис работает полностью сам — вы только загружаете и скачиваете.</p>
-      <div class="steps reveal">
-        <div class="step" data-n="01">
+      <div class="sec-head">
+        <span class="sec-eyebrow">Процесс</span>
+        <h2>Как это <em>работает</em></h2>
+        <p>Три шага от документа до готовой сметы — без ручного набора и лишних таблиц.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="n">1</div>
           <h3>Загрузите документы</h3>
-          <p>PDF, DWG, Excel, фото ведомостей — Smetapro понимает рабочие форматы стройки и достаёт объёмы работ сам.</p>
+          <p>Чертёж, ведомость объёмов, ТЗ или расчёт — PDF, DWG, DXF, Excel, CSV или фото.</p>
         </div>
-        <div class="step" data-n="02">
-          <h3>ИИ считает и проверяет</h3>
-          <p>Модель раскладывает работы по расценкам ФЕР и ТСН, считает материалы, проверяет расхождения с проектом.</p>
+        <div class="step">
+          <div class="n">2</div>
+          <h3>ИИ читает и разбирает</h3>
+          <p>Smetapro распознаёт объёмы, конструктивы и состав работ, соотносит их с расценками.</p>
         </div>
-        <div class="step" data-n="03">
-          <h3>Скачайте смету</h3>
-          <p>Готовый документ в Excel или PDF за несколько минут. Правки вносятся в один клик — пересчёт мгновенный.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="features" class="dark">
-    <div class="wrap">
-      <p class="sec-label">02 · Возможности</p>
-      <h2>Что умеет <em>Smetapro</em></h2>
-      <p class="sec-lead">Сервис создан для подрядчиков, застройщиков и сметных отделов, которым нужны быстрые и обоснованные расчёты.</p>
-      <div class="feats reveal">
-        <div class="feat"><span class="ico">📐</span><h3>Объёмы из чертежей</h3><p>Распознаёт планы и ведомости, извлекает объёмы работ без ручного пересчёта.</p></div>
-        <div class="feat"><span class="ico">🏛️</span><h3>Расценки ФЕР и ТСН</h3><p>Актуальные нормативные базы с учётом индексов по регионам.</p></div>
-        <div class="feat"><span class="ico">✅</span><h3>Проверка расхождений</h3><p>Сравнивает смету с проектом и помечает спорные позиции для ревизии.</p></div>
-        <div class="feat"><span class="ico">⚡</span><h3>Мгновенный пересчёт</h3><p>Изменили объём или материал — вся смета обновляется за секунды.</p></div>
-        <div class="feat"><span class="ico">📤</span><h3>Экспорт в Excel и PDF</h3><p>Документы в привычном виде — для заказчика, банка или экспертизы.</p></div>
-        <div class="feat"><span class="ico">☁️</span><h3>Работает в браузере</h3><p>Ничего устанавливать не нужно. Сметы хранятся у вас в кабинете.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="examples">
-    <div class="wrap">
-      <p class="sec-label">04 · Примеры</p>
-      <h2>Сметы, составленные <em>Smetapro</em></h2>
-      <p class="sec-lead">Реальные расчёты из разных типов объектов — от частного дома до коммерческой отделки.</p>
-      <div class="examples reveal">
-        <div class="example">
-          <div class="ex-head"><span>Жилой дом</span><span class="badge">4 мин</span></div>
-          <h3>Коттедж 180 м²</h3>
-          <p class="ex-sub">коробка + кровля, МО</p>
-          <div class="ex-row"><span>Фундамент, плита</span><span>1 240 м³</span></div>
-          <div class="ex-row"><span>Кладка, газоблок</span><span>310 м³</span></div>
-          <div class="ex-row"><span>Кровля, металл</span><span>240 м²</span></div>
-          <div class="ex-total"><span>Итого</span><span>6 780 000 ₽</span></div>
-        </div>
-        <div class="example">
-          <div class="ex-head"><span>Отделка</span><span class="badge">3 мин</span></div>
-          <h3>Офис 420 м²</h3>
-          <p class="ex-sub">чистовая отделка под сдачу</p>
-          <div class="ex-row"><span>Перегородки ГКЛ</span><span>680 м²</span></div>
-          <div class="ex-row"><span>Полы, керамогранит</span><span>420 м²</span></div>
-          <div class="ex-row"><span>Потолки, Armstrong</span><span>410 м²</span></div>
-          <div class="ex-total"><span>Итого</span><span>3 940 000 ₽</span></div>
-        </div>
-        <div class="example">
-          <div class="ex-head"><span>Фасад</span><span class="badge">5 мин</span></div>
-          <h3>ТП ЖК, фасад</h3>
-          <p class="ex-sub">утепление + мокрый фасад</p>
-          <div class="ex-row"><span>Утепление, минвата</span><span>2 100 м²</span></div>
-          <div class="ex-row"><span>Штукатурка фасадная</span><span>2 100 м²</span></div>
-          <div class="ex-row"><span>Окраска, 2 слоя</span><span>2 100 м²</span></div>
-          <div class="ex-total"><span>Итого</span><span>5 620 000 ₽</span></div>
+        <div class="step">
+          <div class="n">3</div>
+          <h3>Получаете смету</h3>
+          <p>Готовая локальная смета с расценками ФЕР и ТСН — за минуты вместо недели ручной работы.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <section id="testimonials" class="dark" style="padding-top:0">
+  <section>
     <div class="wrap">
-      <p class="sec-label">05 · Отзывы</p>
-      <h2>Что говорят <em>клиенты</em></h2>
-      <p class="sec-lead">Подрядчики и заказчики, которые перешли со смет «в ручную» на Smetapro.</p>
-      <div class="quotes reveal">
-        <div class="quote">
-          <div class="stars">★★★★★</div>
-          <p>Раньше сметчик делал ведомость три дня. Загрузил проект в Smetapro утром — к обеду была готовая смета с расценками. Расхождение с ручным расчётом — меньше двух процентов.</p>
-          <div class="who">
-            <span class="ava">Д</span>
-            <div><b>Дмитрий К.</b><span>прораб, частное строительство</span></div>
-          </div>
-        </div>
-        <div class="quote">
-          <div class="stars">★★★★★</div>
-          <p>Мы считаем 15–20 объектов в месяц. Smetapro сэкономил нам примерно две ставки сметчика. Экспорт в Excel чистый — заказчик принимает без правок.</p>
-          <div class="who">
-            <span class="ava">О</span>
-            <div><b>Ольга М.</b><span>руководитель сметного отдела</span></div>
-          </div>
-        </div>
-        <div class="quote">
-          <div class="stars">★★★★★</div>
-          <p>Отдельно отмечу проверку расхождений: сервис нашёл в проекте позицию, которую мы дважды пропустили вручную. Ошибка стоила бы 400 тысяч.</p>
-          <div class="who">
-            <span class="ava">С</span>
-            <div><b>Сергей В.</b><span>технический заказчик</span></div>
-          </div>
-        </div>
+      <div class="sec-head">
+        <span class="sec-eyebrow">Пример</span>
+        <h2>Смета, которую <em>читается</em> легко</h2>
+        <p>Прозрачная структура: разделы, объёмы, расценки и итог — без «тёмных ячеек».</p>
+      </div>
+      <div class="est">
+        <div class="est-head"><span class="t">Локальная смета № ЛС-042</span><span class="mono">ФЕР · ТСН</span></div>
+        <table>
+          <thead>
+            <tr><th>Наименование работ</th><th class="num">Объём</th><th class="num">Стоимость</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Устройство монолитной плиты</td><td class="num">412 м³</td><td class="num">1 940 000 ₽</td></tr>
+            <tr><td>Кладка наружных стен</td><td class="num">1 260 м²</td><td class="num">2 210 000 ₽</td></tr>
+            <tr><td>Монтаж кровли</td><td class="num">940 м²</td><td class="num">1 130 000 ₽</td></tr>
+            <tr class="fill"><td><span class="bar"></span>Отделочные работы</td><td class="num">2 100 м²</td><td class="num">1 860 000 ₽</td></tr>
+          </tbody>
+        </table>
+        <div class="est-total"><span>Итого по смете</span><b>7 140 000 ₽</b></div>
+        <div class="est-foot"><span>Смета сформирована ИИ</span><span>Проверено по ФЕР/ТСН</span></div>
       </div>
     </div>
   </section>
 
-  <section id="pricing">
-    <div class="wrap">
-      <p class="sec-label">06 · Тарифы</p>
-      <h2>Прозрачные <em>цены</em></h2>
-      <p class="sec-lead">Одна смета у сметчика — от 15 000 ₽ и три дня ожидания. Тариф Профи окупается с первой же сметы.</p>
-      <div class="plans reveal">
-        <div class="plan">
-          <span class="tag">Бесплатный тариф</span>
-          <h3>Старт</h3>
-          <div class="price">0 ₽ <small>— попробовать бесплатно</small></div>
-          <ul>
-            <li>3 сметы в месяц — стартовый лимит</li>
-            <li>Экспорт в PDF</li>
-            <li>База ФЕР</li>
-            <li>Хранение смет 30 дней</li>
-          </ul>
-          <a class="btn" href="/upload.html">Начать бесплатно</a>
+  <section>
+    <div class="wrap cta">
+      <h2>Получите смету <em>бесплатно</em></h2>
+      <p>Первые 3 сметы — бесплатно. Оставьте контакты, и мы пришлём расчёт по вашим документам.</p>
+      <form class="lead-form" id="lead-form">
+        <div>
+          <label for="l-name">Ваше имя</label>
+          <input id="l-name" type="text" name="Имя" placeholder="Иван" required>
         </div>
-        <div class="plan hot">
-          <span class="tag">Выбор клиентов</span>
-          <h3>Профи</h3>
-          <div class="price">4 900 ₽ <small>/ мес</small></div>
-          <p class="price-was">7 900 ₽ — скидка при оплате за месяц</p>
-          <ul>
-            <li>Безлимит смет</li>
-            <li>Excel + PDF экспорт</li>
-            <li>Проверка расхождений</li>
-            <li>Актуальные индексы по регионам</li>
-            <li>Приоритетная поддержка</li>
-          </ul>
-          <a class="btn btn-solid" href="/upload.html">Выбрать Профи</a>
+        <div>
+          <label for="l-contact">Телефон или Telegram</label>
+          <input id="l-contact" type="text" name="Контакт" placeholder="+7 900 000-00-00 или @username" required>
         </div>
-        <div class="plan">
-          <h3>Компания</h3>
-          <div class="price">По запросу</div>
-          <p class="price-was">от 5 пользователей</p>
-          <ul>
-            <li>Командный доступ</li>
-            <li>Интеграция с 1С</li>
-            <li>Свои нормативы и шаблоны</li>
-            <li>Персональный менеджер</li>
-          </ul>
-          <a class="btn" href="/upload.html">Связаться</a>
+        <div>
+          <label for="l-task">Что нужно посчитать?</label>
+          <textarea id="l-task" name="Задача" rows="3" placeholder="Например: смета на фасадные работы, объект 2 100 м²"></textarea>
         </div>
-      </div>
-      <p class="save-note">Смета «вручную» — <b>15 000 ₽ и 3 дня</b>. С Smetapro Профи — <b>меньше 500 ₽ за смету</b> и несколько минут.</p>
-      <div class="trust-row">
-        <span>Оплата картой РФ</span>
-        <span>Отмена в любой момент</span>
-        <span>Возврат 14 дней</span>
-      </div>
-    </div>
-  </section>
-
-  <section id="cta" style="padding-top:0">
-    <div class="wrap">
-      <div class="cta reveal">
-        <h2>Оставьте <em>заявку</em></h2>
-        <p>Расскажите о вашем объекте — мы свяжемся с вами и посчитаем первую смету бесплатно.</p>
-        <form class="lead-form" id="lead-form">
-          <input type="hidden" name="access_key" value="49149a6f-111e-40bd-ab1d-f8938f91123f">
-          <input type="hidden" name="subject" value="Новая заявка с сайта Smetapro!">
-          <input type="hidden" name="from_name" value="Smetapro сайт">
-          <div>
-            <label for="f-name">Ваше имя</label>
-            <input id="f-name" type="text" name="Имя" placeholder="Иван" required>
-          </div>
-          <div>
-            <label for="f-phone">Телефон или Telegram</label>
-            <input id="f-phone" type="text" name="Контакт" placeholder="+7 900 000-00-00 или @username" required>
-          </div>
-          <div>
-            <label for="f-task">Что нужно посчитать?</label>
-            <textarea id="f-task" name="Задача" rows="3" placeholder="Например: смета на кладку и отделку, объект 300 м²"></textarea>
-          </div>
-          <button class="btn" type="submit" id="lead-btn">Отправить заявку</button>
-          <p class="lead-note" id="lead-status">Нажимая кнопку, вы соглашаетесь на обработку данных</p>
-        </form>
-      </div>
+        <button class="btn" type="submit" id="lead-btn">Отправить заявку</button>
+        <p class="lead-note" id="lead-status">Нажимая кнопку, вы соглашаетесь на обработку данных</p>
+      </form>
     </div>
   </section>
 </main>
@@ -709,75 +394,6 @@ footer{border-top:1px solid var(--hairline);padding:40px 0;font-size:13px;color:
 <!-- /Yandex.Metrika counter -->
 
 <script>
-// ===== Появление секций при скролле (каскадом) =====
-var io=new IntersectionObserver(function(entries){
-  entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
-},{threshold:.15});
-document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
-
-// ===== Подсветка за курсором в hero (только десктоп) =====
-var hero=document.getElementById('hero'),glow=document.getElementById('hero-glow');
-if(hero&&glow&&matchMedia('(hover:hover) and (pointer:fine)').matches){
-  hero.addEventListener('mousemove',function(e){
-    var r=hero.getBoundingClientRect();
-    glow.style.opacity='1';
-    glow.style.left=(e.clientX-r.left)+'px';
-    glow.style.top=(e.clientY-r.top)+'px';
-  });
-  hero.addEventListener('mouseleave',function(){glow.style.opacity='0';});
-}
-
-// ===== 3D-наклон карточки сметы (только десктоп) =====
-var card=document.getElementById('estimate');
-if(card&&matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
-  card.addEventListener('mousemove',function(e){
-    var r=card.getBoundingClientRect();
-    var x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
-    card.style.transform='perspective(1000px) rotateY('+(x*8)+'deg) rotateX('+(-y*8)+'deg) translateY(-4px)';
-  });
-  card.addEventListener('mouseleave',function(){card.style.transform='';});
-}
-
-// ===== Счётчик итоговой суммы =====
-var totalEl=document.getElementById('est-total-num');
-if(totalEl&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&'IntersectionObserver' in window){
-  var started=false;
-  var tio=new IntersectionObserver(function(entries){
-    if(entries[0].isIntersecting&&!started){
-      started=true;tio.disconnect();
-      var target=parseInt(totalEl.dataset.target,10),t0=null;
-      function tick(ts){
-        if(!t0)t0=ts;
-        var p=Math.min((ts-t0)/1800,1);
-        p=1-Math.pow(1-p,3);
-        var val=Math.round(target*p);
-        totalEl.textContent=val.toLocaleString('ru-RU')+' ₽';
-        if(p<1)requestAnimationFrame(tick);
-      }
-      requestAnimationFrame(tick);
-    }
-  },{threshold:.4});
-  tio.observe(totalEl);
-}
-
-// ===== Парящие золотые частицы в hero =====
-(function(){
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  var n=14;
-  for(var i=0;i<n;i++){
-    var p=document.createElement('span');
-    p.className='particle';
-    var s=2+Math.random()*3;
-    p.style.width=s+'px';p.style.height=s+'px';
-    p.style.left=(5+Math.random()*90)+'%';
-    p.style.top=(30+Math.random()*65)+'%';
-    p.style.animationDuration=(7+Math.random()*9)+'s';
-    p.style.animationDelay=(Math.random()*10)+'s';
-    hero.appendChild(p);
-  }
-})();
-
-// ===== Отправка заявки через Web3Forms =====
 var form=document.getElementById('lead-form');
 var btn=document.getElementById('lead-btn');
 var statusEl=document.getElementById('lead-status');
@@ -788,6 +404,9 @@ form.addEventListener('submit',function(e){
   statusEl.textContent='';
   var data={};
   new FormData(form).forEach(function(v,k){data[k]=v;});
+  data.access_key='49149a6f-111e-40bd-ab1d-f8938f91123f';
+  data.subject='Новая заявка с сайта Smetapro!';
+  data.from_name='Smetapro главная';
   fetch('https://api.web3forms.com/submit',{
     method:'POST',
     headers:{'Content-Type':'application/json','Accept':'application/json'},
