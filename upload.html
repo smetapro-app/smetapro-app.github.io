@@ -133,39 +133,6 @@ h1 em{font-style:italic;color:var(--gold)}
 .file-chip .fc-clear:hover{border-color:var(--gold-dim);color:var(--gold)}
 .file-error{display:none;margin-top:14px;font-size:13px;color:#E08D8D}
 
-/* ===== API key panel ===== */
-.key-panel{
-  margin-top:28px;padding:24px 24px;
-  border:1px solid var(--gold-dim);border-radius:4px;background:var(--panel);
-}
-.key-panel h2{
-  font-family:'Cormorant Garamond',serif;font-weight:500;font-size:24px;margin-bottom:4px;
-}
-.key-panel h2 em{font-style:italic;color:var(--gold)}
-.key-panel p{font-size:12.5px;color:var(--muted);margin-bottom:16px}
-.key-panel .kp-row{display:flex;gap:12px;flex-wrap:wrap}
-.key-panel input{
-  flex:1 1 260px;padding:13px 15px;border-radius:2px;
-  border:1px solid var(--hairline);
-  background:rgba(255,255,255,.03);color:var(--ink);
-  font-family:'JetBrains Mono',monospace;font-size:13px;
-  transition:border-color .3s, box-shadow .3s, background .3s;
-}
-.key-panel input::placeholder{color:#5C6470}
-.key-panel input:focus{outline:none;border-color:var(--gold-dim);background:rgba(201,168,106,.04);box-shadow:0 0 0 3px rgba(201,168,106,.08)}
-.key-panel .btn{
-  cursor:pointer;font-family:'Manrope',sans-serif;font-weight:600;font-size:12.5px;
-  letter-spacing:.14em;text-transform:uppercase;padding:13px 22px;
-  background:var(--gold);color:#0B0D10;border:1px solid var(--gold);
-  transition:all .3s;
-}
-.key-panel .btn:hover{background:var(--gold-bright);border-color:var(--gold-bright)}
-.key-panel .btn.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold-dim)}
-.key-panel .btn.ghost:hover{border-color:var(--gold);color:var(--gold-bright)}
-.key-status{display:none;margin-top:12px;font-size:13px}
-.key-status.ok{display:block;color:#9FD8A8}
-.key-status.bad{display:block;color:#E08D8D}
-
 /* ===== form ===== */
 .lead-form{margin-top:52px;display:grid;gap:22px}
 .lead-form h2{
@@ -225,23 +192,6 @@ h1 em{font-style:italic;color:var(--gold)}
 }
 .success .btn:hover{border-color:var(--gold);color:var(--gold-bright)}
 
-/* ===== AI estimate result ===== */
-.ai-estimate{
-  display:none;margin-top:40px;text-align:left;
-  border:1px solid var(--gold-dim);border-radius:4px;background:var(--panel);
-  padding:32px 28px;
-}
-.ai-estimate.show{display:block;animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
-.ai-estimate .ae-head{
-  display:flex;justify-content:space-between;align-items:center;
-  font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.16em;
-  text-transform:uppercase;color:var(--gold);margin-bottom:18px;
-  padding-bottom:14px;border-bottom:1px solid var(--hairline);
-}
-.ai-estimate .ae-head .ae-stamp{border:1px solid var(--gold-dim);border-radius:2px;padding:3px 10px;transform:rotate(-2deg)}
-.ai-estimate .ae-body{font-size:14.5px;color:#C9CFD8;white-space:pre-wrap;line-height:1.8}
-.ai-estimate .ae-err{color:#E08D8D;font-size:14px}
-
 /* footer */
 footer{border-top:1px solid var(--hairline);padding:40px 0;font-size:13px;color:#5C6470}
 .foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
@@ -282,17 +232,6 @@ footer{border-top:1px solid var(--hairline);padding:40px 0;font-size:13px;color:
   </div>
   <p class="file-error" id="file-error"></p>
 
-  <div class="key-panel" id="key-panel">
-    <h2>Свой ключ <em>Kimi</em></h2>
-    <p>Вставьте ваш ключ Kimi (Moonshot AI) — он сохранится только в вашем браузере и не отправляется никуда, кроме Kimi API. С его помощью ИИ посчитает предварительную смету прямо на странице.</p>
-    <div class="kp-row">
-      <input id="kimi-key" type="password" placeholder="sk-..." autocomplete="off">
-      <button class="btn" id="key-save" type="button">Подключить ИИ</button>
-      <button class="btn ghost" id="key-clear" type="button">Убрать</button>
-    </div>
-    <p class="key-status" id="key-status"></p>
-  </div>
-
   <form class="lead-form" id="upload-form">
     <div>
       <h2>Куда прислать <em>смету</em></h2>
@@ -319,10 +258,6 @@ footer{border-top:1px solid var(--hairline);padding:40px 0;font-size:13px;color:
     <h2>Документы получены</h2>
     <p>Спасибо! Мы уже приступили к расчёту и свяжемся с вами в ближайшее время.</p>
     <a class="btn" href="/">Вернуться на главную</a>
-    <div class="ai-estimate" id="ai-estimate">
-      <div class="ae-head"><span>Предварительный расчёт ИИ</span><span class="ae-stamp">Smetapro AI</span></div>
-      <div class="ae-body" id="ai-body"></div>
-    </div>
   </div>
 </main>
 
@@ -415,128 +350,10 @@ function toBase64(file){
   });
 }
 
-/* ===== Kimi API key (stored only in the visitor's browser) ===== */
-var KIMI_API_URL='https://api.moonshot.ai/v1/chat/completions';
-var KIMI_MODEL='moonshot-v1-8k';
-var KEY_LS='smetapro_kimi_key';
-
-var keyInput=document.getElementById('kimi-key');
-var keySave=document.getElementById('key-save');
-var keyClear=document.getElementById('key-clear');
-var keyStatus=document.getElementById('key-status');
-
-function getKimiKey(){ try{return localStorage.getItem(KEY_LS)||'';}catch(e){return '';} }
-function keySavedMsg(){
-  keyStatus.className='key-status ok';
-  keyStatus.textContent='Ключ подключён — ИИ готов считать смету.';
-}
-keySave.addEventListener('click',function(){
-  var k=(keyInput.value||'').trim();
-  if(!k){
-    keyStatus.className='key-status bad';
-    keyStatus.textContent='Вставьте ключ — он начинается на sk-.';
-    return;
-  }
-  try{ localStorage.setItem(KEY_LS,k); }catch(e){}
-  keyInput.value='';
-  keySavedMsg();
-});
-keyClear.addEventListener('click',function(){
-  try{ localStorage.removeItem(KEY_LS); }catch(e){}
-  keyStatus.className='key-status';
-  keyStatus.textContent='';
-});
-if(getKimiKey()){ keySavedMsg(); }
-
-function kimiFriendlyError(status){
-  if(status===401||status===403){
-    return 'Ключ Kimi недействителен или истёк. Обновите его в панели «Свой ключ Kimi» выше.';
-  }
-  if(status===429){
-    return 'Слишком много запросов к ИИ. Подождите минуту и попробуйте снова.';
-  }
-  if(status===404){
-    return 'Модель ИИ недоступна для этого ключа. Проверьте доступ к moonshot-v1-8k на platform.kimi.ai.';
-  }
-  if(status){
-    return 'Сервис ИИ вернул ошибку (код '+status+'). Попробуйте позже.';
-  }
-  return 'Не удалось связаться с сервисом ИИ. Проверьте интернет и попробуйте ещё раз.';
-}
-
-function kimiEstimate(fileName, fileType, taskText){
-  var key=getKimiKey();
-  if(!key){ return Promise.reject(new Error('no_key')); }
-  var user=[
-    'Документ клиента: '+(fileName||'не приложен'),
-    'Тип файла: '+(fileType||'неизвестно'),
-    'Описание задачи: '+(taskText||'— не указано —'),
-    '',
-    'Составь строительную смету по этим данным.'
-  ].join('\n');
-  return fetch(KIMI_API_URL,{
-    method:'POST',
-    headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
-    body:JSON.stringify({
-      model:KIMI_MODEL,
-      messages:[
-        {role:'system',content:'Ты — опытный строительный сметчик. Тебе дают описание документа или задачи от клиента. Извлеки состав работ, разложи работы по позициям с расценками ФЕР/ТСН (объём, единица измерения, ориентировочная цена за единицу и итог по позиции), посчитай материалы и выведи итоговую смету. Формат ответа: заголовок «Смета», таблица позиций (Markdown), строка «Итого» и краткие примечания. Если данных недостаточно — перечисли, что уточнить у клиента.'},
-        {role:'user',content:user}
-      ],
-      temperature:0.3
-    })
-  })
-  .then(function(r){
-    if(!r.ok){ return r.text().then(function(){ throw new Error('kimi_http_'+r.status); }); }
-    return r.json();
-  })
-  .then(function(res){
-    var text=res&&res.choices&&res.choices[0]&&res.choices[0].message?res.choices[0].message.content:'';
-    if(!text){ throw new Error('kimi_empty'); }
-    return text;
-  })
-  .catch(function(err){
-    var msg=String(err&&err.message||err);
-    if(msg.indexOf('kimi_http_')===0){
-      throw new Error(kimiFriendlyError(parseInt(msg.replace('kimi_http_',''),10)));
-    }
-    if(msg==='kimi_empty'){
-      throw new Error('ИИ не вернул расчёт. Попробуйте уточнить описание задачи.');
-    }
-    if(msg==='no_key'){
-      throw new Error('ИИ-расчёт отключён: вставьте свой ключ Kimi в панели «Свой ключ Kimi» выше.');
-    }
-    throw new Error(kimiFriendlyError(0));
-  });
-}
-
 var form=document.getElementById('upload-form');
 var btn=document.getElementById('u-btn');
 var statusEl=document.getElementById('u-status');
 var successEl=document.getElementById('success');
-var aiEstimate=document.getElementById('ai-estimate');
-var aiBody=document.getElementById('ai-body');
-
-function runAiEstimate(){
-  aiEstimate.classList.remove('show');
-  aiBody.className='ae-body';
-  aiBody.textContent='ИИ считает смету... это займёт меньше минуты.';
-  aiEstimate.classList.add('show');
-  var taskEl=document.getElementById('u-task');
-  kimiEstimate(
-    currentFile?currentFile.name:'',
-    currentFile?currentFile.type:'',
-    taskEl?taskEl.value:''
-  )
-  .then(function(text){
-    aiBody.className='ae-body';
-    aiBody.textContent=text;
-  })
-  .catch(function(err){
-    aiBody.className='ae-body ae-err';
-    aiBody.textContent=String(err&&err.message||err);
-  });
-}
 
 form.addEventListener('submit',function(e){
   e.preventDefault();
@@ -563,9 +380,6 @@ form.addEventListener('submit',function(e){
         dropzone.style.display='none';
         fileChip.classList.remove('show');
         successEl.classList.add('show');
-        btn.disabled=false;
-        btn.textContent='Отправить на расчёт';
-        runAiEstimate();
       }else{
         btn.disabled=false;
         btn.textContent='Отправить на расчёт';
