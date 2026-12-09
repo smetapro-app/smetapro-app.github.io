@@ -192,6 +192,23 @@ h1 em{font-style:italic;color:var(--gold)}
 }
 .success .btn:hover{border-color:var(--gold);color:var(--gold-bright)}
 
+/* ===== AI estimate result ===== */
+.ai-estimate{
+  display:none;margin-top:40px;text-align:left;
+  border:1px solid var(--gold-dim);border-radius:4px;background:var(--panel);
+  padding:32px 28px;
+}
+.ai-estimate.show{display:block;animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
+.ai-estimate .ae-head{
+  display:flex;justify-content:space-between;align-items:center;
+  font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:18px;
+  padding-bottom:14px;border-bottom:1px solid var(--hairline);
+}
+.ai-estimate .ae-head .ae-stamp{border:1px solid var(--gold-dim);border-radius:2px;padding:3px 10px;transform:rotate(-2deg)}
+.ai-estimate .ae-body{font-size:14.5px;color:#C9CFD8;white-space:pre-wrap;line-height:1.8}
+.ai-estimate .ae-err{color:#E08D8D;font-size:14px}
+
 /* footer */
 footer{border-top:1px solid var(--hairline);padding:40px 0;font-size:13px;color:#5C6470}
 .foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
@@ -258,6 +275,10 @@ footer{border-top:1px solid var(--hairline);padding:40px 0;font-size:13px;color:
     <h2>Документы получены</h2>
     <p>Спасибо! Мы уже приступили к расчёту и свяжемся с вами в ближайшее время.</p>
     <a class="btn" href="/">Вернуться на главную</a>
+    <div class="ai-estimate" id="ai-estimate">
+      <div class="ae-head"><span>Предварительный расчёт ИИ</span><span class="ae-stamp">Smetapro AI</span></div>
+      <div class="ae-body" id="ai-body"></div>
+    </div>
   </div>
 </main>
 
@@ -286,6 +307,7 @@ footer{border-top:1px solid var(--hairline);padding:40px 0;font-size:13px;color:
 <noscript><div><img src="https://mc.yandex.ru/watch/114961673" style="position:absolute; left:-9999px;" alt=""></div></noscript>
 <!-- /Yandex.Metrika counter -->
 
+<script src="kimi.js"></script>
 <script>
 var dropzone=document.getElementById('dropzone');
 var fileInput=document.getElementById('file-input');
@@ -354,6 +376,9 @@ var form=document.getElementById('upload-form');
 var btn=document.getElementById('u-btn');
 var statusEl=document.getElementById('u-status');
 var successEl=document.getElementById('success');
+var aiEstimate=document.getElementById('ai-estimate');
+var aiBody=document.getElementById('ai-body');
+
 form.addEventListener('submit',function(e){
   e.preventDefault();
   btn.disabled=true;
@@ -379,6 +404,9 @@ form.addEventListener('submit',function(e){
         dropzone.style.display='none';
         fileChip.classList.remove('show');
         successEl.classList.add('show');
+        btn.disabled=false;
+        btn.textContent='Отправить на расчёт';
+        runAiEstimate();
       }else{
         btn.disabled=false;
         btn.textContent='Отправить на расчёт';
@@ -401,6 +429,28 @@ form.addEventListener('submit',function(e){
     send(data);
   }
 });
+
+function runAiEstimate(){
+  if(!window.SmetaproAI){return;}
+  aiEstimate.classList.remove('show');
+  aiBody.className='ae-body';
+  aiBody.textContent='ИИ считает смету... это займёт меньше минуты.';
+  aiEstimate.classList.add('show');
+  var taskEl=document.getElementById('u-task');
+  window.SmetaproAI.analyze(
+    currentFile?currentFile.name:'',
+    currentFile?currentFile.type:'',
+    taskEl?taskEl.value:''
+  )
+  .then(function(text){
+    aiBody.className='ae-body';
+    aiBody.textContent=text;
+  })
+  .catch(function(err){
+    aiBody.className='ae-body ae-err';
+    aiBody.textContent=String(err && err.message || err);
+  });
+}
 </script>
 
 </body>
