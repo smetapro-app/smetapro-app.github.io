@@ -87,12 +87,49 @@ h1{
 h1 em{font-style:italic;color:var(--gold)}
 .page-lead{color:var(--muted);max-width:54ch;margin-bottom:48px}
 
+/* ===== form ===== */
+.lead-form{display:grid;gap:22px}
+.lead-form h2{
+  font-family:'Cormorant Garamond',serif;font-weight:500;font-size:30px;margin-bottom:6px;
+}
+.lead-form h2 em{font-style:italic;color:var(--gold)}
+.lead-form label{
+  font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;
+  color:var(--gold);letter-spacing:.16em;text-transform:uppercase;display:block;margin-bottom:8px;
+}
+.lead-form input,.lead-form textarea{
+  width:100%;padding:14px 16px;border-radius:2px;
+  border:1px solid var(--hairline);
+  background:rgba(255,255,255,.03);color:var(--ink);
+  font-family:'Manrope',sans-serif;font-size:15px;
+  transition:border-color .3s, box-shadow .3s, background .3s;
+}
+.lead-form input::placeholder,.lead-form textarea::placeholder{color:#5C6470}
+.lead-form input:focus,.lead-form textarea:focus{outline:none;border-color:var(--gold-dim);background:rgba(201,168,106,.04);box-shadow:0 0 0 3px rgba(201,168,106,.08)}
+.lead-form .btn{
+  width:100%;text-align:center;cursor:pointer;border:none;
+  font-family:'Manrope',sans-serif;font-weight:600;font-size:14px;
+  letter-spacing:.14em;text-transform:uppercase;
+  padding:17px 30px;
+  background:var(--gold);color:#0B0D10;border:1px solid var(--gold);
+  transition:all .3s;position:relative;overflow:hidden;
+}
+.lead-form .btn::before{
+  content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;
+  background:linear-gradient(105deg,transparent,rgba(255,255,255,.35),transparent);
+  transform:skewX(-20deg);transition:left .6s cubic-bezier(.2,.8,.2,1);
+}
+.lead-form .btn:hover::before{left:130%}
+.lead-form .btn:hover{background:var(--gold-bright);border-color:var(--gold-bright)}
+.lead-form .btn[disabled]{opacity:.6;cursor:wait}
+.lead-note{text-align:center;font-size:12px;color:#5C6470}
+
 /* ===== dropzone ===== */
 .dropzone{
   border:1px dashed var(--gold-dim);border-radius:4px;
   background:var(--panel);padding:56px 32px;text-align:center;
   cursor:pointer;transition:border-color .3s, background .3s, box-shadow .3s;
-  position:relative;overflow:hidden;
+  position:relative;overflow:hidden;margin-top:52px;
 }
 .dropzone::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold-dim),transparent)}
 .dropzone:hover,.dropzone.drag{
@@ -132,43 +169,6 @@ h1 em{font-style:italic;color:var(--gold)}
 }
 .file-chip .fc-clear:hover{border-color:var(--gold-dim);color:var(--gold)}
 .file-error{display:none;margin-top:14px;font-size:13px;color:#E08D8D}
-
-/* ===== form ===== */
-.lead-form{margin-top:52px;display:grid;gap:22px}
-.lead-form h2{
-  font-family:'Cormorant Garamond',serif;font-weight:500;font-size:30px;margin-bottom:6px;
-}
-.lead-form h2 em{font-style:italic;color:var(--gold)}
-.lead-form label{
-  font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;
-  color:var(--gold);letter-spacing:.16em;text-transform:uppercase;display:block;margin-bottom:8px;
-}
-.lead-form input,.lead-form textarea{
-  width:100%;padding:14px 16px;border-radius:2px;
-  border:1px solid var(--hairline);
-  background:rgba(255,255,255,.03);color:var(--ink);
-  font-family:'Manrope',sans-serif;font-size:15px;
-  transition:border-color .3s, box-shadow .3s, background .3s;
-}
-.lead-form input::placeholder,.lead-form textarea::placeholder{color:#5C6470}
-.lead-form input:focus,.lead-form textarea:focus{outline:none;border-color:var(--gold-dim);background:rgba(201,168,106,.04);box-shadow:0 0 0 3px rgba(201,168,106,.08)}
-.lead-form .btn{
-  width:100%;text-align:center;cursor:pointer;border:none;
-  font-family:'Manrope',sans-serif;font-weight:600;font-size:14px;
-  letter-spacing:.14em;text-transform:uppercase;
-  padding:17px 30px;
-  background:var(--gold);color:#0B0D10;border:1px solid var(--gold);
-  transition:all .3s;position:relative;overflow:hidden;
-}
-.lead-form .btn::before{
-  content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;
-  background:linear-gradient(105deg,transparent,rgba(255,255,255,.35),transparent);
-  transform:skewX(-20deg);transition:left .6s cubic-bezier(.2,.8,.2,1);
-}
-.lead-form .btn:hover::before{left:130%}
-.lead-form .btn:hover{background:var(--gold-bright);border-color:var(--gold-bright)}
-.lead-form .btn[disabled]{opacity:.6;cursor:wait}
-.lead-note{text-align:center;font-size:12px;color:#5C6470}
 
 /* ===== success ===== */
 .success{
@@ -218,20 +218,6 @@ footer{border-top:1px solid var(--hairline);padding:40px 0;font-size:13px;color:
   <h1>Загрузите <em>документы</em></h1>
   <p class="page-lead">Пришлите чертёж, ведомость объёмов или техническое задание — Smetapro прочитает их и подготовит точную смету с расценками ФЕР и ТСН.</p>
 
-  <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Загрузить файл с документами">
-    <div class="dz-ico">📎</div>
-    <div class="dz-title">Перетащите файл сюда</div>
-    <div class="dz-hint">или нажмите, чтобы выбрать файл с устройства</div>
-    <div class="dz-formats">PDF · <b>DWG · DXF</b> · XLS / XLSX · CSV · PNG · JPG — до 5 МБ</div>
-    <input type="file" id="file-input" accept=".pdf,.dwg,.dxf,.xls,.xlsx,.csv,.png,.jpg,.jpeg">
-  </div>
-  <div class="file-chip" id="file-chip">
-    <span class="fc-name" id="fc-name"></span>
-    <span class="fc-size" id="fc-size"></span>
-    <button class="fc-clear" id="fc-clear" type="button" aria-label="Убрать файл">✕</button>
-  </div>
-  <p class="file-error" id="file-error"></p>
-
   <form class="lead-form" id="upload-form">
     <div>
       <h2>Куда прислать <em>смету</em></h2>
@@ -252,6 +238,20 @@ footer{border-top:1px solid var(--hairline);padding:40px 0;font-size:13px;color:
     <button class="btn" type="submit" id="u-btn">Отправить на расчёт</button>
     <p class="lead-note" id="u-status">Нажимая кнопку, вы соглашаетесь на обработку данных</p>
   </form>
+
+  <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Загрузить файл с документами">
+    <div class="dz-ico">📎</div>
+    <div class="dz-title">Перетащите файл сюда</div>
+    <div class="dz-hint">или нажмите, чтобы выбрать файл с устройства</div>
+    <div class="dz-formats">PDF · <b>DWG · DXF</b> · XLS / XLSX · CSV · PNG · JPG — до 5 МБ</div>
+    <input type="file" id="file-input" accept=".pdf,.dwg,.dxf,.xls,.xlsx,.csv,.png,.jpg,.jpeg">
+  </div>
+  <div class="file-chip" id="file-chip">
+    <span class="fc-name" id="fc-name"></span>
+    <span class="fc-size" id="fc-size"></span>
+    <button class="fc-clear" id="fc-clear" type="button" aria-label="Убрать файл">✕</button>
+  </div>
+  <p class="file-error" id="file-error"></p>
 
   <div class="success" id="success">
     <div class="s-ico">✓</div>
