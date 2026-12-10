@@ -45,9 +45,9 @@ body{
 body::before{
   content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
   background:
-    radial-gradient(700px 420px at 15% -5%, rgba(201,168,106,.10), transparent 65%),
-    radial-gradient(600px 400px at 90% 15%, rgba(201,168,106,.06), transparent 60%),
-    radial-gradient(900px 600px at 50% 110%, rgba(201,168,106,.05), transparent 65%);
+    radial-gradient(700px 420px at 15% -5%, rgba(201,168,106,.12), transparent 65%),
+    radial-gradient(600px 400px at 90% 15%, rgba(201,168,106,.07), transparent 60%),
+    radial-gradient(900px 600px at 50% 110%, rgba(201,168,106,.06), transparent 65%);
 }
 body::after{
   content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
@@ -75,8 +75,10 @@ header{
   background:linear-gradient(145deg,rgba(201,168,106,.10),rgba(201,168,106,.02));
   box-shadow:0 0 0 1px rgba(0,0,0,.3), 0 6px 18px -8px rgba(201,168,106,.4);
   transition:transform .5s cubic-bezier(.2,.8,.2,1), box-shadow .5s;
+  animation:markFloat 4.5s ease-in-out infinite;
 }
-.logo:hover .logo-mark{transform:rotate(-8deg) scale(1.1);box-shadow:0 0 28px -4px rgba(201,168,106,.55)}
+@keyframes markFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.logo:hover .logo-mark{transform:rotate(-8deg) scale(1.1);box-shadow:0 0 28px -4px rgba(201,168,106,.55);animation:none}
 .logo-text{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:23px;letter-spacing:.04em}
 .logo-text span{color:var(--gold)}
 .back-link{
@@ -88,7 +90,7 @@ header{
 @media(max-width:520px){.back-link{display:none}}
 
 /* ===== page ===== */
-.page{padding:80px 0 110px}
+.page{padding:70px 0 110px}
 .eyebrow{
   display:inline-flex;align-items:center;gap:12px;
   font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;
@@ -105,8 +107,87 @@ h1{
 h1 em{
   font-style:italic;color:var(--gold);
   text-shadow:0 0 34px rgba(201,168,106,.35);
+  background:linear-gradient(100deg,var(--gold) 20%,var(--gold-bright) 40%,var(--gold) 60%);
+  background-size:200% auto;-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation:shine 4s linear infinite;
 }
-.page-lead{color:var(--muted);max-width:54ch;margin-bottom:52px;font-size:16.5px}
+@keyframes shine{to{background-position:200% center}}
+.page-lead{color:var(--muted);max-width:54ch;margin-bottom:44px;font-size:16.5px}
+
+/* ===== dropzone — FIRST element ===== */
+.dropzone{
+  border:2px dashed rgba(201,168,106,.35);border-radius:8px;
+  background:linear-gradient(165deg,rgba(201,168,106,.055),rgba(18,22,29,.88) 45%);
+  padding:64px 32px;text-align:center;
+  cursor:pointer;margin-bottom:44px;
+  transition:border-color .35s, background .35s, box-shadow .35s, transform .35s;
+  position:relative;overflow:hidden;
+}
+.dropzone::before{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:8px;
+  background:linear-gradient(100deg,transparent 30%,rgba(201,168,106,.10) 50%,transparent 70%);
+  background-size:200% 100%;
+  animation:sweep 3.2s ease-in-out infinite;
+}
+@keyframes sweep{0%{background-position:180% 0}100%{background-position:-80% 0}}
+.dropzone::after{
+  content:"";position:absolute;inset:-40%;pointer-events:none;opacity:0;transition:opacity .5s;
+  background:radial-gradient(circle at 50% 30%, rgba(201,168,106,.12), transparent 55%);
+}
+.dropzone:hover,.dropzone.drag{
+  border-color:var(--gold);
+  box-shadow:0 0 70px -14px rgba(201,168,106,.5), inset 0 1px 0 rgba(255,255,255,.05);
+  transform:translateY(-3px);
+  animation:dzPulse 1.6s ease-in-out infinite;
+}
+@keyframes dzPulse{0%,100%{box-shadow:0 0 60px -16px rgba(201,168,106,.45)}50%{box-shadow:0 0 90px -8px rgba(201,168,106,.65)}}
+.dropzone:hover::after,.dropzone.drag::after{opacity:1}
+.dropzone.drag{background:linear-gradient(165deg,rgba(201,168,106,.10),rgba(18,22,29,.92) 45%)}
+.dz-ico{
+  width:74px;height:74px;margin:0 auto 24px;border:1px solid var(--line);border-radius:6px;
+  display:grid;place-items:center;font-size:30px;
+  background:linear-gradient(145deg,rgba(201,168,106,.14),rgba(201,168,106,.03));
+  box-shadow:0 10px 30px -12px rgba(201,168,106,.4);
+  animation:icoFloat 2.6s cubic-bezier(.45,0,.55,1) infinite;
+}
+@keyframes icoFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-10px) rotate(-3deg)}}
+.dropzone:hover .dz-ico,.dropzone.drag .dz-ico{transform:translateY(-6px) scale(1.12) rotate(-5deg);animation-play-state:paused}
+.dz-ico::after{
+  content:"";position:absolute;width:74px;height:74px;border-radius:6px;
+  border:1px solid var(--gold-dim);animation:ripple 2.4s ease-out infinite;pointer-events:none;
+}
+@keyframes ripple{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.7);opacity:0}}
+.dropzone{--dz-rel:relative}
+.dz-ico{position:relative}
+.dz-title{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:26px;margin-bottom:6px}
+.dz-hint{font-size:13.5px;color:var(--muted)}
+.dz-formats{
+  margin-top:24px;font-family:'JetBrains Mono',monospace;font-size:11px;
+  letter-spacing:.14em;text-transform:uppercase;color:#565E6B;
+}
+.dz-formats b{color:var(--gold);font-weight:500}
+#file-input{display:none}
+.file-chip{
+  display:none;margin-bottom:36px;padding:16px 20px;
+  border:1px solid var(--line);border-radius:4px;
+  background:linear-gradient(145deg,rgba(201,168,106,.07),var(--bg2));
+  align-items:center;justify-content:space-between;gap:16px;
+  box-shadow:0 10px 30px -16px rgba(0,0,0,.7);
+}
+.file-chip.show{display:flex;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+.file-chip .fc-name{
+  font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--gold-bright);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.file-chip .fc-size{font-family:'JetBrains Mono',monospace;font-size:11px;color:#565E6B;flex-shrink:0}
+.file-chip .fc-clear{
+  background:none;border:1px solid var(--hairline);color:var(--muted);
+  width:32px;height:32px;border-radius:3px;cursor:pointer;font-size:14px;line-height:1;
+  transition:all .25s;flex-shrink:0;
+}
+.file-chip .fc-clear:hover{border-color:var(--gold-dim);color:var(--gold);box-shadow:0 0 16px -6px var(--gold-dim)}
+.file-error{display:none;margin-bottom:20px;font-size:13px;color:#E08D8D}
 
 /* ===== form ===== */
 .lead-form{
@@ -153,7 +234,9 @@ h1 em{
   color:#0B0D10;border:1px solid rgba(255,255,255,.22);
   box-shadow:0 14px 34px -12px rgba(201,168,106,.55), inset 0 1px 0 rgba(255,255,255,.4);
   transition:transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s, filter .3s;
+  animation:btnGlow 3s ease-in-out infinite;
 }
+@keyframes btnGlow{0%,100%{box-shadow:0 14px 34px -12px rgba(201,168,106,.55), inset 0 1px 0 rgba(255,255,255,.4)}50%{box-shadow:0 14px 44px -8px rgba(201,168,106,.75), inset 0 1px 0 rgba(255,255,255,.4)}}
 .btn::before{
   content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;
   background:linear-gradient(105deg,transparent,rgba(255,255,255,.45),transparent);
@@ -164,69 +247,12 @@ h1 em{
   transform:translateY(-2px);
   box-shadow:0 20px 44px -12px rgba(201,168,106,.65), inset 0 1px 0 rgba(255,255,255,.5);
   filter:brightness(1.04);
+  animation:none;
 }
 .btn:active{transform:translateY(0)}
 .btn[disabled]{opacity:.6;cursor:wait;transform:none}
 .lead-form .btn{width:100%;text-align:center;margin-top:4px}
 .lead-note{text-align:center;font-size:12px;color:#565E6B}
-
-/* ===== dropzone ===== */
-.dropzone{
-  border:1px dashed rgba(201,168,106,.3);border-radius:6px;
-  background:linear-gradient(165deg,rgba(201,168,106,.045),rgba(18,22,29,.85) 45%);
-  padding:64px 32px;text-align:center;
-  cursor:pointer;
-  transition:border-color .35s, background .35s, box-shadow .35s, transform .35s;
-  position:relative;overflow:hidden;margin-top:44px;
-}
-.dropzone::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold-dim),transparent)}
-.dropzone::after{
-  content:"";position:absolute;inset:-40%;pointer-events:none;opacity:0;transition:opacity .5s;
-  background:radial-gradient(circle at 50% 30%, rgba(201,168,106,.10), transparent 55%);
-}
-.dropzone:hover,.dropzone.drag{
-  border-color:var(--gold);
-  box-shadow:0 0 60px -16px rgba(201,168,106,.45), inset 0 1px 0 rgba(255,255,255,.04);
-  transform:translateY(-2px);
-}
-.dropzone:hover::after,.dropzone.drag::after{opacity:1}
-.dropzone.drag{background:linear-gradient(165deg,rgba(201,168,106,.09),rgba(18,22,29,.9) 45%)}
-.dz-ico{
-  width:62px;height:62px;margin:0 auto 22px;border:1px solid var(--line);border-radius:5px;
-  display:grid;place-items:center;font-size:25px;
-  background:linear-gradient(145deg,rgba(201,168,106,.12),rgba(201,168,106,.03));
-  box-shadow:0 10px 30px -12px rgba(201,168,106,.4);
-  transition:transform .55s cubic-bezier(.2,1.5,.4,1);
-}
-.dropzone:hover .dz-ico,.dropzone.drag .dz-ico{transform:translateY(-6px) scale(1.1) rotate(-4deg)}
-.dz-title{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:24px;margin-bottom:6px}
-.dz-hint{font-size:13.5px;color:var(--muted)}
-.dz-formats{
-  margin-top:24px;font-family:'JetBrains Mono',monospace;font-size:11px;
-  letter-spacing:.14em;text-transform:uppercase;color:#565E6B;
-}
-.dz-formats b{color:var(--gold);font-weight:500}
-#file-input{display:none}
-.file-chip{
-  display:none;margin-top:20px;padding:16px 20px;
-  border:1px solid var(--line);border-radius:4px;
-  background:linear-gradient(145deg,rgba(201,168,106,.07),var(--bg2));
-  align-items:center;justify-content:space-between;gap:16px;
-  box-shadow:0 10px 30px -16px rgba(0,0,0,.7);
-}
-.file-chip.show{display:flex;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
-.file-chip .fc-name{
-  font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--gold-bright);
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-}
-.file-chip .fc-size{font-family:'JetBrains Mono',monospace;font-size:11px;color:#565E6B;flex-shrink:0}
-.file-chip .fc-clear{
-  background:none;border:1px solid var(--hairline);color:var(--muted);
-  width:32px;height:32px;border-radius:3px;cursor:pointer;font-size:14px;line-height:1;
-  transition:all .25s;flex-shrink:0;
-}
-.file-chip .fc-clear:hover{border-color:var(--gold-dim);color:var(--gold);box-shadow:0 0 16px -6px var(--gold-dim)}
-.file-error{display:none;margin-top:14px;font-size:13px;color:#E08D8D}
 
 /* ===== success ===== */
 .success{
@@ -262,12 +288,16 @@ footer{border-top:1px solid var(--hairline);padding:44px 0;font-size:13px;color:
 .foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 .foot .mono{color:var(--gold);letter-spacing:.06em}
 
-@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
 .page>*{animation:rise .9s cubic-bezier(.2,.8,.2,1) backwards}
+.page>*:nth-child(1){animation-delay:0s}
 .page>*:nth-child(2){animation-delay:.08s}
 .page>*:nth-child(3){animation-delay:.16s}
 .page>*:nth-child(4){animation-delay:.24s}
 .page>*:nth-child(5){animation-delay:.32s}
+.page>*:nth-child(6){animation-delay:.4s}
+.page>*:nth-child(7){animation-delay:.48s}
+.page>*:nth-child(8){animation-delay:.56s}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -285,6 +315,22 @@ footer{border-top:1px solid var(--hairline);padding:44px 0;font-size:13px;color:
   <h1>Загрузите <em>документы</em></h1>
   <p class="page-lead">Пришлите чертёж, ведомость объёмов или техническое задание — Smetapro прочитает их и подготовит точную смету с расценками ФЕР и ТСН.</p>
 
+  <!-- ===== STEP 1: DROPZONE FIRST ===== -->
+  <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Загрузить файл с документами">
+    <div class="dz-ico">📎</div>
+    <div class="dz-title">Перетащите файл сюда</div>
+    <div class="dz-hint">или нажмите, чтобы выбрать файл с устройства</div>
+    <div class="dz-formats">PDF · <b>DWG · DXF</b> · XLS / XLSX · CSV · PNG · JPG — до 5 МБ</div>
+    <input type="file" id="file-input" accept=".pdf,.dwg,.dxf,.xls,.xlsx,.csv,.png,.jpg,.jpeg">
+  </div>
+  <div class="file-chip" id="file-chip">
+    <span class="fc-name" id="fc-name"></span>
+    <span class="fc-size" id="fc-size"></span>
+    <button class="fc-clear" id="fc-clear" type="button" aria-label="Убрать файл">✕</button>
+  </div>
+  <p class="file-error" id="file-error"></p>
+
+  <!-- ===== STEP 2: CONTACT FORM ===== -->
   <form class="lead-form" id="upload-form">
     <div>
       <h2>Куда прислать <em>смету</em></h2>
@@ -305,20 +351,6 @@ footer{border-top:1px solid var(--hairline);padding:44px 0;font-size:13px;color:
     <button class="btn" type="submit" id="u-btn">Отправить на расчёт</button>
     <p class="lead-note" id="u-status">Нажимая кнопку, вы соглашаетесь на обработку данных</p>
   </form>
-
-  <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Загрузить файл с документами">
-    <div class="dz-ico">📎</div>
-    <div class="dz-title">Перетащите файл сюда</div>
-    <div class="dz-hint">или нажмите, чтобы выбрать файл с устройства</div>
-    <div class="dz-formats">PDF · <b>DWG · DXF</b> · XLS / XLSX · CSV · PNG · JPG — до 5 МБ</div>
-    <input type="file" id="file-input" accept=".pdf,.dwg,.dxf,.xls,.xlsx,.csv,.png,.jpg,.jpeg">
-  </div>
-  <div class="file-chip" id="file-chip">
-    <span class="fc-name" id="fc-name"></span>
-    <span class="fc-size" id="fc-size"></span>
-    <button class="fc-clear" id="fc-clear" type="button" aria-label="Убрать файл">✕</button>
-  </div>
-  <p class="file-error" id="file-error"></p>
 
   <div class="success" id="success">
     <div class="s-ico">✓</div>
