@@ -217,6 +217,44 @@ tr.fill .bar{display:inline-block;height:2px;border-radius:1px;background:linear
 .est-total b{font-size:20px;color:var(--gold-bright);letter-spacing:.02em;font-weight:500}
 .est-foot{padding:14px 24px;font-size:11px;letter-spacing:.1em;color:#565E6B;display:flex;justify-content:space-between;text-transform:uppercase}
 
+/* ===== pricing ===== */
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:stretch}
+@media(max-width:860px){.plans{grid-template-columns:1fr;max-width:440px;margin:0 auto}}
+.plan{
+  padding:44px 34px 38px;border:1px solid var(--hairline);border-radius:8px;
+  background:linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,.008) 55%);
+  box-shadow:0 24px 60px -34px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.05);
+  position:relative;overflow:hidden;display:flex;flex-direction:column;
+  transition:transform .4s cubic-bezier(.2,.8,.2,1), border-color .4s, box-shadow .4s;
+}
+.plan::before{content:"";position:absolute;top:0;left:12%;right:12%;height:1px;background:linear-gradient(90deg,transparent,var(--gold-dim),transparent)}
+.plan:hover{transform:translateY(-6px);border-color:var(--line);box-shadow:0 30px 70px -30px rgba(0,0,0,.85), 0 0 40px -18px rgba(201,168,106,.35)}
+.plan.featured{
+  border-color:var(--gold-dim);
+  background:linear-gradient(165deg,rgba(201,168,106,.10),rgba(255,255,255,.01) 45%,rgba(255,255,255,.008) 55%);
+  box-shadow:0 30px 80px -30px rgba(0,0,0,.85), 0 0 70px -28px rgba(201,168,106,.4), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.plan.featured::before{background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.plan-badge{
+  position:absolute;top:18px;right:18px;
+  font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--gold);border:1px solid var(--gold-dim);border-radius:2px;padding:4px 10px;
+  transform:rotate(2deg);background:rgba(201,168,106,.08);
+  animation:stampIn .6s 1s cubic-bezier(.2,1.6,.4,1) backwards;
+}
+@keyframes stampIn{from{transform:scale(2) rotate(10deg);opacity:0}to{transform:scale(1) rotate(2deg);opacity:1}}
+.plan h3{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:24px;margin-bottom:6px}
+.plan .plan-for{font-size:13px;color:var(--muted);margin-bottom:24px}
+.price{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.price .p-num{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:52px;line-height:1;color:var(--gold-bright)}
+.price .p-per{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.plan .p-limit{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--gold);letter-spacing:.08em;margin-bottom:26px}
+.plan ul{list-style:none;margin-bottom:34px;flex:1}
+.plan li{position:relative;padding:9px 0 9px 26px;color:#C9CFD8;font-size:14.5px;border-bottom:1px solid var(--hairline)}
+.plan li:last-child{border-bottom:none}
+.plan li::before{content:"✓";position:absolute;left:0;top:9px;color:var(--gold);font-size:13px}
+.plan .btn{width:100%;text-align:center;font-size:13px;padding:15px 24px}
+
 /* ===== cta form ===== */
 .cta{max-width:640px;margin:0 auto;text-align:center}
 .cta h2{margin-bottom:10px}
@@ -269,7 +307,7 @@ footer{border-top:1px solid var(--hairline);padding:44px 0;font-size:13px;color:
   <div class="wrap nav">
     <a class="logo" href="/"><span class="logo-mark">См</span><span class="logo-text">Smeta<span>pro</span></span></a>
     <div class="nav-right">
-      <a class="nav-link" href="#how">Как это работает</a>
+      <a class="nav-link" href="#pricing">Цены</a>
       <a class="nav-cta" href="/upload.html">Загрузить документы</a>
     </div>
   </div>
@@ -282,7 +320,7 @@ footer{border-top:1px solid var(--hairline);padding:44px 0;font-size:13px;color:
     <p class="hero-sub">Smetapro читает чертежи, ведомости объёмов и ТЗ — и сам составляет точную строительную смету с расценками ФЕР и ТСН. Первые 3 сметы бесплатно.</p>
     <div class="hero-actions">
       <a class="btn" href="/upload.html">Загрузить документы</a>
-      <a class="btn btn-ghost" href="#how">Как это работает</a>
+      <a class="btn btn-ghost" href="#pricing">Посмотреть цены</a>
     </div>
     <div class="hero-stats">
       <div class="hstat"><span class="n">мин</span><span class="l">вместо недели</span></div>
@@ -322,7 +360,7 @@ footer{border-top:1px solid var(--hairline);padding:44px 0;font-size:13px;color:
     <div class="wrap">
       <div class="sec-head">
         <span class="sec-eyebrow">Пример</span>
-        <h2>Смета, которую <em>читается</em> легко</h2>
+        <h2>Смета, которая <em>читается</em> легко</h2>
         <p>Прозрачная структура: разделы, объёмы, расценки и итог — без «тёмных ячеек».</p>
       </div>
       <div class="est">
@@ -340,6 +378,60 @@ footer{border-top:1px solid var(--hairline);padding:44px 0;font-size:13px;color:
         </table>
         <div class="est-total"><span>Итого по смете</span><b>7 140 000 ₽</b></div>
         <div class="est-foot"><span>Смета сформирована ИИ</span><span>Проверено по ФЕР/ТСН</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-eyebrow">Тарифы</span>
+        <h2>Цены — <em>без сюрпризов</em></h2>
+        <p>Начните бесплатно, платите только когда сметы реально экономят ваше время.</p>
+      </div>
+      <div class="plans">
+        <div class="plan">
+          <h3>Пробный</h3>
+          <p class="plan-for">Чтобы попробовать на своих документах</p>
+          <div class="price"><span class="p-num">0 ₽</span></div>
+          <p class="p-limit">— попробовать бесплатно · до 3 смет в месяц</p>
+          <ul>
+            <li>3 сметы в месяц бесплатно</li>
+            <li>PDF, DWG, DXF, Excel, CSV, фото</li>
+            <li>Расценки ФЕР и ТСН</li>
+            <li>Готовая смета в Excel</li>
+          </ul>
+          <a class="btn btn-ghost" href="/upload.html">Попробовать бесплатно</a>
+        </div>
+        <div class="plan featured">
+          <span class="plan-badge">Популярный</span>
+          <h3>Профи</h3>
+          <p class="plan-for">Для сметчиков и небольших подрядчиков</p>
+          <div class="price"><span class="p-num">5 900 ₽</span><span class="p-per">/ мес</span></div>
+          <p class="p-limit">до 10 смет в месяц</p>
+          <ul>
+            <li>10 смет в месяц</li>
+            <li>Приоритетная обработка</li>
+            <li>Шаблоны под ваши типовые объекты</li>
+            <li>Правки и уточнения объёмов</li>
+            <li>Поддержка в Telegram</li>
+          </ul>
+          <a class="btn" href="/upload.html">Начать с Профи</a>
+        </div>
+        <div class="plan">
+          <h3>Команда</h3>
+          <p class="plan-for">Для генподрядчиков и застройщиков</p>
+          <div class="price"><span class="p-num">14 900 ₽</span><span class="p-per">/ мес</span></div>
+          <p class="p-limit">без лимита по сметам</p>
+          <ul>
+            <li>Сметы без ограничений</li>
+            <li>Несколько участников</li>
+            <li>Единый прайс и нормы компании</li>
+            <li>Выгрузка под вашу форму сметы</li>
+            <li>Персональный менеджер</li>
+          </ul>
+          <a class="btn btn-ghost" href="/upload.html">Обсудить для команды</a>
+        </div>
       </div>
     </div>
   </section>
