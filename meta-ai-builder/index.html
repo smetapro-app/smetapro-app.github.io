@@ -42,7 +42,7 @@ nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-con
 section{max-width:1120px;margin:0 auto;padding:96px clamp(16px,4vw,48px)}
 
 /* hero */
-.hero{padding-top:110px;text-align:center;position:relative}
+.hero{padding-top:80px;text-align:center;position:relative}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--cyan);border:1px solid var(--line);
   border-radius:99px;padding:7px 16px;background:var(--panel);margin-bottom:28px}
 .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);animation:pulse 2s infinite}
@@ -50,22 +50,30 @@ section{max-width:1120px;margin:0 auto;padding:96px clamp(16px,4vw,48px)}
 h1{font-size:clamp(32px,5.4vw,62px);font-weight:800;line-height:1.12;letter-spacing:-.01em}
 h1 .grad{background:linear-gradient(100deg,var(--violet) 20%,var(--cyan) 80%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{color:var(--dim);font-size:clamp(15px,1.6vw,18px);max-width:620px;margin:22px auto 0}
-.hero-cta{display:flex;gap:14px;justify-content:center;margin-top:36px;flex-wrap:wrap}
 
-/* signature: builder demo */
-.builder{margin:64px auto 0;max-width:860px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
-  text-align:left;box-shadow:0 30px 80px -30px rgba(139,123,255,.25);overflow:hidden}
-.builder-bar{display:flex;align-items:center;gap:8px;padding:12px 18px;border-bottom:1px solid var(--line);color:var(--dim);font-size:13px}
-.builder-bar .b-dot{width:10px;height:10px;border-radius:50%}
-.prompt-row{display:flex;gap:10px;padding:18px;border-bottom:1px solid var(--line)}
-#promptInput{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:var(--text);
-  font-family:'JetBrains Mono',monospace;font-size:14px;padding:14px 16px;min-height:52px}
-#promptInput::placeholder{color:var(--dim)}
-.build-btn{white-space:nowrap}
-.chips{display:flex;gap:8px;padding:0 18px 16px;flex-wrap:wrap}
+/* chat */
+.chat{margin:48px auto 0;max-width:860px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  text-align:left;box-shadow:0 30px 80px -30px rgba(139,123,255,.25);overflow:hidden;display:flex;flex-direction:column}
+.chat-bar{display:flex;align-items:center;gap:8px;padding:12px 18px;border-bottom:1px solid var(--line);color:var(--dim);font-size:13px}
+.chat-bar .b-dot{width:10px;height:10px;border-radius:50%}
+.chat-user{margin-left:auto;font-size:12.5px;color:var(--violet)}
+.chat-log{padding:18px;display:flex;flex-direction:column;gap:12px;min-height:220px;max-height:420px;overflow-y:auto}
+.msg{max-width:82%;padding:12px 16px;border-radius:14px;font-size:14px;white-space:pre-wrap}
+.msg.ai{background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:4px;align-self:flex-start}
+.msg.me{background:linear-gradient(135deg,rgba(139,123,255,.25),rgba(108,140,255,.18));border:1px solid var(--violet);
+  border-bottom-right-radius:4px;align-self:flex-end}
+.typing{display:inline-flex;gap:4px;padding:4px 2px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--dim);animation:tp 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tp{50%{opacity:.25}}
+.chat-input{display:flex;gap:10px;padding:14px 18px;border-top:1px solid var(--line)}
+#chatText{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:var(--text);
+  font-family:'JetBrains Mono',monospace;font-size:14px;padding:13px 15px;min-height:48px}
+#chatText::placeholder{color:var(--dim)}
+.chat-hint{display:flex;gap:8px;padding:12px 18px 0;flex-wrap:wrap}
 .chip{background:var(--panel2);border:1px solid var(--line);color:var(--dim);font-size:12.5px;border-radius:99px;padding:8px 14px;min-height:36px}
 .chip:hover{color:var(--text);border-color:var(--violet)}
-.canvas{padding:22px;display:grid;grid-template-columns:1fr;gap:12px;min-height:230px}
+.canvas{padding:22px;display:grid;grid-template-columns:1fr;gap:12px}
 .block{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:14px 16px;font-size:13px;color:var(--dim);
   opacity:0;transform:translateY(10px);transition:opacity .45s ease,transform .45s ease}
 .block.in{opacity:1;transform:none}
@@ -74,7 +82,7 @@ h1 .grad{background:linear-gradient(100deg,var(--violet) 20%,var(--cyan) 80%);-w
 .block .line.s{width:65%}
 .block.hl{border-color:var(--violet)}
 .block.hl .bt{background:linear-gradient(100deg,var(--violet),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
-@media(max-width:560px){.prompt-row{flex-direction:column}.canvas{min-height:300px}}
+@media(max-width:560px){.chat-input{flex-direction:column}.canvas{min-height:200px}.msg{max-width:95%}}
 
 /* process */
 .sec-head{max-width:640px;margin-bottom:52px}
@@ -103,7 +111,6 @@ h2{font-size:clamp(24px,3.4vw,38px);font-weight:800;line-height:1.2}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
 .studio-head{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:14px;margin-bottom:18px;flex-wrap:wrap}
 .studio-head strong{color:var(--text)}
-.studio-head button{margin-left:auto}
 .studio-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 @media(max-width:820px){.studio-grid{grid-template-columns:1fr}}
 .skill-form h3{font-size:17px;margin-bottom:12px}
@@ -123,14 +130,6 @@ h2{font-size:clamp(24px,3.4vw,38px);font-weight:800;line-height:1.2}
 .skill-card .sx{color:#FF7A7A;background:none;border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:12px;align-self:flex-start}
 .skill-card .sx:hover{border-color:#FF7A7A}
 .skill-card .src{font-size:11px;color:var(--violet)}
-.login-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:28px;max-width:560px}
-.login-card h3{font-size:18px;margin-bottom:8px}
-.login-card p{color:var(--dim);font-size:14px;margin-bottom:16px}
-.login-row{display:flex;gap:10px}
-.login-row input{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);
-  font-family:'JetBrains Mono',monospace;font-size:14px;padding:12px 14px}
-.login-row input::placeholder{color:var(--dim)}
-@media(max-width:480px){.login-row{flex-direction:column}}
 
 /* cta */
 .cta{background:linear-gradient(160deg,rgba(139,123,255,.14),rgba(91,217,217,.08));
@@ -163,7 +162,7 @@ footer{border-top:1px solid var(--line);padding:32px clamp(16px,4vw,48px);displa
       <button id="langRu" class="on">RU</button>
       <button id="langEn">EN</button>
     </div>
-    <a class="btn btn-primary" href="#top" style="padding:10px 20px;font-size:14px" data-i="nav_try">Попробовать</a>
+    <a class="btn btn-primary" href="#chat" style="padding:10px 20px;font-size:14px" data-i="nav_try">Попробовать</a>
   </div>
 </nav>
 
@@ -174,24 +173,22 @@ footer{border-top:1px solid var(--line);padding:32px clamp(16px,4vw,48px);displa
     <h1><span data-i="h1a">Опиши сайт словами —</span><br>
         <span class="grad" data-i="h1b">Мета его соберёт</span></h1>
     <p class="sub" data-i="sub">Напишите, какой сайт нужен — и через минуту получите готовые страницы, тексты и дизайн. Без кода, дизайнеров и недель ожидания.</p>
-    <div class="hero-cta">
-      <a class="btn btn-primary" href="#builder" data-i="cta_start">Собрать сайт бесплатно</a>
-      <a class="btn btn-ghost" href="#process" data-i="cta_how">Как это работает</a>
-    </div>
 
-    <!-- SIGNATURE: live builder demo -->
-    <div class="builder" id="builder">
-      <div class="builder-bar">
+    <!-- CHAT: открыт сразу, имя спрашиваем в самом чате -->
+    <div class="chat" id="chat">
+      <div class="chat-bar">
         <span class="b-dot" style="background:#FF5F57"></span>
         <span class="b-dot" style="background:#FEBC2E"></span>
         <span class="b-dot" style="background:#28C840"></span>
-        <span class="mono" style="margin-left:10px">meta · constructor</span>
+        <span class="mono" style="margin-left:10px">meta · chat</span>
+        <span class="chat-user" id="chatUser"></span>
       </div>
-      <div class="prompt-row">
-        <input id="promptInput" class="mono" type="text" placeholder="Например: кофейня в центре с меню и бронированием столиков…">
-        <button class="btn btn-primary build-btn" id="buildBtn" data-i="build">Собрать</button>
+      <div class="chat-log" id="chatLog" aria-live="polite"></div>
+      <div class="chat-hint" id="chatChips"></div>
+      <div class="chat-input">
+        <input id="chatText" type="text" placeholder="Опишите сайт, который нужен…">
+        <button class="btn btn-primary" id="chatSend" data-i="chat_send">Отправить</button>
       </div>
-      <div class="chips" id="chips"></div>
       <div class="canvas" id="canvas" aria-live="polite"></div>
     </div>
   </section>
@@ -247,19 +244,10 @@ footer{border-top:1px solid var(--line);padding:32px clamp(16px,4vw,48px);displa
       <p class="sec-sub" data-i="sk_sub">Добавляйте свои скиллы вручную или импортируйте прямо с GitHub — введите репозиторий, и файлы подтянутся сами.</p>
     </div>
 
-    <div class="login-card reveal" id="loginCard">
-      <h3 data-i="sk_login_t">Вход в студию</h3>
-      <p data-i="sk_login_p">Представьтесь — студия запомнит вас и ваши скиллы.</p>
-      <div class="login-row">
-        <input id="userName" class="mono" type="text" placeholder="Ваше имя…">
-        <button class="btn btn-primary" id="loginBtn" data-i="sk_login_btn">Войти</button>
-      </div>
-    </div>
-
-    <div class="studio reveal" id="studio" hidden>
+    <div class="studio reveal" id="studio">
       <div class="studio-head">
-        <span data-i="sk_hello">Скиллы пользователя:</span> <strong id="whoami"></strong>
-        <button class="btn btn-ghost" id="logoutBtn" style="padding:8px 16px;font-size:13px" data-i="sk_logout">Выйти</button>
+        <span data-i="sk_hello">Пользователь:</span> <strong id="whoami">гость</strong>
+        <button class="btn btn-ghost" id="renameBtn" style="padding:8px 16px;font-size:13px" data-i="sk_rename">Переименоваться</button>
       </div>
 
       <div class="studio-grid">
@@ -289,7 +277,7 @@ footer{border-top:1px solid var(--line);padding:32px clamp(16px,4vw,48px);displa
     <div class="cta reveal">
       <h2 data-i="cta_h">Ваш сайт — на расстоянии одного предложения</h2>
       <p data-i="cta_p">Первые сайты бесплатно. Без карты.</p>
-      <button class="btn btn-primary" data-i="cta_btn">Начать бесплатно</button>
+      <a class="btn btn-primary" href="#chat" data-i="cta_btn">Начать бесплатно</a>
     </div>
   </section>
 </main>
@@ -306,9 +294,12 @@ ru:{
   eyebrow:"ИИ-конструктор сайтов",
   h1a:"Опиши сайт словами —", h1b:"Мета его соберёт",
   sub:"Напишите, какой сайт нужен — и через минуту получите готовые страницы, тексты и дизайн. Без кода, дизайнеров и недель ожидания.",
-  cta_start:"Собрать сайт бесплатно", cta_how:"Как это работает",
-  build:"Собрать",
-  ph:"Например: кофейня в центре с меню и бронированием столиков…",
+  chat_send:"Отправить",
+  chat_greet:"Привет! Я Мета — соберу сайт по вашему описанию. Как вас зовут?",
+  chat_named:"Приятно познакомиться, {name}! Теперь опишите словами, какой сайт нужен — я соберу структуру, тексты и дизайн.",
+  chat_build:"Отлично! Собираю сайт по вашему описанию…",
+  chat_done:"Готово! Вот структура сайта. Скажите, что изменить — или опишите сайт подробнее.",
+  chat_generic:"Понял вас! Уточните пару деталей — какой бизнес, что должно быть на сайте — и я соберу структуру. Или напишите «собери сайт».",
   proc_label:"Процесс", proc_h:"Три шага до готового сайта",
   proc_sub:"Вы описываете идею обычными словами — Мета делает всё остальное.",
   s1t:"Опишите задачу", s1p:"Одно предложение о вашем бизнесе или проекте — достаточно. Можно добавить детали, если хотите.",
@@ -324,8 +315,7 @@ ru:{
   f6t:"Правки словами", f6p:"«Сделай шрифт крупнее и добавь отзывы» — и сайт обновится. Никаких настроек.",
   sk_label:"Скиллы", sk_h:"Ваши скиллы — ваши суперспособности",
   sk_sub:"Добавляйте свои скиллы вручную или импортируйте прямо с GitHub — введите репозиторий, и файлы подтянутся сами.",
-  sk_login_t:"Вход в студию", sk_login_p:"Представьтесь — студия запомнит вас и ваши скиллы.", sk_login_btn:"Войти",
-  sk_hello:"Скиллы пользователя:", sk_logout:"Выйти",
+  sk_hello:"Пользователь:", sk_anon:"гость", sk_rename:"Переименоваться",
   sk_add_t:"Добавить скилл", sk_add_btn:"Добавить",
   sk_gh_t:"Импорт с GitHub", sk_gh_p:"Введите репозиторий в формате owner/repo — мы подтянем файлы через GitHub API.", sk_gh_btn:"Импортировать",
   sk_list_t:"Мои скиллы",
@@ -338,9 +328,12 @@ en:{
   eyebrow:"AI website builder",
   h1a:"Describe your site in words —", h1b:"Meta builds it",
   sub:"Tell us what site you need and get ready pages, copy and design in a minute. No code, no designers, no weeks of waiting.",
-  cta_start:"Build a site for free", cta_how:"How it works",
-  build:"Build",
-  ph:"E.g. a downtown coffee shop with a menu and table booking…",
+  chat_send:"Send",
+  chat_greet:"Hi! I'm Meta — I build sites from your description. What's your name?",
+  chat_named:"Nice to meet you, {name}! Now describe in words what site you need — I'll put together structure, copy and design.",
+  chat_build:"Great! Building your site…",
+  chat_done:"Done! Here's the site structure. Tell me what to change — or describe the site in more detail.",
+  chat_generic:"Got it! Add a couple of details — what's the business, what should be on the site — and I'll draft the structure. Or just say “build the site”.",
   proc_label:"Process", proc_h:"Three steps to a finished site",
   proc_sub:"You describe your idea in plain words — Meta does the rest.",
   s1t:"Describe your task", s1p:"One sentence about your business or project is enough. Add details if you want.",
@@ -356,8 +349,7 @@ en:{
   f6t:"Edits in plain words", f6p:"“Bigger fonts, add testimonials” — and the site updates. No settings.",
   sk_label:"Skills", sk_h:"Your skills are your superpowers",
   sk_sub:"Add your own skills by hand or import them straight from GitHub — enter a repo and the files come in automatically.",
-  sk_login_t:"Sign in to the studio", sk_login_p:"Tell us your name — the studio will remember you and your skills.", sk_login_btn:"Sign in",
-  sk_hello:"Skills of:", sk_logout:"Sign out",
+  sk_hello:"User:", sk_anon:"guest", sk_rename:"Rename",
   sk_add_t:"Add a skill", sk_add_btn:"Add",
   sk_gh_t:"Import from GitHub", sk_gh_p:"Enter a repo as owner/repo — we pull the files via the GitHub API.", sk_gh_btn:"Import",
   sk_list_t:"My skills",
@@ -367,98 +359,123 @@ en:{
 }};
 let lang='ru';
 const $=s=>document.querySelector(s);
-function t(){return I18N[lang]}
-function applyLang(){
-  document.documentElement.lang=lang;
-  document.querySelectorAll('[data-i]').forEach(el=>{const v=t()[el.dataset.i];if(v)el.textContent=v});
-  $('#promptInput').placeholder=t().ph;
-  $('#langRu').classList.toggle('on',lang==='ru');
-  $('#langEn').classList.toggle('on',lang==='en');
-  renderChips();
-  $('#canvas').innerHTML='';
+function T(){return I18N[lang]}
+
+/* ---- CHAT (открыт сразу; имя спрашиваем в чате) ---- */
+function getUser(){try{return JSON.parse(localStorage.getItem('meta_user'))}catch(e){return null}}
+function getSkills(){try{return JSON.parse(localStorage.getItem('meta_skills'))||[]}catch(e){return []}}
+function saveUser(u){localStorage.setItem('meta_user',JSON.stringify(u));renderChatUser();renderSkills()}
+function renderChatUser(){const u=getUser();$('#chatUser').textContent=u?('\uD83D\uDC64 '+u.name):''}
+
+function addMsg(text,who){
+  const log=$('#chatLog');
+  const d=document.createElement('div');
+  d.className='msg '+who;
+  d.textContent=text;
+  log.appendChild(d);
+  log.scrollTop=log.scrollHeight;
+  return d;
+}
+function pushAi(text){addMsg(text,'ai')}
+function showTyping(){
+  const log=$('#chatLog');
+  const d=document.createElement('div');
+  d.className='msg ai';
+  d.innerHTML='<span class="typing"><i></i><i></i><i></i></span>';
+  log.appendChild(d);log.scrollTop=log.scrollHeight;
+  return d;
 }
 function renderChips(){
-  const c=$('#chips');c.innerHTML='';
-  t().chips.forEach(x=>{const b=document.createElement('button');b.className='chip';b.textContent=x;
-    b.onclick=()=>{$('#promptInput').value=x;build()};c.appendChild(b)});
+  const c=$('#chatChips');c.innerHTML='';
+  T().chips.forEach(x=>{const b=document.createElement('button');b.className='chip';b.textContent=x;
+    b.onclick=()=>{$('#chatText').value=x;sendChat()};c.appendChild(b)});
 }
-function build(){
-  const p=$('#promptInput').value.trim()||t().chips[0];
+function buildCanvas(){
   const blocks=[
-    {bt:t().b1,cls:''},
-    {bt:t().b2,cls:'hl'},
-    {bt:t().b3,cls:''},
-    {bt:t().b4,cls:''}
+    {bt:T().b1,cls:''},
+    {bt:T().b2,cls:'hl'},
+    {bt:T().b3,cls:''},
+    {bt:T().b4,cls:''}
   ];
   const cv=$('#canvas');cv.innerHTML='';
   blocks.forEach((b,i)=>{
     const d=document.createElement('div');
     d.className='block '+b.cls;
-    d.innerHTML=`<span class="bt"></span><div class="line"></div><div class="line s"></div>`;
+    d.innerHTML='<span class="bt"></span><div class="line"></div><div class="line s"></div>';
     d.querySelector('.bt').textContent=b.bt;
     cv.appendChild(d);
     setTimeout(()=>d.classList.add('in'),300+i*420);
   });
 }
-$('#buildBtn').onclick=build;
-$('#promptInput').addEventListener('keydown',e=>{if(e.key==='Enter')build()});
-$('#langRu').onclick=()=>{lang='ru';applyLang()};
-$('#langEn').onclick=()=>{lang='en';applyLang()};
-applyLang();
+let awaitingName=!getUser();
+function sendChat(){
+  const inp=$('#chatText');
+  const text=inp.value.trim();
+  if(!text)return;
+  inp.value='';
+  addMsg(text,'me');
+  const tp=showTyping();
+  setTimeout(()=>{
+    tp.remove();
+    if(awaitingName){
+      const name=text.replace(/[.!?]+$/,'').split(/\s+/)[0].slice(0,30)||'друг';
+      saveUser({name:name});
+      awaitingName=false;
+      pushAi(T().chat_named.replace('{name}',name));
+    }else if(/собери|build|сайт|site|landing|лендинг|магазин|store|портфолио|portfolio|кофейн|coffee|блог|blog/i.test(text)){
+      pushAi(T().chat_build);
+      setTimeout(()=>{buildCanvas();pushAi(T().chat_done)},900);
+    }else{
+      pushAi(T().chat_generic);
+    }
+  },700+Math.random()*500);
+}
+$('#chatSend').onclick=sendChat;
+$('#chatText').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat()});
 
-/* ---- SKILLS STUDIO (localStorage + GitHub API) ---- */
-const SK_KEY='meta_user', SL_KEY='meta_skills';
+/* ---- SKILLS STUDIO ---- */
 const SK_MSG={
  ru:{empty:'Скиллов пока нет — добавьте первый или импортируйте с GitHub.',added:'Скилл добавлен.',needTitle:'Введите название скилла.',
      ghStart:'Ищем файлы в ',ghOk:'Импортировано скиллов: ',ghEmpty:'В репозитории не нашлось подходящих файлов (нужны .md или .txt).',
      ghErr:'Не удалось прочитать репозиторий. Проверьте формат owner/repo и что репозиторий публичный.',srcManual:'вручную',
-     logged:'Вход выполнен.',needName:'Введите имя.'},
+     renamed:'Имя обновлено.',needName:'Введите имя.'},
  en:{empty:'No skills yet — add the first one or import from GitHub.',added:'Skill added.',needTitle:'Enter a skill title.',
      ghStart:'Looking up files in ',ghOk:'Skills imported: ',ghEmpty:'No suitable files found (need .md or .txt).',
      ghErr:'Could not read the repository. Check the owner/repo format and that the repo is public.',srcManual:'manual',
-     logged:'Signed in.',needName:'Enter your name.'}
+     renamed:'Name updated.',needName:'Enter your name.'}
 };
-function getUser(){try{return JSON.parse(localStorage.getItem(SK_KEY))}catch(e){return null}}
-function getSkills(){try{return JSON.parse(localStorage.getItem(SL_KEY))||[]}catch(e){return []}}
-function saveUser(u){localStorage.setItem(SK_KEY,JSON.stringify(u));renderStudio()}
-function saveSkills(s){localStorage.setItem(SL_KEY,JSON.stringify(s));renderSkills()}
-function renderStudio(){
-  const u=getUser();
-  $('#loginCard').hidden=!!u;
-  $('#studio').hidden=!u;
-  if(u)$('#whoami').textContent=u.name;
-}
+function saveSkills(s){localStorage.setItem('meta_skills',JSON.stringify(s));renderSkills()}
 function renderSkills(){
+  const u=getUser();
+  $('#whoami').textContent=u?u.name:T().sk_anon;
   const list=getSkills(),c=$('#skillsList');c.innerHTML='';
   if(!list.length){const e=document.createElement('div');e.style.cssText='color:var(--dim);font-size:13.5px';e.textContent=SK_MSG[lang].empty;c.appendChild(e);return}
   list.forEach((s,idx)=>{
     const d=document.createElement('div');d.className='skill-card';
-    d.innerHTML=`<span class="st"></span><span class="sd"></span><span class="src"></span><button class="sx">×</button>`;
+    d.innerHTML='<span class="st"></span><span class="sd"></span><span class="src"></span><button class="sx">\u00D7</button>';
     d.querySelector('.st').textContent=s.title;
     d.querySelector('.sd').textContent=s.desc;
-    d.querySelector('.src').textContent=s.src?('github · '+s.src):SK_MSG[lang].srcManual;
+    d.querySelector('.src').textContent=s.src?('github \u00B7 '+s.src):SK_MSG[lang].srcManual;
     d.querySelector('.sx').onclick=()=>{const l=getSkills();l.splice(idx,1);saveSkills(l)};
     c.appendChild(d);
   });
 }
 function flashGh(msg,err){const el=$('#ghStatus');el.textContent=msg;el.classList.toggle('err',!!err)}
-$('#loginBtn').onclick=()=>{
-  const n=$('#userName').value.trim();
-  if(!n){flashGh(SK_MSG[lang].needName,true);return}
-  saveUser({name:n});
+$('#renameBtn').onclick=()=>{
+  const n=prompt(SK_MSG[lang].needName,getUser()?getUser().name:'');
+  if(n&&n.trim()){saveUser({name:n.trim()});flashGh(SK_MSG[lang].renamed)}
 };
-$('#logoutBtn').onclick=()=>{localStorage.removeItem(SK_KEY);renderStudio()};
 $('#addSkillBtn').onclick=()=>{
   const t=$('#skillTitle').value.trim(),d=$('#skillDesc').value.trim();
   if(!t){flashGh(SK_MSG[lang].needTitle,true);return}
-  const l=getSkills();l.push({title:t,desc:d||'—',src:null});saveSkills(l);
+  const l=getSkills();l.push({title:t,desc:d||'\u2014',src:null});saveSkills(l);
   $('#skillTitle').value='';$('#skillDesc').value='';
   flashGh(SK_MSG[lang].added);
 };
 $('#ghImportBtn').onclick=async()=>{
   const repo=$('#ghRepo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\.git$/,'');
   if(!repo||!repo.includes('/')){flashGh(SK_MSG[lang].ghErr,true);return}
-  flashGh(SK_MSG[lang].ghStart+repo+'…');
+  flashGh(SK_MSG[lang].ghStart+repo+'\u2026');
   try{
     const r=await fetch('https://api.github.com/repos/'+repo+'/contents/');
     if(!r.ok)throw 0;
@@ -466,12 +483,23 @@ $('#ghImportBtn').onclick=async()=>{
     const pick=files.filter(f=>/\.(md|txt)$/i.test(f.name)).slice(0,5);
     if(!pick.length){flashGh(SK_MSG[lang].ghEmpty,true);return}
     const l=getSkills();
-    pick.forEach(f=>l.push({title:f.name.replace(/\.(md|txt)$/i,''),desc:'Файл из репозитория '+repo,src:repo}));
+    pick.forEach(f=>l.push({title:f.name.replace(/\.(md|txt)$/i,''),desc:'\u0424\u0430\u0439\u043B \u0438\u0437 \u0440\u0435\u043F\u043E\u0437\u0438\u0442\u043E\u0440\u0438\u044F '+repo,src:repo}));
     saveSkills(l);
     flashGh(SK_MSG[lang].ghOk+pick.length);
   }catch(e){flashGh(SK_MSG[lang].ghErr,true)}
 };
-renderStudio();renderSkills();
+
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-i]').forEach(el=>{const v=T()[el.dataset.i];if(v)el.textContent=v});
+  $('#langRu').classList.toggle('on',lang==='ru');
+  $('#langEn').classList.toggle('on',lang==='en');
+  renderChips();renderSkills();renderChatUser();
+  if(!$('#chatLog').children.length)pushAi(T().chat_greet);
+}
+$('#langRu').onclick=()=>{lang='ru';applyLang()};
+$('#langEn').onclick=()=>{lang='en';applyLang()};
+applyLang();
 
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
