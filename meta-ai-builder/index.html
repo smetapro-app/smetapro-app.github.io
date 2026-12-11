@@ -197,6 +197,7 @@ var $=function(s){return document.querySelector(s)};
 var LS={skills:'meta_skills_v2',ai:'meta_ai_cfg_v2'};
 var DEFAULT_EP='https://api-inference.modelscope.cn/v1/chat/completions';
 var DEFAULT_MODEL='deepseek-ai/DeepSeek-V3.2';
+var ANTHROPIC_EP='https://api.anthropic.com/v1/messages';
 
 /* stars */
 (function(){var s=$('#stars');for(var i=0;i<26;i++){var d=document.createElement('span');
@@ -290,9 +291,9 @@ $('#mOk').onclick=function(){
 /* ---------- AI settings ---------- */
 function getAI(){try{return JSON.parse(localStorage.getItem(LS.ai))||{}}catch(e){return{}}}
 $('#gear').onclick=function(){var c=getAI();openModal('Настройки ИИ',[
- {id:'endpoint',label:'Endpoint (OpenAI-совместимый /chat/completions)',ph:DEFAULT_EP},
- {id:'model',label:'Модель',ph:DEFAULT_MODEL},
- {id:'key',label:'API-ключ (например sk-ms-…)',ph:'sk-…'}
+ {id:'endpoint',label:'Endpoint. Варианты: ModelScope (по умолчанию) или Claude Opus: '+ANTHROPIC_EP,ph:c.endpoint||DEFAULT_EP},
+ {id:'model',label:'Модель. Для Opus: claude-opus-4-5 | для ModelScope: deepseek-ai/DeepSeek-V3.2',ph:c.model||DEFAULT_MODEL},
+ {id:'key',label:'API-ключ: sk-ant-… (для Opus) или sk-ms-… (для ModelScope)',ph:'sk-…'}
 ],function(v){
  var cfg={endpoint:(v.endpoint.trim()||DEFAULT_EP),
   model:(v.model.trim()||DEFAULT_MODEL),key:v.key.trim()};
@@ -369,17 +370,31 @@ function buildUserContent(q,files){
 function callMeta(q,files){
  busy=true;send.disabled=true;thinking(true);
  var cfg=getAI();
- var body={model:cfg.model||DEFAULT_MODEL,messages:[{role:'system',content:systemPrompt()},{role:'user',content:buildUserContent(q,files)}]};
- var headers={'Content-Type':'application/json'};
- if(cfg.key)headers['Authorization']='Bearer '+cfg.key;
- fetch(cfg.endpoint||DEFAULT_EP,{method:'POST',headers:headers,body:JSON.stringify(body)})
+ var ep=cfg.endpoint||DEFAULT_EP;
+ var sys=systemPrompt(),usr=buildUserContent(q,files);
+ var isAnthropic=ep.indexOf('api.anthropic.com')>-1;
+ var url,ep2body,headers={'Content-Type':'application/json'};
+ if(isAnthropic){
+  url=ep;
+  body={model:cfg.model||'claude-opus-4-5',max_tokens:8000,system:sys,messages:[{role:'user',content:usr}]};
+  headers['x-api-key']=cfg.key||'';
+  headers['anthropic-version']='2023-06-01';
+  headers['anthropic-dangerous-direct-browser-access']='true';
+ }else{
+  url=ep;
+  body={model:cfg.model||DEFAULT_MODEL,messages:[{role:'system',content:sys},{role:'user',content:usr}]};
+  if(cfg.key)headers['Authorization']='Bearer '+cfg.key;
+ }
+ fetch(url,{method:'POST',headers:headers,body:JSON.stringify(body)})
  .then(function(r){if(!r.ok)throw 0;return r.json()})
  .then(function(j){
-  var t=(j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'';
+  var t='';
+  if(isAnthropic){t=(j&&j.content&&j.content[0]&&j.content[0].text)||''}
+  else{t=(j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||''}
   if(!t)throw 0;
   thinking(false);addRich(t);
  })
- .catch(function(){thinking(false);addMsg('Нет связи с Метой 😔 Проверь ключ в ⚙️ настройках и попробуй снова.','bot')})
+ .catch(function(){thinking(false);addMsg('Нет связи с Метой 😔 Проверь endpoint и ключ в ⚙️ настройках и попробуй снова.','bot')})
  .finally(function(){busy=false;send.disabled=false;thinking(false)});
 }
 
