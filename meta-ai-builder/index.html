@@ -5,296 +5,298 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>СметаПро — Мета AI Builder</title>
 <style>
-:root{--bg:#0f1220;--panel:#171b2e;--panel2:#1e2340;--text:#e8ebf5;--muted:#9aa3bd;--accent:#6c8cff;--accent2:#8a6cff;--ok:#3ecf8e;--err:#ff6b6b;--border:#2a3050}
+:root{
+ --bg:#07120c; --panel:#0c1f14; --panel2:#12291b; --text:#e9f7ef; --muted:#8fb8a0;
+ --green:#22e07a; --green2:#0bbf63; --glow:rgba(34,224,122,.35); --err:#ff6b6b; --border:#1b3a27;
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh}
-a{color:var(--accent)}
-/* layout */
-.app{display:flex;height:100vh;overflow:hidden}
-#sidebar{width:280px;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:14px;gap:10px;flex-shrink:0;transition:transform .25s ease}
-#sidebar.hidden-mobile{transform:translateX(-100%)}
-.brand{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px}
-.brand .dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2))}
-.brand span{font-size:12px;color:var(--muted);font-weight:400}
-nav{display:flex;flex-direction:column;gap:6px;margin-top:6px}
-nav button{background:none;border:none;color:var(--muted);text-align:left;padding:10px 12px;border-radius:10px;font-size:14px;cursor:pointer}
-nav button.active{background:var(--panel2);color:var(--text);font-weight:600}
-nav button:hover{background:var(--panel2)}
-/* profile */
-.profile-card{margin-top:auto;background:var(--panel2);border:1px solid var(--border);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
-.p-row{display:flex;align-items:center;gap:10px}
-.avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex-shrink:0;overflow:hidden}
-.avatar img{width:100%;height:100%;object-fit:cover}
-.p-fields{display:flex;flex-direction:column;gap:6px}
-.p-fields input{background:var(--panel);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:8px 10px;font-size:13px;width:100%}
-.p-fields input:focus{outline:1px solid var(--accent)}
-.p-actions{display:flex;gap:6px}
-.p-actions button{flex:1;background:var(--panel);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:7px 6px;font-size:12px;cursor:pointer}
-.p-actions button.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none}
-.p-hint{font-size:11px;color:var(--muted)}
-#avatarInput{display:none}
-/* main */
-#main{flex:1;display:flex;flex-direction:column;min-width:0}
-#topbar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--panel)}
-#burger{display:none;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 10px;font-size:16px;cursor:pointer}
-#viewTitle{font-size:15px;font-weight:600}
-/* chat */
-#chatView{flex:1;display:flex;flex-direction:column;overflow:hidden}
-#messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
-.msg{max-width:78%;padding:10px 14px;border-radius:14px;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
-.msg.user{align-self:flex-end;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-bottom-right-radius:4px}
-.msg.bot{align-self:flex-start;background:var(--panel2);border:1px solid var(--border);border-bottom-left-radius:4px}
-.composer{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--border);background:var(--panel)}
-.composer textarea{flex:1;background:var(--panel2);border:1px solid var(--border);border-radius:12px;color:var(--text);padding:10px 14px;font-size:14px;resize:none;max-height:120px;font-family:inherit}
-.composer button{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;border-radius:12px;padding:10px 18px;font-size:14px;cursor:pointer;font-weight:600}
-/* skills */
-#skillsView{flex:1;overflow-y:auto;padding:20px;display:none;flex-direction:column;gap:16px}
-.skills-head{display:flex;align-items:center;gap:10px}
-.skills-head h2{font-size:18px}
-.skills-head p{font-size:12px;color:var(--muted)}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
-.card h3{font-size:14px}
-.card input,.card textarea{background:var(--panel2);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:10px 12px;font-size:13px;width:100%;font-family:inherit}
-.card textarea{min-height:90px;resize:vertical}
-.card button{align-self:flex-start;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;border-radius:10px;padding:9px 16px;font-size:13px;cursor:pointer;font-weight:600}
-.card button.ghost{background:var(--panel2);border:1px solid var(--border);color:var(--text)}
-.skill-item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
-.skill-item .name{font-size:13px;font-weight:600}
-.skill-item .desc{font-size:12px;color:var(--muted)}
-.skill-item button{background:none;border:1px solid var(--border);border-radius:8px;color:var(--err);padding:5px 10px;font-size:12px;cursor:pointer}
-#skStatus{font-size:12px;min-height:16px;color:var(--ok)}
-#skStatus.err{color:var(--err)}
-/* toast */
-#toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-20px);background:var(--panel2);border:1px solid var(--border);color:var(--text);padding:10px 18px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:all .25s ease;z-index:999;max-width:90vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.4)}
-#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-#toast.ok{border-color:var(--ok)}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;overflow:hidden}
+body::before{content:'';position:fixed;inset:-50%;z-index:0;pointer-events:none;
+ background:radial-gradient(circle at 20% 20%,rgba(34,224,122,.08),transparent 40%),
+            radial-gradient(circle at 80% 70%,rgba(11,191,99,.08),transparent 40%);
+ animation:bgfloat 14s ease-in-out infinite alternate}
+@keyframes bgfloat{from{transform:translate(0,0)}to{transform:translate(4%,6%)}}
+.app{display:flex;height:100vh;position:relative;z-index:1}
+#sidebar{width:280px;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:16px 14px;gap:10px;flex-shrink:0;transition:transform .3s ease;z-index:20}
+.brand{font-weight:800;font-size:17px;display:flex;align-items:center;gap:9px}
+.brand .dot{width:12px;height:12px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--green2));box-shadow:0 0 12px var(--glow);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 8px var(--glow)}50%{box-shadow:0 0 18px var(--glow)}}
+.brand span{font-size:11px;color:var(--muted);font-weight:400}
+nav{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+nav button{background:none;border:none;color:var(--muted);text-align:left;padding:11px 13px;border-radius:12px;font-size:14px;cursor:pointer;transition:all .2s}
+nav button:hover{background:var(--panel2);transform:translateX(3px)}
+nav button.active{background:linear-gradient(90deg,rgba(34,224,122,.18),transparent);color:var(--text);font-weight:700;border-left:3px solid var(--green)}
+.profile-card{margin-top:auto;background:var(--panel2);border:1px solid var(--border);border-radius:14px;padding:12px;display:flex;align-items:center;gap:10px}
+#avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--green2));display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;border:2px solid transparent;transition:border .2s;background-size:cover;background-position:center}
+#avatar:hover{border-color:var(--green)}
+#nick{font-weight:600;font-size:14px;outline:none;border-radius:6px;padding:2px 4px;min-width:0;word-break:break-word}
+#nick:focus{background:rgba(34,224,122,.12)}
+.hint{font-size:11px;color:var(--muted)}
+#skillsView{padding:18px;overflow-y:auto;display:none;flex:1}
+.skills-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap}
+.btn{background:linear-gradient(135deg,var(--green),var(--green2));border:none;color:#04150b;font-weight:700;padding:10px 16px;border-radius:12px;cursor:pointer;font-size:13px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 18px var(--glow)}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:var(--panel2);color:var(--muted);border:1px solid var(--border)}
+.btn.ghost:hover{color:var(--text)}
+.skill-item{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;animation:fadeUp .3s ease}
+.skill-item b{color:var(--green)}
+.skill-item p{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+.skill-item .del{float:right;background:none;border:none;color:var(--err);cursor:pointer;font-size:16px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+input[type=text]{width:100%;background:var(--panel2);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:10px 12px;font-size:13px;outline:none}
+input:focus{border-color:var(--green)}
+#chatView{flex:1;display:flex;flex-direction:column;min-width:0}
+#topbar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);background:rgba(12,31,20,.7);backdrop-filter:blur(8px)}
+#burger{background:none;border:none;color:var(--text);font-size:20px;cursor:pointer;display:none}
+#msgs{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px;max-width:900px;width:100%;margin:0 auto}
+.msg{max-width:82%;padding:12px 16px;border-radius:16px;line-height:1.55;font-size:14px;white-space:pre-wrap;word-wrap:break-word;animation:fadeUp .3s ease}
+.msg.bot{background:var(--panel);border:1px solid var(--border);border-bottom-left-radius:4px;align-self:flex-start}
+.msg.user{background:linear-gradient(135deg,var(--green2),var(--green));color:#04150b;font-weight:500;border-bottom-right-radius:4px;align-self:flex-end}
+.msg code{font-family:ui-monospace,Menlo,monospace;color:var(--green)}
+.dl{display:inline-block;margin-top:8px;font-size:12px}
+.thinking{display:flex;align-items:center;gap:10px;padding:12px 16px;align-self:flex-start;animation:fadeUp .25s ease}
+.thinking .spark{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--green2));display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 0 16px var(--glow);animation:spinpulse 1.2s ease-in-out infinite}
+@keyframes spinpulse{0%,100%{transform:scale(1);box-shadow:0 0 10px var(--glow)}50%{transform:scale(1.15);box-shadow:0 0 22px var(--glow)}}
+.thinking .t{color:var(--muted);font-size:13px}
+.thinking .dots span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-left:4px;animation:blink 1.2s infinite}
+.thinking .dots span:nth-child(2){animation-delay:.2s}.thinking .dots span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+#inputBar{display:flex;gap:10px;padding:14px 16px;border-top:1px solid var(--border);background:rgba(12,31,20,.7);backdrop-filter:blur(8px);max-width:932px;width:100%;margin:0 auto}
+#inp{flex:1;background:var(--panel2);border:1px solid var(--border);border-radius:14px;color:var(--text);padding:13px 16px;font-size:14px;outline:none;resize:none;font-family:inherit}
+#inp:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(34,224,122,.12)}
+#send{width:48px;height:48px;border-radius:14px;border:none;background:linear-gradient(135deg,var(--green),var(--green2));color:#04150b;font-size:19px;cursor:pointer;transition:transform .15s,box-shadow .15s;flex-shrink:0}
+#send:hover{transform:scale(1.08);box-shadow:0 4px 16px var(--glow)}
+#send:disabled{opacity:.6;cursor:wait}
+#toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--panel2);border:1px solid var(--green);color:var(--text);padding:11px 20px;border-radius:12px;font-size:13px;z-index:99;transition:transform .35s cubic-bezier(.2,.9,.3,1.2);box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#toast.show{transform:translateX(-50%) translateY(0)}
 #toast.err{border-color:var(--err)}
-#sidebarBackdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10}
-/* mobile */
+#overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:15}
+#overlay.show{display:block}
 @media(max-width:760px){
- #sidebar{position:fixed;top:0;left:0;bottom:0;z-index:20;transform:translateX(-100%)}
- #sidebar.open{transform:translateX(0)}
- #sidebarBackdrop.show{display:block}
  #burger{display:block}
- .msg{max-width:88%}
+ #sidebar{position:fixed;top:0;bottom:0;left:0;transform:translateX(-100%)}
+ #sidebar.open-mobile{transform:translateX(0)}
+ .msg{max-width:92%}
 }
 </style>
 </head>
 <body>
-<div id="sidebarBackdrop"></div>
 <div class="app">
  <aside id="sidebar">
-  <div class="brand"><span class="dot"></span>СметаПро <span>Meta AI Builder</span></div>
+  <div class="brand"><span class="dot"></span>СметаПро <span>Мета AI Builder</span></div>
   <nav>
-   <button id="navChat" class="active" data-view="chat">💬 Чат</button>
-   <button id="navSkills" data-view="skills">🧩 Мои скиллы</button>
+   <button id="navChat" class="active">💬 Чат</button>
+   <button id="navSkills">🧩 Мои скиллы</button>
   </nav>
-  <div class="profile-card">
-   <div class="p-row">
-    <div class="avatar" id="avatarEl">М</div>
-    <div>
-     <div id="pName" style="font-size:13px;font-weight:600">Пользователь</div>
-     <div id="pNick" style="font-size:11px;color:var(--muted)"></div>
-    </div>
+  <div class="hint">Скилл — это инструкция для Меты: как отвечать, что знать.</div>
+  <div id="skillsView">
+   <div class="skills-head">
+    <button class="btn" id="skAdd">➕ Добавить</button>
+    <button class="btn ghost" id="skClear">🗑 Очистить всё</button>
    </div>
-   <div class="p-fields">
-    <input id="inpName" placeholder="Имя" autocomplete="off">
-    <input id="inpNick" placeholder="Ник" autocomplete="off">
-   </div>
-   <div class="p-actions">
-    <button id="btnAvatar" class="ghost-btn">🖼 Аватар</button>
-    <button id="btnSaveProfile" class="primary">Сохранить</button>
-   </div>
-   <input type="file" id="avatarInput" accept="image/*">
-   <div class="p-hint">Профиль хранится локально в браузере</div>
+   <input type="text" id="ghRepo" placeholder="owner/repo (GitHub)">
+   <button class="btn ghost" id="btnGhImport" style="width:100%;margin-bottom:8px">📥 Импорт с GitHub</button>
+   <input type="file" id="skFile" accept=".md,.txt" multiple style="display:none">
+   <button class="btn ghost" id="skImport" style="width:100%">📄 Импорт .md / .txt</button>
+   <div id="skList"></div>
   </div>
+  <div class="profile-card">
+   <div id="avatar" title="Сменить аватар">🙂</div>
+   <div style="flex:1;min-width:0">
+    <div id="nick" contenteditable="true" spellcheck="false">Гость</div>
+    <div class="hint">ник и аватар сохраняются</div>
+   </div>
+  </div>
+  <input type="file" id="avFile" accept="image/*" style="display:none">
  </aside>
- <main id="main">
+ <div id="overlay"></div>
+ <main id="chatView">
   <div id="topbar">
    <button id="burger">☰</button>
-   <div id="viewTitle">Чат</div>
+   <b style="color:var(--green)">Мета</b> <span class="hint">— делает сайты, файлы, отвечает на всё</span>
   </div>
-  <section id="chatView">
-   <div id="messages"></div>
-   <div class="composer">
-    <textarea id="inp" rows="1" placeholder="Опиши сайт словами — Мета соберёт"></textarea>
-    <button id="btnSend">➤</button>
-   </div>
-  </section>
-  <section id="skillsView">
-   <div class="skills-head">
-    <h2>Мои скиллы</h2>
-    <p>Скилл — это инструкция для Меты: как отвечать, что знать.</p>
-   </div>
-   <div class="card">
-    <h3>➕ Добавить скилл</h3>
-    <input id="skName" placeholder="Название скилла">
-    <textarea id="skBody" placeholder="Инструкция для Меты..."></textarea>
-    <div style="display:flex;gap:8px">
-     <button id="btnAddSkill">Добавить</button>
-     <button id="btnClearSkills" class="ghost">Очистить всё</button>
-    </div>
-    <div id="skStatus"></div>
-   </div>
-   <div class="card">
-    <h3>📥 Импорт с GitHub</h3>
-    <input id="ghRepo" placeholder="owner/repo">
-    <button id="btnGhImport">Импортировать .md / .txt</button>
-   </div>
-   <div class="card">
-    <h3>📋 Список скиллов</h3>
-    <div id="skillList" style="display:flex;flex-direction:column;gap:8px"></div>
-   </div>
-  </section>
+  <div id="msgs"></div>
+  <div id="inputBar">
+   <textarea id="inp" rows="1" placeholder="Спроси Мету или попроси сделать сайт…"></textarea>
+   <button id="send">➤</button>
+  </div>
  </main>
 </div>
 <div id="toast"></div>
 <script>
 (function(){
-"use strict";
-/* ---------- safe storage (iOS Safari private mode) ---------- */
+'use strict';
+/* ---------- safe storage (iOS private mode) ---------- */
 var mem={};
-var safeStorage={
- get:function(k){try{var v=localStorage.getItem(k);if(v!==null)return v;}catch(e){}return mem[k]||null;},
- set:function(k,v){mem[k]=v;try{localStorage.setItem(k,v);}catch(e){}},
- del:function(k){delete mem[k];try{localStorage.removeItem(k);}catch(e){}}
-};
-var toastTimer=null;
-function toast(msg,cls){var t=document.getElementById('toast');t.textContent=msg;t.className=cls||'';t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},3000);}
-function flashSk(msg,isErr){var s=document.getElementById('skStatus');if(s){s.textContent=msg;s.className=isErr?'err':'';}}
-
-/* ---------- profile ---------- */
-var avatarData=null;
-function loadProfile(){
- var n=safeStorage.get('mp_name'),nk=safeStorage.get('mp_nick'),a=safeStorage.get('mp_avatar');
- if(n)document.getElementById('inpName').value=n;
- if(nk)document.getElementById('inpNick').value=nk;
- if(a){avatarData=a;}
- renderProfile();
-}
-function renderProfile(){
- var n=document.getElementById('inpName').value.trim()||'Пользователь';
- var nk=document.getElementById('inpNick').value.trim();
- var av=document.getElementById('avatarEl');
- if(avatarData){av.innerHTML='<img src="'+avatarData+'" alt="">';}
- else{av.innerHTML='';av.textContent=(n[0]||'П').toUpperCase();}
- document.getElementById('pName').textContent=n+(nk?' (@'+nk+')':'');
- document.getElementById('pNick').textContent=nk?'@'+nk:'';
-}
-function saveProfile(){
- var n=document.getElementById('inpName').value.trim();
- var nk=document.getElementById('inpNick').value.trim();
- safeStorage.set('mp_name',n);safeStorage.set('mp_nick',nk);
- if(avatarData)safeStorage.set('mp_avatar',avatarData);
- renderProfile();
- toast('Профиль сохранён ✓','ok');
-}
-document.getElementById('btnSaveProfile').addEventListener('click',saveProfile);
-document.getElementById('btnAvatar').addEventListener('click',function(){document.getElementById('avatarInput').click();});
-document.getElementById('avatarInput').addEventListener('change',function(e){
- var f=e.target.files[0];if(!f)return;
- var r=new FileReader();
- r.onload=function(){avatarData=r.result;renderProfile();safeStorage.set('mp_avatar',avatarData);toast('Аватар обновлён ✓','ok');};
- r.readAsDataURL(f);
-});
-
-/* ---------- navigation ---------- */
-var views={chat:document.getElementById('chatView'),skills:document.getElementById('skillsView')};
-function show(view){
- views.chat.style.display=view==='chat'?'flex':'none';
- views.skills.style.display=view==='skills'?'flex':'none';
- document.getElementById('navChat').classList.toggle('active',view==='chat');
- document.getElementById('navSkills').classList.toggle('active',view==='skills');
- document.getElementById('viewTitle').textContent=view==='chat'?'Чат':'Мои скиллы';
- closeSidebar();
-}
-document.getElementById('navChat').addEventListener('click',function(){show('chat');});
-document.getElementById('navSkills').addEventListener('click',function(){show('skills');});
-function openSidebar(){document.getElementById('sidebar').classList.add('open');document.getElementById('sidebarBackdrop').classList.add('show');}
-function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sidebarBackdrop').classList.remove('show');}
-document.getElementById('burger').addEventListener('click',openSidebar);
-document.getElementById('sidebarBackdrop').addEventListener('click',closeSidebar);
-
-/* ---------- chat ---------- */
-var lang=(function(){var s=safeStorage.get('mp_lang');if(s)return s;var l=(navigator.language||'en').toLowerCase();return l.indexOf('ru')===0?'ru':'en';})();
-var T=lang==='ru'
- ?{hello:'Привет! Опиши сайт словами — Мета соберёт структуру, тексты и дизайн за минуту.\n\nПервые сайты — бесплатно.',err:'Мета может ошибаться.',skillsOn:'Скиллы подключены к контексту.',ghBad:'Формат: owner/repo',ghErr:'Не удалось импортировать. Проверь owner/repo и доступность репозитория.',ghOk:'Импортировано файлов: ',need:'Заполни название и инструкцию',added:'Скилл добавлен ✓',cleared:'Скиллы очищены',dup:'Такой скилл уже есть'}
- :{hello:'Hi! Describe your site in words — Meta will build the structure, copy, and design in a minute.\n\nFirst sites are free.',err:'Meta can make mistakes.',skillsOn:'Skills are connected to context.',ghBad:'Format: owner/repo',ghErr:'Import failed. Check owner/repo and repo availability.',ghOk:'Files imported: ',need:'Fill in the name and instructions',added:'Skill added ✓',cleared:'Skills cleared',dup:'Duplicate skill'};
-function addMsg(text,who){
- var m=document.createElement('div');m.className='msg '+who;m.textContent=text;
- document.getElementById('messages').appendChild(m);
- document.getElementById('messages').scrollTop=1e9;
- return m;
-}
-function send(){
- var inp=document.getElementById('inp');
- var t=inp.value.trim();if(!t)return;
- addMsg(t,'user');inp.value='';inp.style.height='auto';
- var skills=getSkills();
- var reply='Принял! Собираю сайт: «'+t+'»\n\n'+T.hello;
- if(skills.length)reply+='\n\n🧩 Активные скиллы: '+skills.map(function(s){return s.name;}).join(', ');
- setTimeout(function(){addMsg(reply,'bot');},600);
-}
-document.getElementById('btnSend').addEventListener('click',send);
-document.getElementById('inp').addEventListener('keydown',function(e){
- if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}
-});
-document.getElementById('inp').addEventListener('input',function(){this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px';});
-
+function sGet(k){try{return localStorage.getItem(k);}catch(e){return mem[k]||null;}}
+function sSet(k,v){try{localStorage.setItem(k,v);}catch(e){mem[k]=v;}}
+/* ---------- toast ---------- */
+var toastEl=document.getElementById('toast'),toastTimer=null;
+function toast(t,kind){toastEl.textContent=t;toastEl.className=kind==='err'?'show err':'show';
+ clearTimeout(toastTimer);toastTimer=setTimeout(function(){toastEl.className='';},2600);}
+var T={hello:'Привет! Я Мета 🤖\n\nСпроси что угодно или попроси:\n• «Сделай сайт про кофе» — пришлю готовый HTML-файл с кнопкой «Скачать»\n• «Напиши текст / план / код»\n\nПока я думаю, увидишь зелёный значок ✨ — ответ приходит не сразу, это нормально!'};
 /* ---------- skills ---------- */
-function getSkills(){try{return JSON.parse(safeStorage.get('mp_skills')||'[]');}catch(e){return[];}}
-function saveSkills(list){safeStorage.set('mp_skills',JSON.stringify(list));}
+function getSkills(){try{return JSON.parse(sGet('sp_skills')||'[]');}catch(e){return[];}}
+function saveSkills(s){sSet('sp_skills',JSON.stringify(s));}
 function renderSkills(){
- var list=document.getElementById('skillList');list.innerHTML='';
- var skills=getSkills();
- if(!skills.length){list.innerHTML='<div style="color:var(--muted);font-size:12px">— пусто —</div>';return;}
- skills.forEach(function(s,i){
+ var list=document.getElementById('skList');list.innerHTML='';
+ var sk=getSkills();
+ if(!sk.length){list.innerHTML='<div class="hint" style="padding:10px 0">Скиллов пока нет. Добавь или импортируй 📥</div>';return;}
+ sk.forEach(function(s,i){
   var d=document.createElement('div');d.className='skill-item';
-  var box=document.createElement('div');
-  var nm=document.createElement('div');nm.className='name';nm.textContent=s.name;
-  var ds=document.createElement('div');ds.className='desc';ds.textContent=s.body.slice(0,80);
-  box.appendChild(nm);box.appendChild(ds);
-  var del=document.createElement('button');del.textContent='Удалить';
-  del.addEventListener('click',function(){var sk=getSkills();sk.splice(i,1);saveSkills(sk);renderSkills();toast('Скилл удалён','ok');flashSk('Скилл удалён');});
-  d.appendChild(box);d.appendChild(del);list.appendChild(d);
+  d.innerHTML='<button class="del" title="Удалить">✕</button><b></b><p></p>';
+  d.querySelector('b').textContent=s.name;
+  d.querySelector('p').textContent=s.body.slice(0,90);
+  d.querySelector('.del').onclick=function(){sk.splice(i,1);saveSkills(sk);renderSkills();toast('Скилл удалён');};
+  list.appendChild(d);
  });
 }
-document.getElementById('btnAddSkill').addEventListener('click',function(){
- var n=document.getElementById('skName').value.trim(),b=document.getElementById('skBody').value.trim();
- if(!n||!b){toast(T.need,'err');flashSk(T.need,true);return;}
- var sk=getSkills();
- if(sk.some(function(s){return s.name===n;})){toast(T.dup,'err');flashSk(T.dup,true);return;}
- sk.push({name:n,body:b});saveSkills(sk);renderSkills();
- document.getElementById('skName').value='';document.getElementById('skBody').value='';
- toast(T.added,'ok');flashSk(T.added);
-});
-document.getElementById('btnClearSkills').addEventListener('click',function(){
- saveSkills([]);renderSkills();toast(T.cleared,'ok');flashSk(T.cleared);
-});
-
-/* ---------- github import ---------- */
-document.getElementById('btnGhImport').addEventListener('click',function(){
+document.getElementById('skAdd').onclick=function(){
+ var name=prompt('Название скилла:');if(!name)return;
+ var body=prompt('Инструкция для Меты:');if(!body)return;
+ var sk=getSkills();sk.push({name:name,body:body.slice(0,2000)});saveSkills(sk);renderSkills();toast('Скилл добавлен ✅');
+};
+document.getElementById('skClear').onclick=function(){if(confirm('Удалить все скиллы?')){saveSkills([]);renderSkills();toast('Очищено');}};
+document.getElementById('skImport').onclick=function(){document.getElementById('skFile').click();};
+document.getElementById('skFile').onchange=function(e){
+ var files=Array.prototype.slice.call(e.target.files),sk=getSkills(),done=0;
+ files.forEach(function(f){var r=new FileReader();r.onload=function(){
+  sk.push({name:f.name,body:String(r.result).slice(0,2000)});saveSkills(sk);renderSkills();
+  if(++done===files.length)toast('Импортировано ✅');};r.readAsText(f);});
+ e.target.value='';
+};
+document.getElementById('btnGhImport').onclick=function(){
  var repo=document.getElementById('ghRepo').value.trim();
- if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){toast(T.ghBad,'err');flashSk(T.ghBad,true);return;}
- flashSk('Импорт...');
+ if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){toast('Формат: owner/repo','err');return;}
+ toast('Импорт с GitHub…');
  fetch('https://api.github.com/repos/'+repo+'/contents/')
- .then(function(r){if(!r.ok)throw new Error();return r.json();})
+ .then(function(r){if(!r.ok)throw 0;return r.json();})
  .then(function(files){
   var md=files.filter(function(f){return /\.(md|txt)$/i.test(f.name);});
-  if(!md.length){toast('Нет .md/.txt файлов','err');flashSk('Нет .md/.txt файлов в корне',true);return;}
-  var sk=getSkills();var count=0;
+  if(!md.length){toast('Нет .md/.txt файлов','err');return null;}
+  var sk=getSkills(),count=0;
   return Promise.all(md.map(function(f){
    return fetch(f.download_url).then(function(r){return r.text();}).then(function(txt){
     if(!sk.some(function(s){return s.name===f.name;})){sk.push({name:f.name,body:txt.slice(0,2000)});count++;}
    });
-  })).then(function(){saveSkills(sk);renderSkills();toast(T.ghOk+count,'ok');flashSk(T.ghOk+count);});
+  })).then(function(){saveSkills(sk);renderSkills();toast('Импортировано: '+count+' ✅');});
+ }).catch(function(){toast('Ошибка импорта','err');});
+};
+/* ---------- profile ---------- */
+function loadProfile(){
+ var n=sGet('sp_nick');if(n)document.getElementById('nick').textContent=n;
+ var a=sGet('sp_avatar');
+ if(a)document.getElementById('avatar').style.backgroundImage='url('+a+')';
+}
+document.getElementById('nick').addEventListener('input',function(){
+ sSet('sp_nick',document.getElementById('nick').textContent.trim()||'Гость');});
+document.getElementById('avatar').onclick=function(){document.getElementById('avFile').click();};
+document.getElementById('avFile').onchange=function(e){
+ var f=e.target.files[0];if(!f)return;var r=new FileReader();
+ r.onload=function(){var img=new Image();img.onload=function(){
+  var c=document.createElement('canvas'),s=Math.min(img.width,img.height);
+  c.width=c.height=128;var ctx=c.getContext('2d');
+  ctx.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,128,128);
+  var d=c.toDataURL('image/jpeg',.8);
+  document.getElementById('avatar').style.backgroundImage='url('+d+')';
+  sSet('sp_avatar',d);toast('Аватар сохранён ✅');
+ };img.src=r.result;};r.readAsDataURL(f);e.target.value='';
+};
+/* ---------- navigation ---------- */
+function show(view){
+ var sv=document.getElementById('skillsView'),cv=document.getElementById('chatView');
+ var nc=document.getElementById('navChat'),ns=document.getElementById('navSkills');
+ if(view==='skills'){sv.style.display='block';cv.style.display='none';ns.classList.add('active');nc.classList.remove('active');}
+ else{sv.style.display='none';cv.style.display='flex';nc.classList.add('active');ns.classList.remove('active');}
+ closeSidebar();
+}
+document.getElementById('navChat').onclick=function(){show('chat');};
+document.getElementById('navSkills').onclick=function(){show('skills');};
+var sidebar=document.getElementById('sidebar'),overlay=document.getElementById('overlay');
+function closeSidebar(){sidebar.classList.remove('open-mobile');overlay.classList.remove('show');}
+document.getElementById('burger').onclick=function(){sidebar.classList.toggle('open-mobile');overlay.classList.toggle('show');};
+overlay.onclick=closeSidebar;
+/* ---------- chat ---------- */
+var msgs=document.getElementById('msgs'),inp=document.getElementById('inp'),send=document.getElementById('send');
+var history=[],busy=false,thinkingEl=null;
+function addMsg(text,who){
+ var d=document.createElement('div');d.className='msg '+who;d.textContent=text;
+ msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;
+}
+function addRich(text){
+ var d=document.createElement('div');d.className='msg bot';d.textContent=text;
+ var re=/```[a-zA-Z0-9]*\n?([\s\S]*?)```/g,m;
+ while((m=re.exec(text))!==null){
+  var code=m[1],fn=/<!DOCTYPE|<html/i.test(code)?'site.html':(code.length>300?'file.txt':'code.txt');
+  var btn=document.createElement('button');btn.className='btn dl';
+  btn.textContent='⬇️ Скачать '+fn+' ('+code.split('\n').length+' стр.)';
+  btn.onclick=(function(c,name){return function(){
+   var a=document.createElement('a');
+   a.href=URL.createObjectURL(new Blob([c],{type:'text/plain;charset=utf-8'}));
+   a.download=name;a.click();};})(code,fn);
+  d.appendChild(document.createElement('br'));d.appendChild(btn);
+ }
+ msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;
+}
+function showThinking(){
+ hideThinking();
+ thinkingEl=document.createElement('div');thinkingEl.className='thinking';
+ var sp=document.createElement('div');sp.className='spark';sp.textContent='✨';
+ var box=document.createElement('div');
+ var t=document.createElement('div');t.className='t';t.textContent='Мета думает';
+ var dots=document.createElement('div');dots.className='dots';
+ dots.innerHTML='<span></span><span></span><span></span>';
+ box.appendChild(t);box.appendChild(dots);
+ thinkingEl.appendChild(sp);thinkingEl.appendChild(box);
+ msgs.appendChild(thinkingEl);msgs.scrollTop=msgs.scrollHeight;
+}
+function hideThinking(){if(thinkingEl){thinkingEl.remove();thinkingEl=null;}}
+function systemPrompt(){
+ var sk=getSkills().map(function(s){return '- '+s.name+': '+s.body;}).join('\n');
+ return 'Ты — Мета, дружелюбный ИИ-помощник СметаПро. Отвечай на русском (или на языке пользователя). '+
+ 'Если просят сделать сайт, страницу, HTML-файл или любой файл — выдавай ПОЛНЫЙ готовый код в блоке ``` без сокращений и без «...», даже если он большой и длинный. '+
+ 'Дизайн делай красивым, современным, с анимациями, в зелёных тонах, если пользователь не попросил иное. '+
+ 'Обычные вопросы отвечай коротко и по делу.'+
+ (sk?'\nСкиллы пользователя (следуй им):\n'+sk:'');
+}
+function callMeta(q){
+ busy=true;send.disabled=true;showThinking();
+ var messages=[{role:'system',content:systemPrompt()}];
+ history.slice(-6).forEach(function(h){messages.push(h);});
+ messages.push({role:'user',content:q});
+ return fetch('https://text.pollinations.ai/openai',{
+  method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({model:'openai',messages:messages})
+ }).then(function(r){if(!r.ok)throw 0;return r.json();})
+ .then(function(j){
+  var txt=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'';
+  if(!txt)throw 0;
+  history.push({role:'user',content:q},{role:'assistant',content:txt});
+  hideThinking();addRich(txt);
  })
- .catch(function(){toast(T.ghErr,'err');flashSk(T.ghErr,true);});
-});
-
+ .catch(function(){
+  return fetch('https://text.pollinations.ai/'+encodeURIComponent(q+' \n\n'+systemPrompt()))
+  .then(function(r){return r.text();}).then(function(t){
+   if(!t)throw 0;
+   history.push({role:'assistant',content:t});
+   hideThinking();addRich(t);
+  }).catch(function(){
+   hideThinking();addMsg('Нет связи с Метой 😔 Проверь интернет и попробуй снова.','bot');
+  });
+ })
+ .finally(function(){busy=false;send.disabled=false;hideThinking();});
+}
+send.onclick=function(){
+ if(busy)return;var q=inp.value.trim();if(!q)return;
+ inp.value='';inp.style.height='auto';
+ addMsg(q,'user');callMeta(q);
+};
+inp.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send.onclick();}});
+inp.addEventListener('input',function(){inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,140)+'px';});
 /* ---------- init ---------- */
-loadProfile();renderSkills();show('chat');
-addMsg(T.hello,'bot');
+loadProfile();renderSkills();show('chat');addMsg(T.hello,'bot');
 })();
 </script>
 </body>
