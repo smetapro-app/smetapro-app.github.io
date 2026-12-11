@@ -194,6 +194,17 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
  .sheet{border-radius:20px}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+/* v5.2: профиль — компактный чип внизу слева */
+.profileCard{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;
+ display:flex;align-items:center;gap:10px;border-radius:999px;padding:6px 16px 6px 6px;margin:0;
+ background:var(--panel);border:1px solid var(--border);
+ box-shadow:0 4px 18px rgba(43,255,136,.25);animation:none}
+.profileCard::before{display:none}
+.pava{width:38px;height:38px;padding:2px;box-shadow:0 0 10px var(--glow)}
+.pava img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.profileCard button{font-size:12px;padding:6px 10px}
+#skillsScroll{padding-bottom:84px}
 </style>
 <style id="ava-anim">
 @media (prefers-reduced-motion: no-preference){
