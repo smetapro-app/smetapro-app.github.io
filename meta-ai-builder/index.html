@@ -200,9 +200,9 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
 
 <header>
  <button id="burger" aria-label="Меню">☰</button>
- <span class="avatar" aria-hidden="true"><img src="https://res.cloudinary.com/fetch-ai/image/upload/v1797000331/68a0290d-8710-431f-ad1c-e5e5bcf46fb5.jpg" alt="Мета"></span>
- <span class="logo">Мета</span>
- <span class="vbadge">v4</span>
+ <span class="avatar" aria-hidden="true"><img id="avaImg" src="https://res.cloudinary.com/fetch-ai/image/upload/v1797000331/68a0290d-8710-431f-ad1c-e5e5bcf46fb5.jpg" alt="Мета"></span>
+ <span class="logo" id="logoText">Мета</span>
+ <span class="vbadge">v5</span>
  <span class="tag">— сайты, файлы, ответы на всё</span>
  <button id="gear" aria-label="Настройки">⚙️</button>
 </header>
@@ -212,7 +212,7 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
  <section id="chatView" class="view active">
   <div id="chatScroll">
    <div id="feed"></div>
-   <div id="thinking"><span class="mini"><img src="https://res.cloudinary.com/fetch-ai/image/upload/v1797000331/68a0290d-8710-431f-ad1c-e5e5bcf46fb5.jpg" alt=""></span><div class="orbit"><i></i><i></i></div><span>Мета думает…</span></div>
+   <div id="thinking"><span class="mini"><img id="thinkImg" src="https://res.cloudinary.com/fetch-ai/image/upload/v1797000331/68a0290d-8710-431f-ad1c-e5e5bcf46fb5.jpg" alt=""></span><div class="orbit"><i></i><i></i></div><span id="thinkLabel">Мета думает…</span></div>
   </div>
   <div id="composer">
    <div id="attachRow"></div>
@@ -252,6 +252,7 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
 
 <input type="file" id="filePick" multiple hidden>
 <input type="file" id="skPick" accept=".md,.txt,text/plain,text/markdown" multiple hidden>
+<input type="file" id="avaPick" accept="image/*" hidden>
 
 <div id="modal">
  <div class="sheet">
@@ -267,7 +268,7 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
 'use strict';
 var $=function(s){return document.querySelector(s)};
 var AVA='https://res.cloudinary.com/fetch-ai/image/upload/v1797000331/68a0290d-8710-431f-ad1c-e5e5bcf46fb5.jpg';
-var LS={skills:'meta_skills_v3',ai:'meta_ai_cfg_v3'};
+var LS={skills:'meta_skills_v3',ai:'meta_ai_cfg_v3',profile:'meta_profile_v1'};
 var DEFAULT_EP='https://api-inference.modelscope.cn/v1/chat/completions';
 var DEFAULT_MODEL='deepseek-ai/DeepSeek-V3.2';
 var ANTHROPIC_EP='https://api.anthropic.com/v1/messages';
@@ -287,6 +288,39 @@ function switchView(v){
  $('#skillsView').classList.toggle('active',v==='skills');
  $('#burger').textContent=v==='chat'?'☰':'💬';
 }
+
+/* ---------- profile (фото и никнейм) ---------- */
+var pendingAva=null;
+function getProfile(){try{return JSON.parse(localStorage.getItem(LS.profile))||{}}catch(e){return{}}}
+function getName(){return getProfile().name||'Мета'}
+function avaUrl(){return getProfile().avatar||AVA}
+function applyProfile(){
+ var p=getProfile(),n=p.name||'Мета',a=p.avatar||AVA;
+ $('#logoText').textContent=n;
+ $('#avaImg').src=a;$('#thinkImg').src=a;
+ $('#thinkLabel').textContent=n+' думает…';
+ $('#inp').placeholder='Спроси '+n+' или попроси сделать сайт…';
+ document.title=n+' — сайты, файлы, ответы на всё';
+}
+function fitImage(file,cb){
+ var r=new FileReader();
+ r.onload=function(){
+  var img=new Image();
+  img.onload=function(){
+   var s=256,c=document.createElement('canvas');c.width=s;c.height=s;
+   var x=c.getContext('2d'),k=Math.max(s/img.width,s/img.height);
+   x.drawImage(img,(s-img.width*k)/2,(s-img.height*k)/2,img.width*k,img.height*k);
+   cb(c.toDataURL('image/jpeg',.85));
+  };
+  img.src=String(r.result);
+ };
+ r.readAsDataURL(file);
+}
+$('#avaPick').onchange=function(){
+ var f=this.files&&this.files[0];this.value='';
+ if(!f)return;
+ fitImage(f,function(d){pendingAva=d;mMsg('Фото выбрано — нажми «ОК»',false,true)});
+};
 
 /* ---------- skills ---------- */
 function getSkills(){try{return JSON.parse(localStorage.getItem(LS.skills))||[]}catch(e){return[]}}
@@ -362,23 +396,40 @@ $('#mOk').onclick=function(){
  if(res){mMsg(res,true)}else closeModal();
 };
 
-/* ---------- AI settings ---------- */
+/* ---------- settings (ИИ + профиль) ---------- */
 function getAI(){try{return JSON.parse(localStorage.getItem(LS.ai))||{}}catch(e){return{}}}
-$('#gear').onclick=function(){var c=getAI();openModal('Настройки ИИ (v4)',[
- {id:'endpoint',label:'Endpoint. ModelScope (по умолчанию) или Claude Opus: '+ANTHROPIC_EP,ph:c.endpoint||DEFAULT_EP},
- {id:'model',label:'Модель. Для Opus: claude-opus-4-5 | для ModelScope: deepseek-ai/DeepSeek-V3.2',ph:c.model||DEFAULT_MODEL},
- {id:'key',label:'API-ключ: sk-ant-… (для Opus) или sk-ms-… (для ModelScope)',ph:'sk-…'}
-],function(v){
- var cfg={endpoint:(v.endpoint.trim()||DEFAULT_EP),
-  model:(v.model.trim()||DEFAULT_MODEL),key:v.key.trim()};
- localStorage.setItem(LS.ai,JSON.stringify(cfg));return null;
-})};
+$('#gear').onclick=function(){
+ var c=getAI(),p=getProfile();
+ pendingAva=null;
+ openModal('Настройки (v5)',[
+  {id:'name',label:'Никнейм ассистента',ph:p.name||'Мета'},
+  {id:'avatar',label:'Фото — ссылка (URL), или выбери файл кнопкой ниже',ph:p.avatar||AVA},
+  {id:'endpoint',label:'Endpoint. ModelScope (по умолчанию) или Claude Opus: '+ANTHROPIC_EP,ph:c.endpoint||DEFAULT_EP},
+  {id:'model',label:'Модель. Для Opus: claude-opus-4-5 | для ModelScope: deepseek-ai/DeepSeek-V3.2',ph:c.model||DEFAULT_MODEL},
+  {id:'key',label:'API-ключ: sk-ant-… (для Opus) или sk-ms-… (для ModelScope)',ph:'sk-…'}
+ ],function(v){
+  var np={};
+  if(v.name.trim())np.name=v.name.trim();
+  if(pendingAva){np.avatar=pendingAva;pendingAva=null}
+  else if(v.avatar.trim()&&v.avatar.trim()!==AVA)np.avatar=v.avatar.trim();
+  localStorage.setItem(LS.profile,JSON.stringify(np));applyProfile();
+  var cfg={endpoint:(v.endpoint.trim()||DEFAULT_EP),
+   model:(v.model.trim()||DEFAULT_MODEL),key:v.key.trim()};
+  localStorage.setItem(LS.ai,JSON.stringify(cfg));
+  return null;
+ });
+ var fb=document.createElement('button');
+ fb.type='button';fb.textContent='📷 Выбрать фото с устройства';
+ fb.style.cssText='width:100%;margin-top:12px;padding:12px;border-radius:12px;background:var(--panel2);border:1px solid var(--border);font-weight:600;font-size:14px';
+ fb.onclick=function(){$('#avaPick').click()};
+ $('#mBody').appendChild(fb);
+};
 
 /* ---------- preview ---------- */
 var lastHtml='';
 function openPreview(html,title){
  lastHtml=html;
- $('#pTitle').textContent=title||'Сайт от Меты';
+ $('#pTitle').textContent=title||'Сайт от '+getName();
  $('#pFrame').srcdoc=html;
  $('#preview').classList.add('on');
 }
@@ -394,7 +445,7 @@ var feed=$('#feed'),scroll=$('#chatScroll'),inp=$('#inp'),send=$('#send'),busy=f
 function botWrap(){
  var row=document.createElement('div');row.className='botrow';
  var av=document.createElement('span');av.className='mini';
- var img=document.createElement('img');img.src=AVA;img.alt='';
+ var img=document.createElement('img');img.src=avaUrl();img.alt='';
  av.appendChild(img);row.appendChild(av);
  feed.appendChild(row);return row;
 }
@@ -415,7 +466,7 @@ function addRich(t){
   var a=document.createElement('a');a.className='dl';a.textContent='⬇ Скачать HTML';
   a.href='data:text/html;charset=utf-8,'+encodeURIComponent(html);a.download='meta-site.html';d.appendChild(a);
   var v=document.createElement('a');v.className='dl view';v.textContent='👁 Открыть сайт';
-  v.href='#';v.onclick=function(e){e.preventDefault();openPreview(html,'Сайт от Меты')};d.appendChild(v);
+  v.href='#';v.onclick=function(e){e.preventDefault();openPreview(html,'Сайт от '+getName())};d.appendChild(v);
  }
  botWrap().appendChild(d);scrollToBottom();
 }
@@ -460,7 +511,7 @@ inp.addEventListener('input',function(){inp.style.height='auto';inp.style.height
 
 function systemPrompt(){
  var sk=getSkills();
- var p='Ты — Мета, дружелюбный ИИ-помощник на русском языке. Отвечай полезно и по делу. Можешь писать тексты, планы, код и целые HTML-сайты (в блоке ```html — тогда появится кнопка «Открыть сайт» для просмотра).';
+ var p='Ты — '+getName()+', дружелюбный ИИ-помощник на русском языке. Отвечай полезно и по делу. Можешь писать тексты, планы, код и целые HTML-сайты (в блоке ```html — тогда появится кнопка «Открыть сайт» для просмотра).';
  if(sk.length)p+='\n\nСкиллы (всегда учитывай):\n'+sk.map(function(s){return '- '+s.title+': '+(s.desc||'')}).join('\n');
  return p;
 }
@@ -510,7 +561,7 @@ function callMeta(q,files){
  })
  .catch(function(e){
   thinking(false);
-  var m='Нет связи с Метой 😔 Проверь endpoint и ключ в ⚙️ настройках и попробуй снова.';
+  var m='Нет связи с '+getName()+' 😔 Проверь endpoint и ключ в ⚙️ настройках и попробуй снова.';
   if(e&&e.message)m+=' ('+e.message+')';
   addMsg(m,'bot');
  })
@@ -518,8 +569,9 @@ function callMeta(q,files){
 }
 
 /* init */
+applyProfile();
 renderSkills();
-addMsg('Привет! Я Мета 🤖\n\nСпроси что угодно или попроси:\n• «Сделай сайт про кофе» — пришлю готовый HTML с кнопками «👁 Открыть сайт» и «⬇ Скачать»\n• «Напиши текст / план / код»\n• 📎 — прикрепи файл, и я его прочитаю\n\nПока я думаю, увидишь зелёный значок ✨ — ответ приходит не сразу, это нормально!','bot');
+addMsg('Привет! Я '+getName()+' 🤖\n\nСпроси что угодно или попроси:\n• «Сделай сайт про кофе» — пришлю готовый HTML с кнопками «👁 Открыть сайт» и «⬇ Скачать»\n• «Напиши текст / план / код»\n• 📎 — прикрепи файл, и я его прочитаю\n\nМеня можно переименовать и дать мне своё фото — нажми ⚙️ вверху. Пока я думаю, увидишь зелёный значок ✨ — ответ приходит не сразу, это нормально!','bot');
 })();
 </script>
 </body>
