@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Мета Опус — бесплатный Claude Opus без ключа</title>
+<link rel="icon" type="image/jpeg" href="https://res.cloudinary.com/fetch-ai/image/upload/v1797000331/68a0290d-8710-431f-ad1c-e5e5bcf46fb5.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+ --bg:#050f09; --panel:#0b1d12; --panel2:#122a1a; --text:#eafff3; --muted:#8fc4a5;
+ --green:#2bff88; --green2:#00c266; --glow:rgba(43,255,136,.45); --border:#1c4429;
+ --font:'Unbounded',-apple-system,'Segoe UI',sans-serif; --body:'Manrope',-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--body);height:100dvh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+button,textarea{font-family:inherit;color:inherit}
+header{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:12px 14px;padding-top:calc(12px + env(safe-area-inset-top));
+ background:rgba(5,15,9,.85);border-bottom:1px solid var(--border)}
+.logo{font-family:var(--font);font-weight:800;font-size:17px;color:var(--green);text-shadow:0 0 18px var(--glow)}
+.tag{color:var(--muted);font-size:12.5px}
+#chatScroll{flex:1 1 auto;min-height:0;overflow-y:auto;padding:14px 12px 8px}
+.msg{max-width:88%;padding:12px 14px;border-radius:16px;margin:0 0 10px;line-height:1.55;font-size:15px;white-space:pre-wrap;word-break:break-word}
+.msg.user{margin-left:auto;background:linear-gradient(135deg,#0f3d24,#0b2c19);border:1px solid var(--border)}
+.msg.bot{background:var(--panel);border:1px solid var(--border)}
+#thinking{display:none;color:var(--muted);font-size:13px;margin:0 0 10px}
+#thinking.on{display:block}
+#composer{flex:0 0 auto;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:rgba(5,15,9,.9)}
+.inputRow{display:flex;align-items:flex-end;gap:8px}
+#inp{flex:1 1 auto;min-width:0;resize:none;max-height:120px;border-radius:16px;border:1px solid var(--border);
+ background:var(--panel);padding:12px 14px;font-size:15px;outline:none}
+#inp:focus{border-color:var(--green)}
+#send{flex:0 0 auto;width:46px;height:46px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:18px;
+ background:linear-gradient(135deg,var(--green),var(--green2));color:#04170c;border:none;box-shadow:0 0 22px var(--glow)}
+#send:disabled{opacity:.5;box-shadow:none}
+footer{flex:0 0 auto;text-align:center;color:var(--muted);font-size:11px;padding:4px 0 calc(6px + env(safe-area-inset-bottom))}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">Мета</div>
+ <div class="tag">Опус · бесплатно, без API-ключа (Puter.js)</div>
+</header>
+<div id="chatScroll">
+ <div class="msg bot">Привет! Я Мета на Claude Opus (anthropic/claude-opus-4-5) через Puter.js — без ключей и настроек. При первом сообщении Puter спросит вход в бесплатный аккаунт — это нормально, он оплачивает только твой личный расход. Просто пиши 👇</div>
+</div>
+<div id="thinking">Мета думает…</div>
+<div id="composer">
+ <div class="inputRow">
+  <textarea id="inp" rows="1" placeholder="Напиши сообщение…"></textarea>
+  <button id="send" aria-label="Отправить">➤</button>
+ </div>
+</div>
+<footer>Работает через Puter.js · модель anthropic/claude-opus-4-5</footer>
+
+<script src="https://js.puter.com/v2/"></script>
+<script>
+(function(){
+ var scroll=document.getElementById('chatScroll'),
+     inp=document.getElementById('inp'),
+     send=document.getElementById('send'),
+     thinking=document.getElementById('thinking');
+ var LS='metaOpusChat';
+ try{var saved=JSON.parse(localStorage.getItem(LS)||'[]');saved.forEach(add);}catch(e){}
+ function add(role,text){
+  var d=document.createElement('div');
+  d.className='msg '+role;
+  d.textContent=text;
+  scroll.appendChild(d);
+  scroll.scrollTop=scroll.scrollHeight;
+  return d;
+ }
+ var history=[];
+ try{history=JSON.parse(localStorage.getItem(LS)||'[]');}catch(e){}
+ function save(){try{localStorage.setItem(LS,JSON.stringify(history.slice(-40)));}catch(e){}}
+ function go(){
+  var text=inp.value.trim();
+  if(!text)return;
+  inp.value='';inp.style.height='auto';
+  add('user',text);
+  history.push({role:'user',content:text});
+  thinking.classList.add('on');
+  send.disabled=true;
+  var msgs=history.map(function(m){return{role:m.role,content:m.content};});
+  puter.ai.chat(msgs,{model:'anthropic/claude-opus-4-5'}).then(function(res){
+   var out='';
+   try{
+    out=(res&&res.message&&typeof res.message.content==='string')?res.message.content
+       :(res&&res.message&&Array.isArray(res.message.content))?res.message.content.map(function(c){return c.text||'';}).join('')
+       :(res&&res.toString?res.toString():JSON.stringify(res));
+   }catch(e){out=String(res);}
+   thinking.classList.remove('on');
+   send.disabled=false;
+   add('bot',out||'(пустой ответ)');
+   history.push({role:'assistant',content:out});
+   save();
+  }).catch(function(err){
+   thinking.classList.remove('on');
+   send.disabled=false;
+   add('bot','Нет связи с Метой 😔 '+((err&&err.message)?err.message:err)+'\n\nПопробуй ещё раз — при первом запуске Puter попросит войти в бесплатный аккаунт.');
+  });
+ }
+ send.addEventListener('click',go);
+ inp.addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();go();}
+ });
+ inp.addEventListener('input',function(){
+  inp.style.height='auto';
+  inp.style.height=Math.min(inp.scrollHeight,120)+'px';
+ });
+})();
+</script>
+</body>
+</html>
