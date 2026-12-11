@@ -6,6 +6,8 @@
 <title>Мета — сайты, файлы, ответы на всё</title>
 <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
+<link rel="icon" type="image/jpeg" href="https://res.cloudinary.com/fetch-ai/image/upload/v1797000331/68a0290d-8710-431f-ad1c-e5e5bcf46fb5.jpg">
+<link rel="apple-touch-icon" href="https://res.cloudinary.com/fetch-ai/image/upload/v1797000331/68a0290d-8710-431f-ad1c-e5e5bcf46fb5.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -16,6 +18,7 @@
  --font:'Unbounded',-apple-system,'Segoe UI',sans-serif; --body:'Manrope',-apple-system,'Segoe UI',sans-serif;
  --mono:'JetBrains Mono',monospace;
  --hh:52px; /* header height */
+ --ava:url('https://res.cloudinary.com/fetch-ai/image/upload/v1797000331/68a0290d-8710-431f-ad1c-e5e5bcf46fb5.jpg');
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
@@ -25,7 +28,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 textarea,input{font-family:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
 
-/* ---------- backgrounds (v3: ярче и живее) ---------- */
+/* ---------- backgrounds (v4) ---------- */
 .bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .bgfx .aurora{position:absolute;inset:-40%;
  background:
@@ -54,12 +57,11 @@ header{position:relative;z-index:5;flex:0 0 auto;height:var(--hh);display:flex;a
  background:rgba(5,15,9,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
 #burger{font-size:20px;width:40px;height:40px;border-radius:10px;flex:0 0 auto}
 #burger:hover{background:var(--panel2)}
-.avatar{width:34px;height:34px;border-radius:50%;flex:0 0 auto;
+.avatar{width:36px;height:36px;border-radius:50%;flex:0 0 auto;padding:2px;
  background:linear-gradient(135deg,var(--green),var(--green2));
- display:flex;align-items:center;justify-content:center;font-size:18px;
- animation:pulse 2.5s ease-in-out infinite,wob 6s ease-in-out infinite}
+ animation:pulse 2.5s ease-in-out infinite}
+.avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 @keyframes pulse{0%,100%{box-shadow:0 0 8px var(--glow)}50%{box-shadow:0 0 26px var(--glow)}}
-@keyframes wob{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
 .logo{font-family:var(--font);font-weight:800;font-size:17px;color:var(--green);text-shadow:0 0 18px var(--glow)}
 .vbadge{font-family:var(--mono);font-size:9px;color:#04170c;background:var(--green);border-radius:6px;padding:1px 5px;font-weight:600}
 .tag{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -83,15 +85,16 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
  border-radius:8px;padding:3px 8px;margin:4px 6px 2px 0;font-size:12px;font-family:var(--mono);color:var(--muted)}
 .msg a.dl{display:inline-block;margin-top:8px;padding:8px 14px;border-radius:10px;font-weight:700;font-size:13px;
  background:linear-gradient(135deg,var(--green),var(--green2));color:#04170c;text-decoration:none;
- animation:glowbtn 2s ease-in-out infinite}
+ animation:glowbtn 2s ease-in-out infinite;margin-right:6px}
+.msg a.dl.view{background:var(--panel2);border:1px solid var(--green);color:var(--green)}
 @keyframes glowbtn{0%,100%{box-shadow:0 0 8px var(--glow)}50%{box-shadow:0 0 22px var(--glow)}}
 .msg code{font-family:var(--mono);font-size:13px;background:var(--panel2);padding:1px 5px;border-radius:5px}
 .botrow{display:flex;align-items:flex-end;gap:8px;margin:0 0 10px;max-width:88%}
 .botrow .msg{margin:0;flex:1 1 auto;max-width:none}
-.mini{width:26px;height:26px;border-radius:50%;flex:0 0 auto;font-size:14px;
+.mini{width:28px;height:28px;border-radius:50%;flex:0 0 auto;padding:1.5px;
  background:linear-gradient(135deg,var(--green),var(--green2));
- display:flex;align-items:center;justify-content:center;box-shadow:0 0 10px var(--glow);
- animation:miniPulse 2.5s ease-in-out infinite}
+ box-shadow:0 0 10px var(--glow);animation:miniPulse 2.5s ease-in-out infinite}
+.mini img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 @keyframes miniPulse{0%,100%{box-shadow:0 0 6px var(--glow)}50%{box-shadow:0 0 16px var(--glow)}}
 
 /* thinking */
@@ -102,6 +105,16 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
 .orbit i{position:absolute;inset:0;border-radius:50%;border:2px solid transparent;border-top-color:var(--green);animation:spin 1s linear infinite}
 .orbit i:nth-child(2){inset:4px;border-top-color:var(--green2);animation-duration:1.4s;animation-direction:reverse}
 @keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- preview (отдельный просмотр сайта) ---------- */
+#preview{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;background:var(--bg)}
+#preview.on{display:flex}
+#preview .pbar{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));
+ background:var(--panel);border-bottom:1px solid var(--border)}
+#preview .pbar .ptitle{font-family:var(--font);font-weight:600;font-size:14px;color:var(--green);flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#preview .pbar button{padding:8px 14px;border-radius:10px;background:var(--panel2);border:1px solid var(--border);font-weight:600;font-size:13px}
+#preview .pbar #pClose{background:linear-gradient(135deg,var(--green),var(--green2));color:#04170c;border:none}
+#preview iframe{flex:1 1 auto;width:100%;border:none;background:#fff}
 
 /* ---------- composer ---------- */
 #composer{flex:0 0 auto;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(5,15,9,.9);
@@ -178,9 +191,9 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
 
 <header>
  <button id="burger" aria-label="Меню">☰</button>
- <span class="avatar" aria-hidden="true">🤖</span>
+ <span class="avatar" aria-hidden="true"><img src="https://res.cloudinary.com/fetch-ai/image/upload/v1797000331/68a0290d-8710-431f-ad1c-e5e5bcf46fb5.jpg" alt="Мета"></span>
  <span class="logo">Мета</span>
- <span class="vbadge">v3</span>
+ <span class="vbadge">v4</span>
  <span class="tag">— сайты, файлы, ответы на всё</span>
  <button id="gear" aria-label="Настройки">⚙️</button>
 </header>
@@ -190,7 +203,7 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
  <section id="chatView" class="view active">
   <div id="chatScroll">
    <div id="feed"></div>
-   <div id="thinking"><span class="mini">🤖</span><div class="orbit"><i></i><i></i></div><span>Мета думает…</span></div>
+   <div id="thinking"><span class="mini"><img src="https://res.cloudinary.com/fetch-ai/image/upload/v1797000331/68a0290d-8710-431f-ad1c-e5e5bcf46fb5.jpg" alt=""></span><div class="orbit"><i></i><i></i></div><span>Мета думает…</span></div>
   </div>
   <div id="composer">
    <div id="attachRow"></div>
@@ -218,6 +231,16 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
  </section>
 </main>
 
+<!-- PREVIEW: отдельный просмотр созданного сайта -->
+<div id="preview">
+ <div class="pbar">
+  <span class="ptitle" id="pTitle">Сайт от Меты</span>
+  <button id="pNew">↗ В новой вкладке</button>
+  <button id="pClose">✕ Закрыть</button>
+ </div>
+ <iframe id="pFrame" title="Просмотр сайта" sandbox="allow-scripts"></iframe>
+</div>
+
 <input type="file" id="filePick" multiple hidden>
 <input type="file" id="skPick" accept=".md,.txt,text/plain,text/markdown" multiple hidden>
 
@@ -234,12 +257,13 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
 (function(){
 'use strict';
 var $=function(s){return document.querySelector(s)};
+var AVA='https://res.cloudinary.com/fetch-ai/image/upload/v1797000331/68a0290d-8710-431f-ad1c-e5e5bcf46fb5.jpg';
 var LS={skills:'meta_skills_v3',ai:'meta_ai_cfg_v3'};
 var DEFAULT_EP='https://api-inference.modelscope.cn/v1/chat/completions';
 var DEFAULT_MODEL='deepseek-ai/DeepSeek-V3.2';
 var ANTHROPIC_EP='https://api.anthropic.com/v1/messages';
 
-/* stars + particles */
+/* stars */
 (function(){var s=$('#stars');for(var i=0;i<50;i++){var d=document.createElement('span');
  d.style.left=(Math.random()*100)+'%';d.style.top=(Math.random()*100)+'%';
  d.style.animationDelay=(Math.random()*3)+'s,'+(Math.random()*12)+'s';
@@ -331,7 +355,7 @@ $('#mOk').onclick=function(){
 
 /* ---------- AI settings ---------- */
 function getAI(){try{return JSON.parse(localStorage.getItem(LS.ai))||{}}catch(e){return{}}}
-$('#gear').onclick=function(){var c=getAI();openModal('Настройки ИИ (v3)',[
+$('#gear').onclick=function(){var c=getAI();openModal('Настройки ИИ (v4)',[
  {id:'endpoint',label:'Endpoint. ModelScope (по умолчанию) или Claude Opus: '+ANTHROPIC_EP,ph:c.endpoint||DEFAULT_EP},
  {id:'model',label:'Модель. Для Opus: claude-opus-4-5 | для ModelScope: deepseek-ai/DeepSeek-V3.2',ph:c.model||DEFAULT_MODEL},
  {id:'key',label:'API-ключ: sk-ant-… (для Opus) или sk-ms-… (для ModelScope)',ph:'sk-…'}
@@ -341,12 +365,28 @@ $('#gear').onclick=function(){var c=getAI();openModal('Настройки ИИ (
  localStorage.setItem(LS.ai,JSON.stringify(cfg));return null;
 })};
 
+/* ---------- preview ---------- */
+var lastHtml='';
+function openPreview(html,title){
+ lastHtml=html;
+ $('#pTitle').textContent=title||'Сайт от Меты';
+ $('#pFrame').srcdoc=html;
+ $('#preview').classList.add('on');
+}
+$('#pClose').onclick=function(){$('#preview').classList.remove('on');$('#pFrame').srcdoc=''};
+$('#pNew').onclick=function(){
+ if(!lastHtml)return;
+ var blob=new Blob([lastHtml],{type:'text/html'});
+ window.open(URL.createObjectURL(blob),'_blank');
+};
+
 /* ---------- chat ---------- */
 var feed=$('#feed'),scroll=$('#chatScroll'),inp=$('#inp'),send=$('#send'),busy=false,attachments=[];
 function botWrap(){
  var row=document.createElement('div');row.className='botrow';
- var av=document.createElement('span');av.className='mini';av.textContent='🤖';
- row.appendChild(av);
+ var av=document.createElement('span');av.className='mini';
+ var img=document.createElement('img');img.src=AVA;img.alt='';
+ av.appendChild(img);row.appendChild(av);
  feed.appendChild(row);return row;
 }
 function addMsg(text,role,files){
@@ -361,8 +401,13 @@ function addRich(t){
  var d=document.createElement('div');d.className='msg bot';
  d.textContent=t;
  var m=t.match(/```html\n([\s\S]*?)```/);
- if(m){var a=document.createElement('a');a.className='dl';a.textContent='⬇ Скачать HTML';
-  a.href='data:text/html;charset=utf-8,'+encodeURIComponent(m[1]);a.download='meta-site.html';d.appendChild(a)}
+ if(m){
+  var html=m[1];
+  var a=document.createElement('a');a.className='dl';a.textContent='⬇ Скачать HTML';
+  a.href='data:text/html;charset=utf-8,'+encodeURIComponent(html);a.download='meta-site.html';d.appendChild(a);
+  var v=document.createElement('a');v.className='dl view';v.textContent='👁 Открыть сайт';
+  v.href='#';v.onclick=function(e){e.preventDefault();openPreview(html,'Сайт от Меты')};d.appendChild(v);
+ }
  botWrap().appendChild(d);scrollToBottom();
 }
 function scrollToBottom(){scroll.scrollTop=scroll.scrollHeight}
@@ -406,7 +451,7 @@ inp.addEventListener('input',function(){inp.style.height='auto';inp.style.height
 
 function systemPrompt(){
  var sk=getSkills();
- var p='Ты — Мета, дружелюбный ИИ-помощник на русском языке. Отвечай полезно и по делу. Можешь писать тексты, планы, код и целые HTML-сайты (в блоке ```html — тогда появится кнопка «Скачать»).';
+ var p='Ты — Мета, дружелюбный ИИ-помощник на русском языке. Отвечай полезно и по делу. Можешь писать тексты, планы, код и целые HTML-сайты (в блоке ```html — тогда появится кнопка «Открыть сайт» для просмотра).';
  if(sk.length)p+='\n\nСкиллы (всегда учитывай):\n'+sk.map(function(s){return '- '+s.title+': '+(s.desc||'')}).join('\n');
  return p;
 }
@@ -465,7 +510,7 @@ function callMeta(q,files){
 
 /* init */
 renderSkills();
-addMsg('Привет! Я Мета 🤖\n\nСпроси что угодно или попроси:\n• «Сделай сайт про кофе» — пришлю готовый HTML-файл с кнопкой «Скачать»\n• «Напиши текст / план / код»\n• 📎 — прикрепи файл, и я его прочитаю\n\nПока я думаю, увидишь зелёный значок ✨ — ответ приходит не сразу, это нормально!','bot');
+addMsg('Привет! Я Мета 🤖\n\nСпроси что угодно или попроси:\n• «Сделай сайт про кофе» — пришлю готовый HTML с кнопками «👁 Открыть сайт» и «⬇ Скачать»\n• «Напиши текст / план / код»\n• 📎 — прикрепи файл, и я его прочитаю\n\nПока я думаю, увидишь зелёный значок ✨ — ответ приходит не сразу, это нормально!','bot');
 })();
 </script>
 </body>
