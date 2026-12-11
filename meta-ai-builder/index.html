@@ -2,17 +2,28 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>СметаПро — Мета AI Builder</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Мета — сайты, файлы, ответы на всё</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{
  --bg:#050f09; --panel:#0b1d12; --panel2:#122a1a; --text:#eafff3; --muted:#8fc4a5;
  --green:#2bff88; --green2:#00c266; --glow:rgba(43,255,136,.45); --err:#ff6b6b; --border:#1c4429;
  --font:'Unbounded',-apple-system,'Segoe UI',sans-serif; --body:'Manrope',-apple-system,'Segoe UI',sans-serif;
+ --mono:'JetBrains Mono',monospace;
+ --hh:52px; /* header height */
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hidden;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hidden;-webkit-font-smoothing:antialiased;
+ height:100dvh;display:flex;flex-direction:column}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+textarea,input{font-family:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+
+/* ---------- backgrounds ---------- */
 .bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .bgfx .aurora{position:absolute;inset:-30%;
  background:
@@ -21,366 +32,360 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
   radial-gradient(30% 35% at 60% 15%,rgba(90,255,190,.10),transparent 60%);
  filter:blur(2px);animation:aurora 18s ease-in-out infinite alternate}
 @keyframes aurora{0%{transform:translate(-2%,-2%) scale(1)}50%{transform:translate(3%,4%) scale(1.06) rotate(2deg)}100%{transform:translate(-3%,3%) scale(1.03) rotate(-1.5deg)}}
-.bgfx .grid{position:absolute;inset:0;opacity:.5;
- background-image:linear-gradient(rgba(43,255,136,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(43,255,136,.06) 1px,transparent 1px);
- background-size:44px 44px;-webkit-mask-image:radial-gradient(70% 70% at 50% 40%,#000 30%,transparent 100%);mask-image:radial-gradient(70% 70% at 50% 40%,#000 30%,transparent 100%);
- animation:griddrift 22s linear infinite}
-@keyframes griddrift{to{background-position:44px 44px,44px 44px}}
-.bgfx .star{position:absolute;width:2px;height:2px;border-radius:50%;background:var(--green);opacity:0;animation:twinkle 5s ease-in-out infinite}
-@keyframes twinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.9;transform:scale(1.3)}}
-.app{display:flex;height:100vh;height:100dvh;position:relative;z-index:1}
-/* ---------- sidebar (только меню + профиль) ---------- */
-#sidebar{width:286px;background:rgba(11,29,18,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:18px 14px;gap:8px;flex-shrink:0;transition:transform .35s cubic-bezier(.2,.9,.3,1);z-index:20}
-.brand{font-family:var(--font);font-weight:800;font-size:16px;display:flex;align-items:center;gap:10px;letter-spacing:.3px;margin-bottom:4px}
-.logo{position:relative;width:14px;height:14px;flex-shrink:0}
-.logo::before{content:'';position:absolute;inset:0;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--green2));animation:pulse 2.2s ease-in-out infinite}
-.logo::after{content:'';position:absolute;inset:-5px;border-radius:50%;border:1px solid var(--green);opacity:.5;animation:ring 2.2s ease-out infinite}
-@keyframes pulse{0%,100%{box-shadow:0 0 8px var(--glow)}50%{box-shadow:0 0 22px var(--glow)}}
-@keyframes ring{0%{transform:scale(.6);opacity:.7}100%{transform:scale(1.8);opacity:0}}
-.brand small{font-family:var(--body);font-size:10px;color:var(--muted);font-weight:600;display:block}
-nav{display:flex;flex-direction:column;gap:6px;margin-top:10px}
-nav button{position:relative;background:none;border:none;color:var(--muted);text-align:left;padding:13px 15px;border-radius:14px;font-size:14px;font-family:var(--body);font-weight:600;cursor:pointer;transition:all .25s cubic-bezier(.2,.9,.3,1)}
-nav button:hover{background:var(--panel2);transform:translateX(5px);color:var(--text)}
-nav button.active{background:linear-gradient(90deg,rgba(43,255,136,.16),transparent 70%);color:var(--text)}
-nav button.active{border-left:3px solid var(--green)}
-nav button.active span{color:var(--green)}
-.hint{font-size:11px;color:var(--muted);line-height:1.5}
-/* ---------- кнопки ---------- */
-.btn{position:relative;background:linear-gradient(135deg,var(--green),var(--green2));border:none;color:#04150b;font-weight:800;padding:11px 16px;border-radius:14px;cursor:pointer;font-size:13px;font-family:var(--body);transition:transform .2s cubic-bezier(.2,.9,.3,1.4),box-shadow .2s;overflow:hidden}
-.btn::after{content:'';position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-20deg);transition:left .5s}
-.btn:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 10px 28px var(--glow)}
-.btn:hover::after{left:130%}
-.btn:active{transform:scale(.95)}
-.btn.ghost{background:var(--panel2);color:var(--muted);border:1px solid var(--border)}
-.btn.ghost:hover{color:var(--text);box-shadow:0 6px 18px rgba(0,0,0,.4)}
-.skill-item{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:8px;animation:fadeUp .35s cubic-bezier(.2,.9,.3,1) both;transition:border-color .2s,transform .2s}
-.skill-item:hover{border-color:var(--green);transform:translateY(-2px)}
-.skill-item b{color:var(--green);font-family:var(--font);font-size:12px;font-weight:700}
-.skill-item p{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.5;word-break:break-word}
-.skill-item .del{float:right;background:none;border:none;color:var(--err);cursor:pointer;font-size:15px;transition:transform .2s}
-.skill-item .del:hover{transform:rotate(90deg) scale(1.2)}
-@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-input[type=text]{width:100%;background:var(--panel2);border:1px solid var(--border);border-radius:12px;color:var(--text);padding:11px 13px;font-size:13px;font-family:var(--body);outline:none;margin-bottom:8px;transition:border-color .2s,box-shadow .2s}
-input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(43,255,136,.14)}
-.wfull{width:100%;margin-bottom:8px}
-/* ---------- главная область: два вью (чат / скиллы) ---------- */
-#main{flex:1;display:flex;flex-direction:column;min-width:0}
-#topbar{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border);background:rgba(11,29,18,.75);backdrop-filter:blur(14px)}
-#burger{background:none;border:none;color:var(--text);font-size:20px;cursor:pointer;display:none;padding:6px}
-#topbar b{font-family:var(--font);color:var(--green);font-size:14px}
-.view{flex:1;display:none;flex-direction:column;min-height:0}
-.view.active{display:flex;animation:fadeUp .35s ease}
-#msgs{flex:1;overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:14px;max-width:920px;width:100%;margin:0 auto;scroll-behavior:smooth}
-.msg{max-width:84%;padding:13px 17px;border-radius:18px;line-height:1.6;font-size:14px;white-space:pre-wrap;word-wrap:break-word;animation:fadeUp .4s cubic-bezier(.2,.9,.3,1) both;position:relative}
-.msg.bot{background:rgba(18,42,26,.85);border:1px solid var(--border);border-bottom-left-radius:5px;align-self:flex-start;box-shadow:0 4px 20px rgba(0,0,0,.3)}
-.msg.user{background:linear-gradient(135deg,var(--green2),var(--green));color:#04150b;font-weight:600;border-bottom-right-radius:5px;align-self:flex-end;box-shadow:0 6px 22px rgba(43,255,136,.25)}
-.msg code{font-family:ui-monospace,Menlo,monospace;color:var(--green)}
-.msg .pop{position:absolute;top:-9px;width:9px;height:9px;border-radius:50%;background:var(--green);opacity:.7;animation:popdot 1.4s ease-in-out infinite}
-@keyframes popdot{0%,100%{transform:scale(.7);opacity:.4}50%{transform:scale(1.2);opacity:1}}
-.dl{display:inline-block;margin-top:10px;font-size:12px}
-.thinking{display:flex;align-items:center;gap:12px;padding:13px 18px;align-self:flex-start;background:rgba(18,42,26,.85);border:1px solid var(--border);border-radius:18px;border-bottom-left-radius:5px;animation:fadeUp .3s ease}
-.sparkwrap{position:relative;width:38px;height:38px;flex-shrink:0}
-.sparkwrap::before{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid transparent;border-top-color:var(--green);animation:orbit .9s linear infinite}
-@keyframes orbit{to{transform:rotate(360deg)}}
-.thinking .spark{position:absolute;inset:0;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--green2));display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 0 16px var(--glow);animation:sparkpulse 1.2s ease-in-out infinite}
-@keyframes sparkpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
-.thinking .t{color:var(--text);font-size:13px;font-weight:600}
-.thinking .dots{margin-top:3px}
-.thinking .dots span{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:5px;box-shadow:0 0 8px var(--glow);animation:blink 1.2s infinite}
-.thinking .dots span:nth-child(2){animation-delay:.18s}.thinking .dots span:nth-child(3){animation-delay:.36s}
-@keyframes blink{0%,80%,100%{opacity:.2;transform:translateY(0) scale(.8)}40%{opacity:1;transform:translateY(-6px) scale(1.15)}}
-#inputBar{display:flex;gap:10px;padding:14px 16px;padding-bottom:max(14px,env(safe-area-inset-bottom));border-top:1px solid var(--border);background:rgba(11,29,18,.8);backdrop-filter:blur(14px);max-width:952px;width:100%;margin:0 auto}
-#inp{flex:1;background:var(--panel2);border:1px solid var(--border);border-radius:16px;color:var(--text);padding:14px 17px;font-size:14px;font-family:var(--body);outline:none;resize:none;transition:border-color .2s,box-shadow .2s}
-#inp:focus{border-color:var(--green);box-shadow:0 0 0 4px rgba(43,255,136,.12)}
-#send{width:50px;height:50px;border-radius:16px;border:none;background:linear-gradient(135deg,var(--green),var(--green2));color:#04150b;font-size:20px;cursor:pointer;transition:transform .2s cubic-bezier(.2,.9,.3,1.5),box-shadow .2s;flex-shrink:0;box-shadow:0 4px 18px rgba(43,255,136,.3)}
-#send:hover{transform:scale(1.1) rotate(8deg);box-shadow:0 8px 26px var(--glow)}
-#send:active{transform:scale(.9)}
-#send:disabled{opacity:.55;cursor:wait;animation:sparkpulse 1s infinite}
-#toast{position:fixed;top:18px;left:50%;transform:translateX(-50%) translateY(-90px);background:var(--panel2);border:1px solid var(--green);color:var(--text);padding:12px 22px;border-radius:14px;font-size:13px;z-index:99;transition:transform .4s cubic-bezier(.2,.9,.3,1.3);box-shadow:0 10px 36px rgba(0,0,0,.55)}
-#toast.show{transform:translateX(-50%) translateY(0)}
-#toast.err{border-color:var(--err)}
-#overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);z-index:15}
-#overlay.show{display:block}
-/* ---------- скиллы как отдельный вью на всю ширину ---------- */
-#skillsBody{flex:1;overflow-y:auto;padding:22px;max-width:920px;width:100%;margin:0 auto;min-height:0}
-#skillsBody h2{font-family:var(--font);font-size:17px;margin-bottom:6px}
-#skillsBody .hint{margin-bottom:14px}
-.skills-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.skills-actions .btn{flex:1;min-width:140px}
-#skList:empty::after{content:'Скиллов пока нет. Добавь ➕ или импортируй 📥';color:var(--muted);font-size:12px;display:block;padding:12px 4px}
-/* ---------- профиль ---------- */
-.profile-card{margin-top:auto;background:var(--panel2);border:1px solid var(--border);border-radius:16px;padding:13px;display:flex;align-items:center;gap:11px;transition:border-color .25s}
-.profile-card:hover{border-color:var(--green)}
-#avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--green2));display:flex;align-items:center;justify-content:center;font-size:19px;cursor:pointer;border:2px solid transparent;transition:all .25s;background-size:cover;background-position:center;flex-shrink:0}
-#avatar:hover{border-color:var(--green);box-shadow:0 0 16px var(--glow);transform:scale(1.06)}
-#nick{font-weight:700;font-size:14px;outline:none;border-radius:8px;padding:3px 5px;word-break:break-word;transition:background .2s}
-#nick:focus{background:rgba(43,255,136,.12)}
-@media(max-width:760px){
- #burger{display:block}
- #sidebar{position:fixed;top:0;bottom:0;left:0;transform:translateX(-105%);width:290px;box-shadow:8px 0 40px rgba(0,0,0,.6)}
- #sidebar.open-mobile{transform:translateX(0)}
- .msg{max-width:94%}
+.bgfx .grid{position:absolute;inset:0;
+ background-image:linear-gradient(rgba(43,255,136,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(43,255,136,.05) 1px,transparent 1px);
+ background-size:44px 44px;mask-image:radial-gradient(70% 60% at 50% 40%,#000 30%,transparent 100%)}
+.bgfx .stars span{position:absolute;width:2px;height:2px;border-radius:50%;background:var(--green);opacity:.5;animation:tw 3.2s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:.8;transform:scale(1.2)}}
+
+/* ---------- header ---------- */
+header{position:relative;z-index:5;flex:0 0 auto;height:var(--hh);display:flex;align-items:center;gap:10px;
+ padding:0 12px;padding-top:env(safe-area-inset-top);
+ background:rgba(5,15,9,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+#burger{font-size:20px;width:40px;height:40px;border-radius:10px;flex:0 0 auto}
+#burger:hover{background:var(--panel2)}
+.logo{font-family:var(--font);font-weight:800;font-size:17px;color:var(--green);text-shadow:0 0 18px var(--glow)}
+.tag{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gear{margin-left:auto;font-size:17px;width:38px;height:38px;border-radius:10px;flex:0 0 auto}
+#gear:hover{background:var(--panel2)}
+
+/* ---------- main area ---------- */
+main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
+.view{flex:1 1 auto;min-width:0;min-height:0;display:none;flex-direction:column}
+.view.active{display:flex}
+
+/* ---------- chat ---------- */
+#chatScroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+ padding:14px 12px 8px;scroll-behavior:smooth}
+.msg{max-width:88%;padding:12px 14px;border-radius:16px;margin:0 0 10px;line-height:1.55;font-size:15px;
+ white-space:pre-wrap;word-break:break-word;animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.msg.user{margin-left:auto;background:linear-gradient(135deg,#0f3d24,#0b2c19);border:1px solid var(--border)}
+.msg.bot{background:var(--panel);border:1px solid var(--border)}
+.msg .filechip{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--border);
+ border-radius:8px;padding:3px 8px;margin:4px 6px 2px 0;font-size:12px;font-family:var(--mono);color:var(--muted)}
+.msg a.dl{display:inline-block;margin-top:8px;padding:8px 14px;border-radius:10px;font-weight:700;font-size:13px;
+ background:linear-gradient(135deg,var(--green),var(--green2));color:#04170c;text-decoration:none}
+.msg code{font-family:var(--mono);font-size:13px;background:var(--panel2);padding:1px 5px;border-radius:5px}
+
+/* thinking */
+#thinking{display:none;align-items:center;gap:10px;margin:0 0 12px;padding:10px 14px;max-width:60%;
+ background:var(--panel);border:1px solid var(--border);border-radius:16px;color:var(--muted);font-size:13px}
+#thinking.on{display:flex}
+.orbit{position:relative;width:18px;height:18px;flex:0 0 auto}
+.orbit i{position:absolute;inset:0;border-radius:50%;border:2px solid transparent;border-top-color:var(--green);animation:spin 1s linear infinite}
+.orbit i:nth-child(2){inset:4px;border-top-color:var(--green2);animation-duration:1.4s;animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- composer ---------- */
+#composer{flex:0 0 auto;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(5,15,9,.9);
+ border-top:1px solid var(--border)}
+#attachRow{display:none;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+#attachRow.on{display:flex}
+.chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;background:var(--panel2);border:1px solid var(--border);
+ border-radius:10px;padding:5px 9px;font-size:12px;font-family:var(--mono);color:var(--muted)}
+.chip b{color:var(--text);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px}
+.chip button{color:var(--err);font-size:13px;line-height:1}
+.inputRow{display:flex;align-items:flex-end;gap:8px}
+#inp{flex:1 1 auto;min-width:0;resize:none;max-height:120px;border-radius:16px;border:1px solid var(--border);
+ background:var(--panel);padding:12px 14px;font-size:15px;line-height:1.4;outline:none;transition:border .2s}
+#inp:focus{border-color:var(--green)}
+.round{flex:0 0 auto;width:46px;height:46px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:18px;
+ background:var(--panel2);border:1px solid var(--border);transition:transform .15s}
+.round:active{transform:scale(.92)}
+#send{background:linear-gradient(135deg,var(--green),var(--green2));color:#04170c;border:none;box-shadow:0 0 22px var(--glow)}
+#send:disabled{opacity:.5;box-shadow:none}
+
+/* ---------- skills view ---------- */
+#skillsScroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px calc(16px + env(safe-area-inset-bottom))}
+.sk-head{font-family:var(--font);font-size:16px;font-weight:600;margin-bottom:6px;color:var(--green)}
+.sk-sub{color:var(--muted);font-size:13px;margin-bottom:14px}
+.sk-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.sk-actions button{padding:11px 10px;border-radius:12px;background:var(--panel2);border:1px solid var(--border);font-size:13px;font-weight:600}
+.sk-actions button:hover{border-color:var(--green)}
+#skillList{display:flex;flex-direction:column;gap:8px}
+.skill{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px 14px}
+.skill h4{font-size:14px;margin-bottom:2px}
+.skill p{color:var(--muted);font-size:12.5px}
+.skill .del{float:right;color:var(--err);font-size:14px}
+.empty{color:var(--muted);font-size:13px;text-align:center;padding:20px 0}
+
+/* ---------- modal ---------- */
+#modal{position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6)}
+#modal.on{display:flex}
+.sheet{width:100%;max-width:520px;background:var(--panel);border:1px solid var(--border);border-radius:20px 20px 0 0;
+ padding:18px 16px calc(18px + env(safe-area-inset-bottom));animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sheet h3{font-family:var(--font);font-size:15px;margin-bottom:12px;color:var(--green)}
+.sheet label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+.sheet input{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--border);background:var(--panel2);font-size:14px;outline:none}
+.sheet input:focus{border-color:var(--green)}
+.sheet .row{display:flex;gap:8px;margin-top:16px}
+.sheet .row button{flex:1;padding:12px;border-radius:12px;font-weight:700;font-size:14px}
+#mOk{background:linear-gradient(135deg,var(--green),var(--green2));color:#04170c}
+#mCancel{background:var(--panel2);border:1px solid var(--border)}
+#mMsg{margin-top:10px;font-size:12.5px;min-height:16px}
+#mMsg.err{color:var(--err)}#mMsg.ok{color:var(--green)}
+
+@media (min-width:700px){
+ .msg{max-width:70%}
+ .sk-actions{grid-template-columns:repeat(4,1fr)}
+ #modal{align-items:center}
+ .sheet{border-radius:20px}
 }
-@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<div class="bgfx" id="bgfx"><div class="aurora"></div><div class="grid"></div></div>
-<div class="app">
- <aside id="sidebar">
-  <div class="brand"><span class="logo"></span><div>СметаПро<small>Мета AI Builder</small></div></div>
-  <nav>
-   <button id="navChat" class="active">💬 Чат</button>
-   <button id="navSkills"><span>🧩</span> Мои скиллы</button>
-  </nav>
-  <div class="profile-card">
-   <div id="avatar" title="Сменить аватар">🙂</div>
-   <div style="flex:1;min-width:0">
-    <div id="nick" contenteditable="true" spellcheck="false">Гость</div>
-    <div class="hint">ник и аватар сохраняются</div>
-   </div>
+<div class="bgfx"><div class="aurora"></div><div class="grid"></div><div class="stars" id="stars"></div></div>
+
+<header>
+ <button id="burger" aria-label="Меню">☰</button>
+ <span class="logo">Мета</span>
+ <span class="tag">— сайты, файлы, ответы на всё</span>
+ <button id="gear" aria-label="Настройки">⚙️</button>
+</header>
+
+<main>
+ <!-- CHAT -->
+ <section id="chatView" class="view active">
+  <div id="chatScroll">
+   <div id="feed"></div>
+   <div id="thinking"><div class="orbit"><i></i><i></i></div><span>Мета думает…</span></div>
   </div>
-  <input type="file" id="avFile" accept="image/*" style="display:none">
- </aside>
- <div id="overlay"></div>
- <main id="main">
-  <div id="topbar">
-   <button id="burger">☰</button>
-   <b id="topTitle">Мета</b> <span class="hint" id="topSub">— сайты, файлы, ответы на всё</span>
-  </div>
-  <!-- вью: чат -->
-  <section id="chatView" class="view active">
-   <div id="msgs"></div>
-   <div id="inputBar">
+  <div id="composer">
+   <div id="attachRow"></div>
+   <div class="inputRow">
+    <button class="round" id="attach" aria-label="Прикрепить файл">📎</button>
     <textarea id="inp" rows="1" placeholder="Спроси Мету или попроси сделать сайт…"></textarea>
-    <button id="send">➤</button>
+    <button class="round" id="send" aria-label="Отправить">➤</button>
    </div>
-  </section>
-  <!-- вью: скиллы -->
-  <section id="skillsView" class="view">
-   <div id="skillsBody">
-    <h2>🧩 Мои скиллы</h2>
-    <div class="hint">Скилл — инструкция для Меты: как отвечать, что знать. Все скиллы подключаются к каждому ответу.</div>
-    <div class="skills-actions">
-     <button class="btn" id="skAdd">➕ Добавить скилл</button>
-     <button class="btn ghost" id="skClear">🗑 Очистить всё</button>
-    </div>
-    <input type="text" id="ghRepo" placeholder="owner/repo (GitHub)">
-    <button class="btn ghost wfull" id="btnGhImport">📥 Импорт с GitHub</button>
-    <input type="file" id="skFile" accept=".md,.txt" multiple style="display:none">
-    <button class="btn ghost wfull" id="skImport">📄 Импорт .md / .txt</button>
-    <div id="skList"></div>
+  </div>
+ </section>
+
+ <!-- SKILLS -->
+ <section id="skillsView" class="view">
+  <div id="skillsScroll">
+   <div class="sk-head">🧩 Мои скиллы</div>
+   <div class="sk-sub">Скилл — инструкция для Меты: как отвечать, что знать. Все скиллы подключаются к каждому ответу.</div>
+   <div class="sk-actions">
+    <button id="skAdd">➕ Добавить</button>
+    <button id="skClear">🗑 Очистить всё</button>
+    <button id="skGh">📥 Импорт GitHub</button>
+    <button id="skFile">📄 Импорт .md/.txt</button>
    </div>
-  </section>
- </main>
+   <div id="skillList"></div>
+  </div>
+ </section>
+</main>
+
+<input type="file" id="filePick" multiple hidden>
+<input type="file" id="skPick" accept=".md,.txt,text/plain,text/markdown" multiple hidden>
+
+<div id="modal">
+ <div class="sheet">
+  <h3 id="mTitle">Настройки</h3>
+  <div id="mBody"></div>
+  <div id="mMsg"></div>
+  <div class="row"><button id="mCancel">Отмена</button><button id="mOk">ОК</button></div>
+ </div>
 </div>
-<div id="toast"></div>
+
 <script>
 (function(){
 'use strict';
-/* ---------- safe storage (iOS private mode) ---------- */
-var mem={};
-function sGet(k){try{return localStorage.getItem(k);}catch(e){return mem[k]||null;}}
-function sSet(k,v){try{localStorage.setItem(k,v);}catch(e){mem[k]=v;}}
-/* ---------- toast ---------- */
-var toastEl=document.getElementById('toast'),toastTimer=null;
-function toast(t,kind){toastEl.textContent=t;toastEl.className=kind==='err'?'show err':'show';
- clearTimeout(toastTimer);toastTimer=setTimeout(function(){toastEl.className='';},2600);}
-/* ---------- animated star field ---------- */
-(function stars(){
- var fx=document.getElementById('bgfx');
- for(var i=0;i<26;i++){
-  var s=document.createElement('div');s.className='star';
-  s.style.left=(Math.random()*100)+'%';
-  s.style.top=(Math.random()*100)+'%';
-  s.style.animationDelay=(Math.random()*5)+'s';
-  s.style.animationDuration=(3.5+Math.random()*4)+'s';
-  fx.appendChild(s);
- }
-})();
+var $=function(s){return document.querySelector(s)};
+var LS={skills:'meta_skills_v2',ai:'meta_ai_cfg_v2'};
+
+/* stars */
+(function(){var s=$('#stars');for(var i=0;i<26;i++){var d=document.createElement('span');
+ d.style.left=(Math.random()*100)+'%';d.style.top=(Math.random()*100)+'%';
+ d.style.animationDelay=(Math.random()*3)+'s';s.appendChild(d)}})();
+
+/* ---------- view switching (robust delegation) ---------- */
+document.addEventListener('click',function(e){
+ if(e.target.closest('#burger')){switchView($('#chatView').classList.contains('active')?'skills':'chat')}
+});
+function switchView(v){
+ $('#chatView').classList.toggle('active',v==='chat');
+ $('#skillsView').classList.toggle('active',v==='skills');
+ $('#burger').textContent=v==='chat'?'☰':'💬';
+}
+
 /* ---------- skills ---------- */
-function getSkills(){try{return JSON.parse(sGet('sp_skills')||'[]');}catch(e){return[];}}
-function saveSkills(s){sSet('sp_skills',JSON.stringify(s));}
+function getSkills(){try{return JSON.parse(localStorage.getItem(LS.skills))||[]}catch(e){return[]}}
+function saveSkills(l){localStorage.setItem(LS.skills,JSON.stringify(l));renderSkills()}
 function renderSkills(){
- var list=document.getElementById('skList');list.innerHTML='';
- var sk=getSkills();
- sk.forEach(function(s,i){
-  var d=document.createElement('div');d.className='skill-item';
-  d.style.animationDelay=(i*0.05)+'s';
-  d.innerHTML='<button class="del" title="Удалить">✕</button><b></b><p></p>';
-  d.querySelector('b').textContent=s.name;
-  d.querySelector('p').textContent=s.body.slice(0,120);
-  d.querySelector('.del').onclick=function(){sk.splice(i,1);saveSkills(sk);renderSkills();toast('Скилл удалён');};
-  list.appendChild(d);
+ var l=getSkills(),box=$('#skillList');box.innerHTML='';
+ if(!l.length){box.innerHTML='<div class="empty">Скиллов пока нет. Добавь первый!</div>';return}
+ l.forEach(function(s,i){
+  var d=document.createElement('div');d.className='skill';
+  d.innerHTML='<button class="del" data-i="'+i+'">✕</button><h4></h4><p></p>';
+  d.querySelector('h4').textContent=s.title;
+  d.querySelector('p').textContent=s.desc||'';
+  d.querySelector('.del').onclick=function(){var x=getSkills();x.splice(i,1);saveSkills(x)};
+  box.appendChild(d);
  });
 }
-document.getElementById('skAdd').onclick=function(){
- var name=prompt('Название скилла:');if(!name)return;
- var body=prompt('Инструкция для Меты:');if(!body)return;
- var sk=getSkills();sk.push({name:name,body:body.slice(0,2000)});saveSkills(sk);renderSkills();toast('Скилл добавлен ✅');
+$('#skAdd').onclick=function(){openModal('Новый скилл',[
+ {id:'title',label:'Название',ph:'Например: Тон бренда'},{id:'desc',label:'Инструкция',ph:'Отвечай кратко и по-деловому…'}
+],function(v){
+ if(!v.title.trim())return 'Название обязательно';
+ var l=getSkills();l.push({title:v.title.trim(),desc:v.desc.trim()});saveSkills(l);return null;
+})};
+$('#skClear').onclick=function(){if(confirm('Удалить все скиллы?'))saveSkills([])};
+$('#skGh').onclick=function(){openModal('Импорт с GitHub',[
+ {id:'repo',label:'owner/repo',ph:'например: user/my-notes'}
+],function(v){
+ var repo=v.repo.trim().replace(/^https:\/\/github\.com\//,'').replace(/\.git$/,'');
+ if(!repo||repo.indexOf('/')<0)return 'Укажи owner/repo';
+ fetch('https://api.github.com/repos/'+repo+'/contents/').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(files){
+  var pick=files.filter(function(f){return /\.(md|txt)$/i.test(f.name)}).slice(0,5);
+  if(!pick.length){mMsg('В репозитории нет .md/.txt файлов',true);return Promise.reject()}
+  return Promise.all(pick.map(function(f){
+   return fetch(f.download_url).then(function(r){return r.text()}).then(function(t){
+    var l=getSkills();l.push({title:f.name.replace(/\.(md|txt)$/i,''),desc:t.slice(0,4000),src:repo});return l});
+  }));
+ }).then(function(arrs){saveSkills(arrs[arrs.length-1]||[]);mMsg('Импортировано ✅',false,true);setTimeout(closeModal,900)})
+   .catch(function(){if(!$('#mMsg').textContent)mMsg('Не удалось загрузить репозиторий',true)});
+ return 'pending';
+})};
+$('#skFile').onclick=function(){$('#skPick').click()};
+$('#skPick').onchange=function(){
+ var fs=[].slice.call(this.files);if(!fs.length)return;
+ var l=getSkills(),done=0;
+ fs.forEach(function(f){
+  var r=new FileReader();
+  r.onload=function(){l.push({title:f.name.replace(/\.(md|txt)$/i,''),desc:String(r.result).slice(0,4000)});if(++done===fs.length)saveSkills(l)};
+  r.readAsText(f);
+ });
+ this.value='';
 };
-document.getElementById('skClear').onclick=function(){if(confirm('Удалить все скиллы?')){saveSkills([]);renderSkills();toast('Очищено');}};
-document.getElementById('skImport').onclick=function(){document.getElementById('skFile').click();};
-document.getElementById('skFile').onchange=function(e){
- var files=Array.prototype.slice.call(e.target.files),sk=getSkills(),done=0;
- if(!files.length)return;
- files.forEach(function(f){var r=new FileReader();r.onload=function(){
-  sk.push({name:f.name,body:String(r.result).slice(0,2000)});saveSkills(sk);renderSkills();
-  if(++done===files.length)toast('Импортировано ✅');};r.readAsText(f);});
- e.target.value='';
-};
-document.getElementById('btnGhImport').onclick=function(){
- var repo=document.getElementById('ghRepo').value.trim();
- if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){toast('Формат: owner/repo','err');return;}
- toast('Импорт с GitHub…');
- fetch('https://api.github.com/repos/'+repo+'/contents/')
- .then(function(r){if(!r.ok)throw 0;return r.json();})
- .then(function(files){
-  var md=files.filter(function(f){return /\.(md|txt)$/i.test(f.name);});
-  if(!md.length){toast('Нет .md/.txt файлов','err');return null;}
-  var sk=getSkills(),count=0;
-  return Promise.all(md.map(function(f){
-   return fetch(f.download_url).then(function(r){return r.text();}).then(function(txt){
-    if(!sk.some(function(s){return s.name===f.name;})){sk.push({name:f.name,body:txt.slice(0,2000)});count++;}
-   });
-  })).then(function(){saveSkills(sk);renderSkills();toast('Импортировано: '+count+' ✅');});
- }).catch(function(){toast('Ошибка импорта','err');});
-};
-/* ---------- profile ---------- */
-function loadProfile(){
- var n=sGet('sp_nick');if(n)document.getElementById('nick').textContent=n;
- var a=sGet('sp_avatar');
- if(a)document.getElementById('avatar').style.backgroundImage='url('+a+')';
+
+/* ---------- modal ---------- */
+var mFields=[],mHandler=null;
+function openModal(title,fields,onOk){
+ $('#mTitle').textContent=title;mFields=fields;mHandler=onOk;
+ var b=$('#mBody');b.innerHTML='';
+ fields.forEach(function(f){
+  var w=document.createElement('div');
+  w.innerHTML='<label>'+f.label+'</label>';
+  var i=document.createElement('input');i.id='m_'+f.id;i.placeholder=f.ph||'';w.appendChild(i);b.appendChild(w);
+ });
+ $('#mMsg').textContent='';$('#mMsg').className='';$('#modal').classList.add('on');
+ var first=b.querySelector('input');if(first)setTimeout(function(){first.focus()},80);
 }
-document.getElementById('nick').addEventListener('input',function(){
- sSet('sp_nick',document.getElementById('nick').textContent.trim()||'Гость');});
-document.getElementById('avatar').onclick=function(){document.getElementById('avFile').click();};
-document.getElementById('avFile').onchange=function(e){
- var f=e.target.files[0];if(!f)return;var r=new FileReader();
- r.onload=function(){var img=new Image();img.onload=function(){
-  var c=document.createElement('canvas'),s=Math.min(img.width,img.height);
-  c.width=c.height=128;var ctx=c.getContext('2d');
-  ctx.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,128,128);
-  var d=c.toDataURL('image/jpeg',.8);
-  document.getElementById('avatar').style.backgroundImage='url('+d+')';
-  sSet('sp_avatar',d);toast('Аватар сохранён ✅');
- };img.src=r.result;};r.readAsDataURL(f);e.target.value='';
+function closeModal(){$('#modal').classList.remove('on')}
+function mMsg(t,isErr,isOk){var m=$('#mMsg');m.textContent=t;m.className=isErr?'err':(isOk?'ok':'')}
+$('#mCancel').onclick=closeModal;
+$('#modal').addEventListener('click',function(e){if(e.target===$('#modal'))closeModal()});
+$('#mOk').onclick=function(){
+ var v={};mFields.forEach(function(f){v[f.id]=$('#m_'+f.id).value});
+ var res=mHandler?mHandler(v):null;
+ if(res==='pending')return; /* async handler manages its own close */
+ if(res){mMsg(res,true)}else closeModal();
 };
-/* ---------- навигация: два вью внутри main, работает всегда ---------- */
-var sidebar=document.getElementById('sidebar'),overlay=document.getElementById('overlay'),
-    chatView=document.getElementById('chatView'),skillsView=document.getElementById('skillsView'),
-    navChat=document.getElementById('navChat'),navSkills=document.getElementById('navSkills'),
-    topTitle=document.getElementById('topTitle'),topSub=document.getElementById('topSub');
-function show(view){
- if(view==='skills'){
-  chatView.classList.remove('active');
-  skillsView.classList.add('active');
-  navSkills.classList.add('active');navChat.classList.remove('active');
-  topTitle.textContent='Мои скиллы';topSub.textContent='— инструкции для Меты';
-  renderSkills();
- }else{
-  skillsView.classList.remove('active');
-  chatView.classList.add('active');
-  navChat.classList.add('active');navSkills.classList.remove('active');
-  topTitle.textContent='Мета';topSub.textContent='— сайты, файлы, ответы на всё';
- }
- closeSidebar();
+
+/* ---------- AI settings ---------- */
+function getAI(){try{return JSON.parse(localStorage.getItem(LS.ai))||{}}catch(e){return{}}}
+$('#gear').onclick=function(){var c=getAI();openModal('Настройки ИИ',[
+ {id:'endpoint',label:'Endpoint (OpenAI-совместимый /chat/completions)',ph:c.endpoint||'https://text.pollinations.ai/openai'},
+ {id:'model',label:'Модель',ph:c.model||'openai'},
+ {id:'key',label:'API-ключ (необязательно)',ph:'sk-…'}
+],function(v){
+ var cfg={endpoint:(v.endpoint.trim()||'https://text.pollinations.ai/openai'),
+  model:(v.model.trim()||'openai'),key:v.key.trim()};
+ localStorage.setItem(LS.ai,JSON.stringify(cfg));return null;
+})};
+
+/* ---------- chat ---------- */
+var feed=$('#feed'),scroll=$('#chatScroll'),inp=$('#inp'),send=$('#send'),busy=false,attachments=[];
+function addMsg(text,role,files){
+ var d=document.createElement('div');d.className='msg '+role;d.textContent=text;
+ if(files&&files.length)files.forEach(function(f){
+  var c=document.createElement('span');c.className='filechip';c.textContent='📄 '+f.name;d.appendChild(document.createTextNode(' '));d.appendChild(c);
+ });
+ feed.appendChild(d);scrollToBottom();return d;
 }
-/* клики через делегирование — сработает в любом случае */
-document.addEventListener('click',function(e){
- if(e.target.closest('#navSkills')){e.preventDefault();show('skills');}
- else if(e.target.closest('#navChat')){e.preventDefault();show('chat');}
-});
-function closeSidebar(){sidebar.classList.remove('open-mobile');overlay.classList.remove('show');}
-document.getElementById('burger').onclick=function(){sidebar.classList.toggle('open-mobile');overlay.classList.toggle('show');};
-overlay.onclick=closeSidebar;
-/* ---------- чат ---------- */
-var msgs=document.getElementById('msgs'),inp=document.getElementById('inp'),send=document.getElementById('send');
-var history=[],busy=false,thinkingEl=null;
-function addMsg(text,who){
- var d=document.createElement('div');d.className='msg '+who;d.textContent=text;
- if(who==='bot'){var p=document.createElement('span');p.className='pop';p.style.right='12px';d.appendChild(p);}
- msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;
-}
-function addRich(text){
+function addRich(t){
  var d=document.createElement('div');d.className='msg bot';
- var pre=document.createElement('div');pre.textContent=text;d.appendChild(pre);
- var re=/```[a-zA-Z0-9]*\n?([\s\S]*?)```/g,m;
- while((m=re.exec(text))!==null){
-  var code=m[1],fn=/<!DOCTYPE|<html/i.test(code)?'site.html':(code.length>300?'file.txt':'code.txt');
-  var btn=document.createElement('button');btn.className='btn dl';
-  btn.textContent='⬇️ Скачать '+fn+' ('+code.split('\n').length+' стр.)';
-  btn.onclick=(function(c,name){return function(){
-   var a=document.createElement('a');
-   a.href=URL.createObjectURL(new Blob([c],{type:'text/plain;charset=utf-8'}));
-   a.download=name;a.click();toast('Файл скачан ✅');};})(code,fn);
-  d.appendChild(btn);
- }
- msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;
+ var html=(window.marked?marked.parse(t):null);
+ if(html&&/<[a-z][\s\S]*>/i.test(t)){d.innerHTML=html}else d.textContent=t;
+ var m=t.match(/```html\n([\s\S]*?)```/);
+ if(m){var a=document.createElement('a');a.className='dl';a.textContent='⬇ Скачать HTML';
+  a.href='data:text/html;charset=utf-8,'+encodeURIComponent(m[1]);a.download='meta-site.html';d.appendChild(a)}
+ feed.appendChild(d);scrollToBottom();
 }
-function showThinking(){
- hideThinking();
- thinkingEl=document.createElement('div');thinkingEl.className='thinking';
- var sw=document.createElement('div');sw.className='sparkwrap';
- var sp=document.createElement('div');sp.className='spark';sp.textContent='✨';
- sw.appendChild(sp);
- var box=document.createElement('div');
- var t=document.createElement('div');t.className='t';t.textContent='Мета думает';
- var dots=document.createElement('div');dots.className='dots';
- dots.innerHTML='<span></span><span></span><span></span>';
- box.appendChild(t);box.appendChild(dots);
- thinkingEl.appendChild(sw);thinkingEl.appendChild(box);
- msgs.appendChild(thinkingEl);msgs.scrollTop=msgs.scrollHeight;
-}
-function hideThinking(){if(thinkingEl){thinkingEl.remove();thinkingEl=null;}}
-function systemPrompt(){
- var sk=getSkills().map(function(s){return '- '+s.name+': '+s.body;}).join('\n');
- return 'Ты — Мета, дружелюбный ИИ-помощник СметаПро. Отвечай на русском (или на языке пользователя). '+
- 'Если просят сделать сайт, страницу, HTML-файл или любой файл — выдавай ПОЛНЫЙ готовый код в блоке ``` без сокращений и без «...», даже если он большой. '+
- 'Дизайн делай красивым, современным, с анимациями, в зелёных тонах, если пользователь не попросил иное. '+
- 'Обычные вопросы отвечай коротко и по делу.'+
- (sk?'\nСкиллы пользователя (следуй им):\n'+sk:'');
-}
-function callMeta(q){
- busy=true;send.disabled=true;showThinking();
- var messages=[{role:'system',content:systemPrompt()}];
- history.slice(-6).forEach(function(h){messages.push(h);});
- messages.push({role:'user',content:q});
- return fetch('https://text.pollinations.ai/openai',{
-  method:'POST',headers:{'Content-Type':'application/json'},
-  body:JSON.stringify({model:'openai',messages:messages})
- }).then(function(r){if(!r.ok)throw 0;return r.json();})
- .then(function(j){
-  var txt=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'';
-  if(!txt)throw 0;
-  history.push({role:'user',content:q},{role:'assistant',content:txt});
-  hideThinking();addRich(txt);
- })
- .catch(function(){
-  return fetch('https://text.pollinations.ai/'+encodeURIComponent(q+' \n\n'+systemPrompt()))
-  .then(function(r){return r.text();}).then(function(t){
-   if(!t)throw 0;
-   history.push({role:'assistant',content:t});
-   hideThinking();addRich(t);
-  }).catch(function(){
-   hideThinking();addMsg('Нет связи с Метой 😔 Проверь интернет и попробуй снова.','bot');
-  });
- })
- .finally(function(){busy=false;send.disabled=false;hideThinking();});
-}
-send.onclick=function(){
- if(busy)return;var q=inp.value.trim();if(!q)return;
- inp.value='';inp.style.height='auto';
- addMsg(q,'user');callMeta(q);
+function scrollToBottom(){scroll.scrollTop=scroll.scrollHeight}
+function thinking(on){$('#thinking').classList.toggle('on',on)}
+
+/* attachments */
+$('#attach').onclick=function(){$('#filePick').click()};
+$('#filePick').onchange=function(){
+ [].slice.call(this.files).forEach(function(f){
+  if(f.size>200000){alert('Файл «'+f.name+'» слишком большой (макс. 200 КБ)');return}
+  var isText=/^(text\/|application\/(json|xml|javascript|x-yaml))/.test(f.type)||/\.(md|txt|csv|json|html?|css|js|ts|py|xml|yml|yaml|log)$/i.test(f.name);
+  if(!isText){alert('«'+f.name+'»: пока можно прикреплять только текстовые файлы (md, txt, код, csv, json)');return}
+  var r=new FileReader();
+  r.onload=function(){attachments.push({name:f.name,text:String(r.result).slice(0,60000)});renderAttach()};
+  r.readAsText(f);
+ });
+ this.value='';
 };
-inp.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send.onclick();}});
-inp.addEventListener('input',function(){inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,140)+'px';});
-/* ---------- init ---------- */
-loadProfile();renderSkills();
-addMsg('Привет! Я Мета 🤖\n\nСпроси что угодно или попроси:\n• «Сделай сайт про кофе» — пришлю готовый HTML-файл с кнопкой «Скачать»\n• «Напиши текст / план / код»\n\nПока я думаю, увидишь зелёный значок ✨ — ответ приходит не сразу, это нормально!','bot');
+function renderAttach(){
+ var row=$('#attachRow');row.innerHTML='';
+ attachments.forEach(function(a,i){
+  var c=document.createElement('span');c.className='chip';
+  var b=document.createElement('b');b.textContent=a.name;
+  var x=document.createElement('button');x.textContent='✕';x.onclick=function(){attachments.splice(i,1);renderAttach()};
+  c.appendChild(b);c.appendChild(x);row.appendChild(c);
+ });
+ row.classList.toggle('on',attachments.length>0);
+}
+
+/* send */
+send.onclick=function(){
+ if(busy)return;var q=inp.value.trim();if(!q&&!attachments.length)return;
+ inp.value='';inp.style.height='auto';
+ addMsg(q||'(файлы)', 'user', attachments);
+ callMeta(q,attachments.slice());
+ attachments=[];
+ renderAttach();
+};
+inp.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send.onclick()}});
+inp.addEventListener('input',function(){inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,120)+'px'});
+
+function systemPrompt(){
+ var sk=getSkills();
+ var p='Ты — Мета, дружелюбный ИИ-помощник на русском языке. Отвечай полезно и по делу. Можешь писать тексты, планы, код и целые HTML-сайты (в блоке ```html — тогда появится кнопка «Скачать»).';
+ if(sk.length)p+='\n\nСкиллы (всегда учитывай):\n'+sk.map(function(s){return '- '+s.title+': '+(s.desc||'')}).join('\n');
+ return p;
+}
+function buildUserContent(q,files){
+ var t=q||'Проанализируй прикреплённые файлы.';
+ if(files.length)t+='\n\n'+files.map(function(f){return '--- Файл: '+f.name+' ---\n'+f.text}).join('\n\n');
+ return t;
+}
+function callMeta(q,files){
+ busy=true;send.disabled=true;thinking(true);
+ var cfg=getAI();
+ var ep=cfg.endpoint||'https://text.pollinations.ai/openai';
+ var body={model:cfg.model||'openai',messages:[{role:'system',content:systemPrompt()},{role:'user',content:buildUserContent(q,files)}]};
+ var headers={'Content-Type':'application/json'};
+ if(cfg.key)headers['Authorization']='Bearer '+cfg.key;
+ fetch(ep,{method:'POST',headers:headers,body:JSON.stringify(body)})
+ .then(function(r){if(!r.ok)throw 0;return r.json()})
+ .then(function(j){
+  var t=(j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||(typeof j==='string'?j:'')||'';
+  if(!t)throw 0;
+  thinking(false);addRich(t);
+ })
+ .catch(function(){thinking(false);addMsg('Нет связи с Метой 😔 Проверь интернет и попробуй снова (или задай endpoint в ⚙️ настройках).','bot')})
+ .finally(function(){busy=false;send.disabled=false;thinking(false)});
+}
+
+/* init */
+renderSkills();
+addMsg('Привет! Я Мета 🤖\n\nСпроси что угодно или попроси:\n• «Сделай сайт про кофе» — пришлю готовый HTML-файл с кнопкой «Скачать»\n• «Напиши текст / план / код»\n• 📎 — прикрепи файл, и я его прочитаю\n\nПока я думаю, увидишь зелёный значок ✨ — ответ приходит не сразу, это нормально!','bot');
 })();
 </script>
 </body>
