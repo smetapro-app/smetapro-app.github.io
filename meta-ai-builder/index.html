@@ -40,10 +40,18 @@ button{font-family:inherit;cursor:pointer}
   padding:8px 10px;border-radius:8px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .recent button:hover{background:var(--panel2);color:var(--text)}
 .side-foot{border-top:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;gap:10px}
-.side-foot .avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--violet),var(--cyan));
-  display:flex;align-items:center;justify-content:center;font-weight:700;color:#0A0C12;font-size:13px;flex:0 0 30px}
-.side-foot .uname{flex:1;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.side-foot button{background:none;border:1px solid var(--line);color:var(--dim);border-radius:8px;padding:4px 8px;font-size:12px}
+.side-foot .avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--violet),var(--cyan));
+  display:flex;align-items:center;justify-content:center;font-weight:700;color:#0A0C12;font-size:16px;flex:0 0 44px;
+  background-size:cover;background-position:center;cursor:pointer;position:relative;overflow:hidden}
+.side-foot .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.side-foot .avatar .cam{position:absolute;bottom:-2px;right:-2px;width:16px;height:16px;border-radius:50%;
+  background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:9px}
+.side-foot .userinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.side-foot .uname{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side-foot .unick{color:var(--dim);font-size:11px;font-family:'JetBrains Mono',monospace;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.side-foot .btns{display:flex;flex-direction:column;gap:4px}
+.side-foot button{background:none;border:1px solid var(--line);color:var(--dim);border-radius:8px;padding:3px 8px;font-size:11px}
 
 /* ---- main area: full width, full height ---- */
 .main{flex:1;display:flex;flex-direction:column;min-width:0;height:100%}
@@ -122,9 +130,19 @@ button{font-family:inherit;cursor:pointer}
     <div class="side-sub" data-i="side_recent">Недавние темы</div>
     <div class="recent" id="recent"></div>
     <div class="side-foot">
-      <div class="avatar" id="avatar">?</div>
-      <div class="uname" id="uname" data-i="anon">Гость</div>
-      <button id="renameBtn" data-i="rename">Имя</button>
+      <div class="avatar" id="avatar" title="Сменить фото">
+        <span id="avatarLetter">?</span>
+        <span class="cam">📷</span>
+      </div>
+      <div class="userinfo">
+        <div class="uname" id="uname" data-i="anon">Гость</div>
+        <div class="unick" id="unick" title="Сменить ник">@ник</div>
+      </div>
+      <div class="btns">
+        <button id="renameBtn" data-i="rename">Имя</button>
+        <button id="nickBtn" data-i="nick">Ник</button>
+      </div>
+      <input type="file" id="avatarInput" accept="image/*" hidden>
     </div>
   </aside>
 
@@ -190,7 +208,7 @@ let awaitingName=!getUser().name;
 
 /* ---- i18n ---- */
 function T(){return{
- ru:{nav_chat:'Чат',nav_skills:'Мои скиллы',side_recent:'Недавние темы',rename:'Имя',app_title:'Мета',
+ ru:{nav_chat:'Чат',nav_skills:'Мои скиллы',side_recent:'Недавние темы',rename:'Имя',nick:'Ник',app_title:'Мета',
   online:'Онлайн',h1a:'Опиши сайт словами —',h1b:'Мета соберёт',
   hsub:'Напишите, что нужно — соберу структуру, тексты и дизайн за минуту.',
   ph:'Опишите сайт…',send:'Отправить',hint:'Мета может ошибаться. Первые сайты — бесплатно.',
@@ -203,10 +221,11 @@ function T(){return{
   sk_gh_t:'Импорт с GitHub',sk_gh_p:'Формат owner/repo — подтянем файлы .md и .txt через GitHub API.',
   sk_gh_btn:'Импортировать',sk_list_t:'Список скиллов',
   srcManual:'Добавлен вручную',ghStart:'Импортирую…',ghOk:'Импортировано: ',ghEmpty:'В репозитории нет .md/.txt файлов',ghErr:'Ошибка импорта',
-  anon:'Гость',nameAsk:'Как вас зовут?',renamed:'Готово ✓',
+  anon:'Гость',nameAsk:'Как вас зовут?',nickAsk:'Введите ник:',renamed:'Готово ✓',nickSet:'Ник обновлён ✓',nickBad:'Только латиница, цифры и _',
+  avatarBig:'Фото слишком большое (макс. 2 МБ)',avatarSet:'Фото обновлено ✓',avatarAsk:'Кликните по аватару, чтобы выбрать фото',
   chips:['Лендинг для студии','Сайт портфолио','Магазин керамики','Сайт для ресторана'],
   skTitlePh:'Название скилла',skDescPh:'Что должен знать и делать Мета'},
- en:{nav_chat:'Chat',nav_skills:'My skills',side_recent:'Recent topics',rename:'Name',app_title:'Meta',
+ en:{nav_chat:'Chat',nav_skills:'My skills',side_recent:'Recent topics',rename:'Name',nick:'Nick',app_title:'Meta',
   online:'Online',h1a:'Describe a site in words —',h1b:'Meta builds it',
   hsub:'Tell me what you need — I will craft structure, copy and design in a minute.',
   ph:'Describe your site…',send:'Send',hint:'Meta can be wrong. First sites are free.',
@@ -219,7 +238,8 @@ function T(){return{
   sk_gh_t:'Import from GitHub',sk_gh_p:'owner/repo format — we pull .md and .txt files via GitHub API.',
   sk_gh_btn:'Import',sk_list_t:'Skill list',
   srcManual:'Added manually',ghStart:'Importing…',ghOk:'Imported: ',ghEmpty:'No .md/.txt files in the repo',ghErr:'Import failed',
-  anon:'Guest',nameAsk:'What is your name?',renamed:'Done ✓',
+  anon:'Guest',nameAsk:'What is your name?',nickAsk:'Enter a nickname:',renamed:'Done ✓',nickSet:'Nickname updated ✓',nickBad:'Letters, digits and _ only',
+  avatarBig:'Photo is too large (max 2 MB)',avatarSet:'Photo updated ✓',avatarAsk:'Click the avatar to pick a photo',
   chips:['Studio landing page','Portfolio site','Ceramics shop','Restaurant site'],
   skTitlePh:'Skill title',skDescPh:'What Meta should know and do'}
 }[lang];
@@ -228,7 +248,10 @@ const t=(k)=>T()[k];
 
 /* ---- helpers ---- */
 function getUser(){return store.get('user',{})}
+function saveUser(u){store.set('user',u)}
 function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function flash(el,msg,err){el.textContent=msg;el.classList.toggle('err',!!err);
+  setTimeout(()=>{el.textContent='';el.classList.remove('err')},3000)}
 function pushAi(text){
   const log=$('#chatLog');
   const m=document.createElement('div');m.className='msg ai';
@@ -241,8 +264,43 @@ function pushYou(text){
   m.innerHTML='<div class="who">'+esc(t('you'))+'</div>'+esc(text);
   log.appendChild(m);log.scrollTop=log.scrollHeight;
 }
-function flash(el,msg,err){el.textContent=msg;el.classList.toggle('err',!!err);
-  setTimeout(()=>{el.textContent='';el.classList.remove('err')},3000)}
+
+/* ---- avatar ---- */
+$('#avatar').onclick=()=>$('#avatarInput').click();
+$('#avatarInput').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  if(f.size>2*1024*1024){flash($('#skStatus'),t('avatarBig'),true);return}
+  const rd=new FileReader();
+  rd.onload=()=>{
+    const img=new Image();
+    img.onload=()=>{
+      // downscale to 200x200 and save as jpeg data-url
+      const c=document.createElement('canvas');c.width=c.height=200;
+      const x=c.getContext('2d');
+      const s=Math.min(img.width,img.height);
+      x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,200,200);
+      const u=getUser();u.photo=c.toDataURL('image/jpeg',0.85);saveUser(u);
+      renderUser();flash($('#skStatus'),t('avatarSet'));
+    };
+    img.src=rd.result;
+  };
+  rd.readAsDataURL(f);
+});
+
+/* ---- nickname & name ---- */
+$('#nickBtn').onclick=()=>{
+  const n=prompt(t('nickAsk'),getUser().nick||'');
+  if(n===null)return;
+  const v=n.trim().replace(/^@/,'');
+  if(!v)return;
+  if(!/^[A-Za-z0-9_]{2,20}$/.test(v)){flash($('#skStatus'),t('nickBad'),true);return}
+  const u=getUser();u.nick=v;saveUser(u);renderUser();flash($('#skStatus'),t('nickSet'));
+};
+$('#unick').onclick=()=>$('#nickBtn').click();
+$('#renameBtn').onclick=()=>{
+  const name=prompt(t('nameAsk'),getUser().name||'');
+  if(name&&name.trim()){const u=getUser();u.name=name.trim();saveUser(u);renderUser();flash($('#skStatus'),t('renamed'))}
+};
 
 /* ---- skills ---- */
 function getSkills(){return store.get('skills',[])}
@@ -292,7 +350,7 @@ function handleSend(textRaw){
   addRecent(text);
   $('#chatText').value='';autoGrow();
   if(awaitingName){
-    store.set('user',{name:text.slice(0,40)});
+    const u=getUser();u.name=text.slice(0,40);saveUser(u);
     awaitingName=false;renderUser();
     setTimeout(()=>pushAi(t('named').replace('{name}',getUser().name)),400);
     return;
@@ -317,12 +375,12 @@ function renderRecent(){
 function renderUser(){
   const u=getUser();
   $('#uname').textContent=u.name||t('anon');
-  $('#avatar').textContent=(u.name||'?').charAt(0).toUpperCase();
+  $('#unick').textContent=u.nick?('@'+u.nick):'@'+t('anon').toLowerCase();
+  $('#avatarLetter').textContent=(u.name||'?').charAt(0).toUpperCase();
+  const av=$('#avatar');
+  if(u.photo){av.innerHTML='<img alt="avatar">';av.querySelector('img').src=u.photo}
+  else{av.innerHTML='<span id="avatarLetter">'+esc((u.name||'?').charAt(0).toUpperCase())+'</span><span class="cam">📷</span>'}
 }
-$('#renameBtn').onclick=()=>{
-  const name=prompt(t('nameAsk'),getUser().name||'');
-  if(name&&name.trim()){store.set('user',{name:name.trim()});renderUser();flash($('#skStatus'),t('renamed'))}
-};
 
 /* ---- views ---- */
 function showChat(){
