@@ -2,104 +2,144 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>СметаПро — Мета AI Builder</title>
 <style>
 :root{
- --bg:#07120c; --panel:#0c1f14; --panel2:#12291b; --text:#e9f7ef; --muted:#8fb8a0;
- --green:#22e07a; --green2:#0bbf63; --glow:rgba(34,224,122,.35); --err:#ff6b6b; --border:#1b3a27;
+ --bg:#050f09; --panel:#0b1d12; --panel2:#122a1a; --text:#eafff3; --muted:#8fc4a5;
+ --green:#2bff88; --green2:#00c266; --glow:rgba(43,255,136,.45); --err:#ff6b6b; --border:#1c4429;
+ --font:'Unbounded',-apple-system,'Segoe UI',sans-serif; --body:'Manrope',-apple-system,'Segoe UI',sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;overflow:hidden}
-body::before{content:'';position:fixed;inset:-50%;z-index:0;pointer-events:none;
- background:radial-gradient(circle at 20% 20%,rgba(34,224,122,.08),transparent 40%),
-            radial-gradient(circle at 80% 70%,rgba(11,191,99,.08),transparent 40%);
- animation:bgfloat 14s ease-in-out infinite alternate}
-@keyframes bgfloat{from{transform:translate(0,0)}to{transform:translate(4%,6%)}}
-.app{display:flex;height:100vh;position:relative;z-index:1}
-#sidebar{width:280px;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:16px 14px;gap:10px;flex-shrink:0;transition:transform .3s ease;z-index:20}
-.brand{font-weight:800;font-size:17px;display:flex;align-items:center;gap:9px}
-.brand .dot{width:12px;height:12px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--green2));box-shadow:0 0 12px var(--glow);animation:pulse 2s infinite}
-@keyframes pulse{0%,100%{box-shadow:0 0 8px var(--glow)}50%{box-shadow:0 0 18px var(--glow)}}
-.brand span{font-size:11px;color:var(--muted);font-weight:400}
-nav{display:flex;flex-direction:column;gap:6px;margin-top:8px}
-nav button{background:none;border:none;color:var(--muted);text-align:left;padding:11px 13px;border-radius:12px;font-size:14px;cursor:pointer;transition:all .2s}
-nav button:hover{background:var(--panel2);transform:translateX(3px)}
-nav button.active{background:linear-gradient(90deg,rgba(34,224,122,.18),transparent);color:var(--text);font-weight:700;border-left:3px solid var(--green)}
-.profile-card{margin-top:auto;background:var(--panel2);border:1px solid var(--border);border-radius:14px;padding:12px;display:flex;align-items:center;gap:10px}
-#avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--green2));display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;border:2px solid transparent;transition:border .2s;background-size:cover;background-position:center}
-#avatar:hover{border-color:var(--green)}
-#nick{font-weight:600;font-size:14px;outline:none;border-radius:6px;padding:2px 4px;min-width:0;word-break:break-word}
-#nick:focus{background:rgba(34,224,122,.12)}
-.hint{font-size:11px;color:var(--muted)}
-#skillsView{padding:18px;overflow-y:auto;display:none;flex:1}
-.skills-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap}
-.btn{background:linear-gradient(135deg,var(--green),var(--green2));border:none;color:#04150b;font-weight:700;padding:10px 16px;border-radius:12px;cursor:pointer;font-size:13px;transition:transform .15s,box-shadow .15s}
-.btn:hover{transform:translateY(-2px);box-shadow:0 6px 18px var(--glow)}
-.btn:active{transform:scale(.96)}
+body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hidden;-webkit-font-smoothing:antialiased}
+/* ---------- 4K animated background: aurora + grid + stars ---------- */
+.bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bgfx .aurora{position:absolute;inset:-30%;
+ background:
+  radial-gradient(38% 45% at 18% 22%,rgba(43,255,136,.16),transparent 60%),
+  radial-gradient(42% 50% at 82% 72%,rgba(0,194,102,.14),transparent 60%),
+  radial-gradient(30% 35% at 60% 15%,rgba(90,255,190,.10),transparent 60%);
+ filter:blur(2px);animation:aurora 18s ease-in-out infinite alternate}
+@keyframes aurora{0%{transform:translate(-2%,-2%) scale(1)}50%{transform:translate(3%,4%) scale(1.06) rotate(2deg)}100%{transform:translate(-3%,3%) scale(1.03) rotate(-1.5deg)}}
+.bgfx .grid{position:absolute;inset:0;opacity:.5;
+ background-image:linear-gradient(rgba(43,255,136,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(43,255,136,.06) 1px,transparent 1px);
+ background-size:44px 44px;mask-image:radial-gradient(70% 70% at 50% 40%,#000 30%,transparent 100%);
+ animation:griddrift 22s linear infinite}
+@keyframes griddrift{to{background-position:44px 44px,44px 44px}}
+.bgfx .star{position:absolute;width:2px;height:2px;border-radius:50%;background:var(--green);opacity:0;animation:twinkle 5s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.9;transform:scale(1.3)}}
+.app{display:flex;height:100vh;height:100dvh;position:relative;z-index:1}
+/* ---------- sidebar ---------- */
+#sidebar{width:286px;background:rgba(11,29,18,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:18px 14px;gap:8px;flex-shrink:0;transition:transform .35s cubic-bezier(.2,.9,.3,1);z-index:20}
+.brand{font-family:var(--font);font-weight:800;font-size:16px;display:flex;align-items:center;gap:10px;letter-spacing:.3px;margin-bottom:4px}
+.logo{position:relative;width:14px;height:14px;flex-shrink:0}
+.logo::before{content:'';position:absolute;inset:0;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--green2));animation:pulse 2.2s ease-in-out infinite}
+.logo::after{content:'';position:absolute;inset:-5px;border-radius:50%;border:1px solid var(--green);opacity:.5;animation:ring 2.2s ease-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 8px var(--glow)}50%{box-shadow:0 0 22px var(--glow)}}
+@keyframes ring{0%{transform:scale(.6);opacity:.7}100%{transform:scale(1.8);opacity:0}}
+.brand small{font-family:var(--body);font-size:10px;color:var(--muted);font-weight:600;display:block}
+nav{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+nav button{position:relative;background:none;border:none;color:var(--muted);text-align:left;padding:13px 15px;border-radius:14px;font-size:14px;font-family:var(--body);font-weight:600;cursor:pointer;transition:all .25s cubic-bezier(.2,.9,.3,1);overflow:hidden}
+nav button::before{content:'';position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(180deg,transparent,var(--green));transition:width .25s}
+nav button:hover{background:var(--panel2);transform:translateX(5px);color:var(--text)}
+nav button.active{background:linear-gradient(90deg,rgba(43,255,136,.16),transparent 70%);color:var(--text)}
+nav button.active::before{width:3px}
+nav button.active span{color:var(--green)}
+.hint{font-size:11px;color:var(--muted);line-height:1.5}
+/* ---------- skills view (inside sidebar panel area of chat? no — dedicated) ---------- */
+.skills-head{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.btn{position:relative;background:linear-gradient(135deg,var(--green),var(--green2));border:none;color:#04150b;font-weight:800;padding:11px 16px;border-radius:14px;cursor:pointer;font-size:13px;font-family:var(--body);transition:transform .2s cubic-bezier(.2,.9,.3,1.4),box-shadow .2s;overflow:hidden}
+.btn::after{content:'';position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-20deg);transition:left .5s}
+.btn:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 10px 28px var(--glow)}
+.btn:hover::after{left:130%}
+.btn:active{transform:scale(.95)}
 .btn.ghost{background:var(--panel2);color:var(--muted);border:1px solid var(--border)}
-.btn.ghost:hover{color:var(--text)}
-.skill-item{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;animation:fadeUp .3s ease}
-.skill-item b{color:var(--green)}
-.skill-item p{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
-.skill-item .del{float:right;background:none;border:none;color:var(--err);cursor:pointer;font-size:16px}
-@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-input[type=text]{width:100%;background:var(--panel2);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:10px 12px;font-size:13px;outline:none}
-input:focus{border-color:var(--green)}
+.btn.ghost:hover{color:var(--text);box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.skill-item{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:8px;animation:fadeUp .35s cubic-bezier(.2,.9,.3,1) both;transition:border-color .2s,transform .2s}
+.skill-item:hover{border-color:var(--green);transform:translateY(-2px)}
+.skill-item b{color:var(--green);font-family:var(--font);font-size:12px;font-weight:700}
+.skill-item p{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.5;word-break:break-word}
+.skill-item .del{float:right;background:none;border:none;color:var(--err);cursor:pointer;font-size:15px;transition:transform .2s}
+.skill-item .del:hover{transform:rotate(90deg) scale(1.2)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+input[type=text]{width:100%;background:var(--panel2);border:1px solid var(--border);border-radius:12px;color:var(--text);padding:11px 13px;font-size:13px;font-family:var(--body);outline:none;margin-bottom:8px;transition:border-color .2s,box-shadow .2s}
+input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(43,255,136,.14)}
+.wfull{width:100%;margin-bottom:8px}
+/* ---------- chat ---------- */
 #chatView{flex:1;display:flex;flex-direction:column;min-width:0}
-#topbar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);background:rgba(12,31,20,.7);backdrop-filter:blur(8px)}
-#burger{background:none;border:none;color:var(--text);font-size:20px;cursor:pointer;display:none}
-#msgs{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px;max-width:900px;width:100%;margin:0 auto}
-.msg{max-width:82%;padding:12px 16px;border-radius:16px;line-height:1.55;font-size:14px;white-space:pre-wrap;word-wrap:break-word;animation:fadeUp .3s ease}
-.msg.bot{background:var(--panel);border:1px solid var(--border);border-bottom-left-radius:4px;align-self:flex-start}
-.msg.user{background:linear-gradient(135deg,var(--green2),var(--green));color:#04150b;font-weight:500;border-bottom-right-radius:4px;align-self:flex-end}
+#topbar{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border);background:rgba(11,29,18,.75);backdrop-filter:blur(14px)}
+#burger{background:none;border:none;color:var(--text);font-size:20px;cursor:pointer;display:none;padding:6px}
+#topbar b{font-family:var(--font);color:var(--green);font-size:14px}
+#msgs{flex:1;overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:14px;max-width:920px;width:100%;margin:0 auto;scroll-behavior:smooth}
+.msg{max-width:84%;padding:13px 17px;border-radius:18px;line-height:1.6;font-size:14px;white-space:pre-wrap;word-wrap:break-word;animation:fadeUp .4s cubic-bezier(.2,.9,.3,1) both;position:relative}
+.msg.bot{background:rgba(18,42,26,.85);border:1px solid var(--border);border-bottom-left-radius:5px;align-self:flex-start;box-shadow:0 4px 20px rgba(0,0,0,.3)}
+.msg.user{background:linear-gradient(135deg,var(--green2),var(--green));color:#04150b;font-weight:600;border-bottom-right-radius:5px;align-self:flex-end;box-shadow:0 6px 22px rgba(43,255,136,.25)}
 .msg code{font-family:ui-monospace,Menlo,monospace;color:var(--green)}
-.dl{display:inline-block;margin-top:8px;font-size:12px}
-.thinking{display:flex;align-items:center;gap:10px;padding:12px 16px;align-self:flex-start;animation:fadeUp .25s ease}
-.thinking .spark{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--green2));display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 0 16px var(--glow);animation:spinpulse 1.2s ease-in-out infinite}
-@keyframes spinpulse{0%,100%{transform:scale(1);box-shadow:0 0 10px var(--glow)}50%{transform:scale(1.15);box-shadow:0 0 22px var(--glow)}}
-.thinking .t{color:var(--muted);font-size:13px}
-.thinking .dots span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-left:4px;animation:blink 1.2s infinite}
-.thinking .dots span:nth-child(2){animation-delay:.2s}.thinking .dots span:nth-child(3){animation-delay:.4s}
-@keyframes blink{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
-#inputBar{display:flex;gap:10px;padding:14px 16px;border-top:1px solid var(--border);background:rgba(12,31,20,.7);backdrop-filter:blur(8px);max-width:932px;width:100%;margin:0 auto}
-#inp{flex:1;background:var(--panel2);border:1px solid var(--border);border-radius:14px;color:var(--text);padding:13px 16px;font-size:14px;outline:none;resize:none;font-family:inherit}
-#inp:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(34,224,122,.12)}
-#send{width:48px;height:48px;border-radius:14px;border:none;background:linear-gradient(135deg,var(--green),var(--green2));color:#04150b;font-size:19px;cursor:pointer;transition:transform .15s,box-shadow .15s;flex-shrink:0}
-#send:hover{transform:scale(1.08);box-shadow:0 4px 16px var(--glow)}
-#send:disabled{opacity:.6;cursor:wait}
-#toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--panel2);border:1px solid var(--green);color:var(--text);padding:11px 20px;border-radius:12px;font-size:13px;z-index:99;transition:transform .35s cubic-bezier(.2,.9,.3,1.2);box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.msg .pop{position:absolute;top:-9px;width:9px;height:9px;border-radius:50%;background:var(--green);opacity:.7;animation:popdot 1.4s ease-in-out infinite}
+@keyframes popdot{0%,100%{transform:scale(.7);opacity:.4}50%{transform:scale(1.2);opacity:1}}
+.dl{display:inline-block;margin-top:10px;font-size:12px}
+.thinking{display:flex;align-items:center;gap:12px;padding:13px 18px;align-self:flex-start;background:rgba(18,42,26,.85);border:1px solid var(--border);border-radius:18px;border-bottom-left-radius:5px;animation:fadeUp .3s ease}
+.sparkwrap{position:relative;width:38px;height:38px;flex-shrink:0}
+.sparkwrap::before{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid transparent;border-top-color:var(--green);animation:orbit .9s linear infinite}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.thinking .spark{position:absolute;inset:0;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--green2));display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 0 16px var(--glow);animation:sparkpulse 1.2s ease-in-out infinite}
+@keyframes sparkpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+.thinking .t{color:var(--text);font-size:13px;font-weight:600}
+.thinking .dots{margin-top:3px}
+.thinking .dots span{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:5px;box-shadow:0 0 8px var(--glow);animation:blink 1.2s infinite}
+.thinking .dots span:nth-child(2){animation-delay:.18s}.thinking .dots span:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,80%,100%{opacity:.2;transform:translateY(0) scale(.8)}40%{opacity:1;transform:translateY(-6px) scale(1.15)}}
+#inputBar{display:flex;gap:10px;padding:14px 16px;padding-bottom:max(14px,env(safe-area-inset-bottom));border-top:1px solid var(--border);background:rgba(11,29,18,.8);backdrop-filter:blur(14px);max-width:952px;width:100%;margin:0 auto}
+#inp{flex:1;background:var(--panel2);border:1px solid var(--border);border-radius:16px;color:var(--text);padding:14px 17px;font-size:14px;font-family:var(--body);outline:none;resize:none;transition:border-color .2s,box-shadow .2s}
+#inp:focus{border-color:var(--green);box-shadow:0 0 0 4px rgba(43,255,136,.12)}
+#send{width:50px;height:50px;border-radius:16px;border:none;background:linear-gradient(135deg,var(--green),var(--green2));color:#04150b;font-size:20px;cursor:pointer;transition:transform .2s cubic-bezier(.2,.9,.3,1.5),box-shadow .2s;flex-shrink:0;box-shadow:0 4px 18px rgba(43,255,136,.3)}
+#send:hover{transform:scale(1.1) rotate(8deg);box-shadow:0 8px 26px var(--glow)}
+#send:active{transform:scale(.9)}
+#send:disabled{opacity:.55;cursor:wait;animation:sparkpulse 1s infinite}
+#toast{position:fixed;top:18px;left:50%;transform:translateX(-50%) translateY(-90px);background:var(--panel2);border:1px solid var(--green);color:var(--text);padding:12px 22px;border-radius:14px;font-size:13px;z-index:99;transition:transform .4s cubic-bezier(.2,.9,.3,1.3);box-shadow:0 10px 36px rgba(0,0,0,.55)}
 #toast.show{transform:translateX(-50%) translateY(0)}
 #toast.err{border-color:var(--err)}
-#overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:15}
+#overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);z-index:15}
 #overlay.show{display:block}
+/* ---------- profile ---------- */
+.profile-card{margin-top:auto;background:var(--panel2);border:1px solid var(--border);border-radius:16px;padding:13px;display:flex;align-items:center;gap:11px;transition:border-color .25s}
+.profile-card:hover{border-color:var(--green)}
+#avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--green2));display:flex;align-items:center;justify-content:center;font-size:19px;cursor:pointer;border:2px solid transparent;transition:all .25s;background-size:cover;background-position:center;flex-shrink:0}
+#avatar:hover{border-color:var(--green);box-shadow:0 0 16px var(--glow);transform:scale(1.06)}
+#nick{font-weight:700;font-size:14px;outline:none;border-radius:8px;padding:3px 5px;word-break:break-word;transition:background .2s}
+#nick:focus{background:rgba(43,255,136,.12)}
 @media(max-width:760px){
  #burger{display:block}
- #sidebar{position:fixed;top:0;bottom:0;left:0;transform:translateX(-100%)}
+ #sidebar{position:fixed;top:0;bottom:0;left:0;transform:translateX(-105%);width:290px;box-shadow:8px 0 40px rgba(0,0,0,.6)}
  #sidebar.open-mobile{transform:translateX(0)}
- .msg{max-width:92%}
+ .msg{max-width:94%}
 }
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
+<div class="bgfx" id="bgfx"><div class="aurora"></div><div class="grid"></div></div>
 <div class="app">
  <aside id="sidebar">
-  <div class="brand"><span class="dot"></span>СметаПро <span>Мета AI Builder</span></div>
+  <div class="brand"><span class="logo"></span><div>СметаПро<small>Мета AI Builder</small></div></div>
   <nav>
    <button id="navChat" class="active">💬 Чат</button>
-   <button id="navSkills">🧩 Мои скиллы</button>
+   <button id="navSkills"><span>🧩</span> Мои скиллы</button>
   </nav>
-  <div class="hint">Скилл — это инструкция для Меты: как отвечать, что знать.</div>
-  <div id="skillsView">
+  <div class="hint" id="navHint">Скилл — инструкция для Меты: как отвечать, что знать.</div>
+  <div id="skillsView" style="display:none;flex:1;overflow-y:auto;padding:4px 0;min-height:0">
    <div class="skills-head">
-    <button class="btn" id="skAdd">➕ Добавить</button>
-    <button class="btn ghost" id="skClear">🗑 Очистить всё</button>
+    <button class="btn" id="skAdd" style="flex:1">➕ Добавить</button>
+    <button class="btn ghost" id="skClear">🗑</button>
    </div>
    <input type="text" id="ghRepo" placeholder="owner/repo (GitHub)">
-   <button class="btn ghost" id="btnGhImport" style="width:100%;margin-bottom:8px">📥 Импорт с GitHub</button>
+   <button class="btn ghost wfull" id="btnGhImport">📥 Импорт с GitHub</button>
    <input type="file" id="skFile" accept=".md,.txt" multiple style="display:none">
-   <button class="btn ghost" id="skImport" style="width:100%">📄 Импорт .md / .txt</button>
+   <button class="btn ghost wfull" id="skImport">📄 Импорт .md / .txt</button>
    <div id="skList"></div>
   </div>
   <div class="profile-card">
@@ -115,7 +155,7 @@ input:focus{border-color:var(--green)}
  <main id="chatView">
   <div id="topbar">
    <button id="burger">☰</button>
-   <b style="color:var(--green)">Мета</b> <span class="hint">— делает сайты, файлы, отвечает на всё</span>
+   <b>Мета</b> <span class="hint">— сайты, файлы, ответы на всё</span>
   </div>
   <div id="msgs"></div>
   <div id="inputBar">
@@ -136,19 +176,31 @@ function sSet(k,v){try{localStorage.setItem(k,v);}catch(e){mem[k]=v;}}
 var toastEl=document.getElementById('toast'),toastTimer=null;
 function toast(t,kind){toastEl.textContent=t;toastEl.className=kind==='err'?'show err':'show';
  clearTimeout(toastTimer);toastTimer=setTimeout(function(){toastEl.className='';},2600);}
-var T={hello:'Привет! Я Мета 🤖\n\nСпроси что угодно или попроси:\n• «Сделай сайт про кофе» — пришлю готовый HTML-файл с кнопкой «Скачать»\n• «Напиши текст / план / код»\n\nПока я думаю, увидишь зелёный значок ✨ — ответ приходит не сразу, это нормально!'};
+/* ---------- animated star field ---------- */
+(function stars(){
+ var fx=document.getElementById('bgfx');
+ for(var i=0;i<26;i++){
+  var s=document.createElement('div');s.className='star';
+  s.style.left=(Math.random()*100)+'%';
+  s.style.top=(Math.random()*100)+'%';
+  s.style.animationDelay=(Math.random()*5)+'s';
+  s.style.animationDuration=(3.5+Math.random()*4)+'s';
+  fx.appendChild(s);
+ }
+})();
 /* ---------- skills ---------- */
 function getSkills(){try{return JSON.parse(sGet('sp_skills')||'[]');}catch(e){return[];}}
 function saveSkills(s){sSet('sp_skills',JSON.stringify(s));}
 function renderSkills(){
  var list=document.getElementById('skList');list.innerHTML='';
  var sk=getSkills();
- if(!sk.length){list.innerHTML='<div class="hint" style="padding:10px 0">Скиллов пока нет. Добавь или импортируй 📥</div>';return;}
+ if(!sk.length){list.innerHTML='<div class="hint" style="padding:12px 4px">Скиллов пока нет. Добавь ➕ или импортируй 📥</div>';return;}
  sk.forEach(function(s,i){
   var d=document.createElement('div');d.className='skill-item';
+  d.style.animationDelay=(i*0.05)+'s';
   d.innerHTML='<button class="del" title="Удалить">✕</button><b></b><p></p>';
   d.querySelector('b').textContent=s.name;
-  d.querySelector('p').textContent=s.body.slice(0,90);
+  d.querySelector('p').textContent=s.body.slice(0,120);
   d.querySelector('.del').onclick=function(){sk.splice(i,1);saveSkills(sk);renderSkills();toast('Скилл удалён');};
   list.appendChild(d);
  });
@@ -162,6 +214,7 @@ document.getElementById('skClear').onclick=function(){if(confirm('Удалить
 document.getElementById('skImport').onclick=function(){document.getElementById('skFile').click();};
 document.getElementById('skFile').onchange=function(e){
  var files=Array.prototype.slice.call(e.target.files),sk=getSkills(),done=0;
+ if(!files.length)return;
  files.forEach(function(f){var r=new FileReader();r.onload=function(){
   sk.push({name:f.name,body:String(r.result).slice(0,2000)});saveSkills(sk);renderSkills();
   if(++done===files.length)toast('Импортировано ✅');};r.readAsText(f);});
@@ -204,17 +257,28 @@ document.getElementById('avFile').onchange=function(e){
   sSet('sp_avatar',d);toast('Аватар сохранён ✅');
  };img.src=r.result;};r.readAsDataURL(f);e.target.value='';
 };
-/* ---------- navigation ---------- */
+/* ---------- navigation — robust, both buttons + events delegation ---------- */
+var sidebar=document.getElementById('sidebar'),overlay=document.getElementById('overlay'),
+    skillsView=document.getElementById('skillsView'),chatView=document.getElementById('chatView'),
+    navChat=document.getElementById('navChat'),navSkills=document.getElementById('navSkills'),
+    navHint=document.getElementById('navHint');
 function show(view){
- var sv=document.getElementById('skillsView'),cv=document.getElementById('chatView');
- var nc=document.getElementById('navChat'),ns=document.getElementById('navSkills');
- if(view==='skills'){sv.style.display='block';cv.style.display='none';ns.classList.add('active');nc.classList.remove('active');}
- else{sv.style.display='none';cv.style.display='flex';nc.classList.add('active');ns.classList.remove('active');}
+ if(view==='skills'){
+  skillsView.style.display='block';
+  chatView.style.display='none';
+  navSkills.classList.add('active');navChat.classList.remove('active');
+  navHint.textContent='Список твоих инструкций для Меты.';
+  renderSkills();
+ }else{
+  skillsView.style.display='none';
+  chatView.style.display='flex';
+  navChat.classList.add('active');navSkills.classList.remove('active');
+  navHint.textContent='Скилл — инструкция для Меты: как отвечать, что знать.';
+ }
  closeSidebar();
 }
 document.getElementById('navChat').onclick=function(){show('chat');};
 document.getElementById('navSkills').onclick=function(){show('skills');};
-var sidebar=document.getElementById('sidebar'),overlay=document.getElementById('overlay');
 function closeSidebar(){sidebar.classList.remove('open-mobile');overlay.classList.remove('show');}
 document.getElementById('burger').onclick=function(){sidebar.classList.toggle('open-mobile');overlay.classList.toggle('show');};
 overlay.onclick=closeSidebar;
@@ -223,40 +287,45 @@ var msgs=document.getElementById('msgs'),inp=document.getElementById('inp'),send
 var history=[],busy=false,thinkingEl=null;
 function addMsg(text,who){
  var d=document.createElement('div');d.className='msg '+who;d.textContent=text;
+ if(who==='bot'){var p=document.createElement('span');p.className='pop';p.style.right='12px';d.appendChild(p);}
  msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;
 }
 function addRich(text){
- var d=document.createElement('div');d.className='msg bot';d.textContent=text;
- var re=/```[a-zA-Z0-9]*\n?([\s\S]*?)```/g,m;
+ var d=document.createElement('div');d.className='msg bot';
+ var pre=document.createElement('div');pre.textContent=text;d.appendChild(pre);
+ var re=/```[a-zA-Z0-9]*\n?([\s\S]*?)```/g,m,found=false;
  while((m=re.exec(text))!==null){
+  found=true;
   var code=m[1],fn=/<!DOCTYPE|<html/i.test(code)?'site.html':(code.length>300?'file.txt':'code.txt');
   var btn=document.createElement('button');btn.className='btn dl';
   btn.textContent='⬇️ Скачать '+fn+' ('+code.split('\n').length+' стр.)';
   btn.onclick=(function(c,name){return function(){
    var a=document.createElement('a');
    a.href=URL.createObjectURL(new Blob([c],{type:'text/plain;charset=utf-8'}));
-   a.download=name;a.click();};})(code,fn);
-  d.appendChild(document.createElement('br'));d.appendChild(btn);
+   a.download=name;a.click();toast('Файл скачан ✅');};})(code,fn);
+  d.appendChild(btn);
  }
  msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;
 }
 function showThinking(){
  hideThinking();
  thinkingEl=document.createElement('div');thinkingEl.className='thinking';
+ var sw=document.createElement('div');sw.className='sparkwrap';
  var sp=document.createElement('div');sp.className='spark';sp.textContent='✨';
+ sw.appendChild(sp);
  var box=document.createElement('div');
  var t=document.createElement('div');t.className='t';t.textContent='Мета думает';
  var dots=document.createElement('div');dots.className='dots';
  dots.innerHTML='<span></span><span></span><span></span>';
  box.appendChild(t);box.appendChild(dots);
- thinkingEl.appendChild(sp);thinkingEl.appendChild(box);
+ thinkingEl.appendChild(sw);thinkingEl.appendChild(box);
  msgs.appendChild(thinkingEl);msgs.scrollTop=msgs.scrollHeight;
 }
 function hideThinking(){if(thinkingEl){thinkingEl.remove();thinkingEl=null;}}
 function systemPrompt(){
  var sk=getSkills().map(function(s){return '- '+s.name+': '+s.body;}).join('\n');
  return 'Ты — Мета, дружелюбный ИИ-помощник СметаПро. Отвечай на русском (или на языке пользователя). '+
- 'Если просят сделать сайт, страницу, HTML-файл или любой файл — выдавай ПОЛНЫЙ готовый код в блоке ``` без сокращений и без «...», даже если он большой и длинный. '+
+ 'Если просят сделать сайт, страницу, HTML-файл или любой файл — выдавай ПОЛНЫЙ готовый код в блоке ``` без сокращений и без «...», даже если он большой. '+
  'Дизайн делай красивым, современным, с анимациями, в зелёных тонах, если пользователь не попросил иное. '+
  'Обычные вопросы отвечай коротко и по делу.'+
  (sk?'\nСкиллы пользователя (следуй им):\n'+sk:'');
@@ -296,7 +365,8 @@ send.onclick=function(){
 inp.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send.onclick();}});
 inp.addEventListener('input',function(){inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,140)+'px';});
 /* ---------- init ---------- */
-loadProfile();renderSkills();show('chat');addMsg(T.hello,'bot');
+loadProfile();renderSkills();show('chat');
+addMsg('Привет! Я Мета 🤖\n\nСпроси что угодно или попроси:\n• «Сделай сайт про кофе» — пришлю готовый HTML-файл с кнопкой «Скачать»\n• «Напиши текст / план / код»\n\nПока я думаю, увидишь зелёный значок ✨ — ответ приходит не сразу, это нормально!','bot');
 })();
 </script>
 </body>
