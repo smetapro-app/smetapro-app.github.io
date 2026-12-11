@@ -195,6 +195,8 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
 'use strict';
 var $=function(s){return document.querySelector(s)};
 var LS={skills:'meta_skills_v2',ai:'meta_ai_cfg_v2'};
+var DEFAULT_EP='https://api-inference.modelscope.cn/v1/chat/completions';
+var DEFAULT_MODEL='Qwen/Qwen2.5-72B-Instruct';
 
 /* stars */
 (function(){var s=$('#stars');for(var i=0;i<26;i++){var d=document.createElement('span');
@@ -288,12 +290,12 @@ $('#mOk').onclick=function(){
 /* ---------- AI settings ---------- */
 function getAI(){try{return JSON.parse(localStorage.getItem(LS.ai))||{}}catch(e){return{}}}
 $('#gear').onclick=function(){var c=getAI();openModal('Настройки ИИ',[
- {id:'endpoint',label:'Endpoint (OpenAI-совместимый /chat/completions)',ph:c.endpoint||'https://text.pollinations.ai/openai'},
- {id:'model',label:'Модель',ph:c.model||'openai'},
- {id:'key',label:'API-ключ (необязательно)',ph:'sk-…'}
+ {id:'endpoint',label:'Endpoint (OpenAI-совместимый /chat/completions)',ph:DEFAULT_EP},
+ {id:'model',label:'Модель',ph:DEFAULT_MODEL},
+ {id:'key',label:'API-ключ (например sk-ms-…)',ph:'sk-…'}
 ],function(v){
- var cfg={endpoint:(v.endpoint.trim()||'https://text.pollinations.ai/openai'),
-  model:(v.model.trim()||'openai'),key:v.key.trim()};
+ var cfg={endpoint:(v.endpoint.trim()||DEFAULT_EP),
+  model:(v.model.trim()||DEFAULT_MODEL),key:v.key.trim()};
  localStorage.setItem(LS.ai,JSON.stringify(cfg));return null;
 })};
 
@@ -308,8 +310,7 @@ function addMsg(text,role,files){
 }
 function addRich(t){
  var d=document.createElement('div');d.className='msg bot';
- var html=(window.marked?marked.parse(t):null);
- if(html&&/<[a-z][\s\S]*>/i.test(t)){d.innerHTML=html}else d.textContent=t;
+ d.textContent=t;
  var m=t.match(/```html\n([\s\S]*?)```/);
  if(m){var a=document.createElement('a');a.className='dl';a.textContent='⬇ Скачать HTML';
   a.href='data:text/html;charset=utf-8,'+encodeURIComponent(m[1]);a.download='meta-site.html';d.appendChild(a)}
@@ -346,7 +347,7 @@ function renderAttach(){
 send.onclick=function(){
  if(busy)return;var q=inp.value.trim();if(!q&&!attachments.length)return;
  inp.value='';inp.style.height='auto';
- addMsg(q||'(файлы)', 'user', attachments);
+ addMsg(q||'(файлы)','user',attachments);
  callMeta(q,attachments.slice());
  attachments=[];
  renderAttach();
@@ -368,18 +369,17 @@ function buildUserContent(q,files){
 function callMeta(q,files){
  busy=true;send.disabled=true;thinking(true);
  var cfg=getAI();
- var ep=cfg.endpoint||'https://text.pollinations.ai/openai';
- var body={model:cfg.model||'openai',messages:[{role:'system',content:systemPrompt()},{role:'user',content:buildUserContent(q,files)}]};
+ var body={model:cfg.model||DEFAULT_MODEL,messages:[{role:'system',content:systemPrompt()},{role:'user',content:buildUserContent(q,files)}]};
  var headers={'Content-Type':'application/json'};
  if(cfg.key)headers['Authorization']='Bearer '+cfg.key;
- fetch(ep,{method:'POST',headers:headers,body:JSON.stringify(body)})
+ fetch(cfg.endpoint||DEFAULT_EP,{method:'POST',headers:headers,body:JSON.stringify(body)})
  .then(function(r){if(!r.ok)throw 0;return r.json()})
  .then(function(j){
-  var t=(j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||(typeof j==='string'?j:'')||'';
+  var t=(j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'';
   if(!t)throw 0;
   thinking(false);addRich(t);
  })
- .catch(function(){thinking(false);addMsg('Нет связи с Метой 😔 Проверь интернет и попробуй снова (или задай endpoint в ⚙️ настройках).','bot')})
+ .catch(function(){thinking(false);addMsg('Нет связи с Метой 😔 Проверь ключ в ⚙️ настройках и попробуй снова.','bot')})
  .finally(function(){busy=false;send.disabled=false;thinking(false)});
 }
 
