@@ -140,6 +140,23 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
 
 /* ---------- skills view ---------- */
 #skillsScroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px calc(16px + env(safe-area-inset-bottom))}
+.profileCard{display:flex;align-items:center;gap:14px;border-radius:18px;padding:16px 14px;margin-bottom:16px;
+ background:linear-gradient(135deg,rgba(43,255,136,.14),rgba(0,194,102,.04));border:1px solid var(--border);
+ animation:pop .4s ease;position:relative;overflow:hidden}
+.profileCard::before{content:'';position:absolute;top:-40%;right:-20%;width:180px;height:180px;border-radius:50%;
+ background:radial-gradient(circle,rgba(43,255,136,.18),transparent 70%);pointer-events:none}
+.pava{width:68px;height:68px;border-radius:50%;padding:2.5px;flex:0 0 auto;
+ background:linear-gradient(135deg,var(--green),var(--green2));
+ box-shadow:0 0 22px var(--glow);animation:avaPulse 3s ease-in-out infinite}
+.pava img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+@keyframes avaPulse{0%,100%{box-shadow:0 0 14px var(--glow)}50%{box-shadow:0 0 30px var(--glow)}}
+.pinfo{flex:1 1 auto;min-width:0}
+.pname{font-family:var(--font);font-weight:800;font-size:17px;color:var(--green);
+ text-shadow:0 0 14px var(--glow);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prole{color:var(--muted);font-size:11.5px;margin-top:2px}
+.pedit{margin-top:8px;font-size:12.5px;color:var(--text);border:1px solid var(--border);
+ border-radius:10px;padding:7px 12px;transition:border .2s,color .2s}
+.pedit:hover{border-color:var(--green);color:var(--green)}
 .sk-head{font-family:var(--font);font-size:16px;font-weight:600;margin-bottom:6px;color:var(--green)}
 .sk-sub{color:var(--muted);font-size:13px;margin-bottom:14px}
 .sk-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
@@ -183,7 +200,7 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
 @keyframes avaFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @keyframes avaGlow{0%,100%{box-shadow:0 0 12px 2px rgba(43,255,136,.35)}50%{box-shadow:0 0 22px 6px rgba(43,255,136,.7)}}
 @keyframes avaSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
-.avatar,.mini{animation:avaFloat 3s ease-in-out infinite,avaGlow 3s ease-in-out infinite}
+.avatar,.mini,.pava{animation:avaFloat 3s ease-in-out infinite,avaGlow 3s ease-in-out infinite}
 #thinking.on .mini{animation:avaSpin 2s linear infinite,avaGlow 1s ease-in-out infinite}
 }
 </style>
@@ -227,8 +244,16 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
  <!-- SKILLS -->
  <section id="skillsView" class="view">
   <div id="skillsScroll">
+   <div class="profileCard">
+    <button class="pava" id="pAva" aria-label="Сменить фото"><img id="pAvaImg" src="https://res.cloudinary.com/fetch-ai/image/upload/v1797000331/68a0290d-8710-431f-ad1c-e5e5bcf46fb5.jpg" alt=""></button>
+    <div class="pinfo">
+     <div class="pname" id="pName">Мета</div>
+     <div class="prole">личный ИИ-ассистент</div>
+     <button class="pedit" id="pEdit">✏️ Изменить профиль</button>
+    </div>
+   </div>
    <div class="sk-head">🧩 Мои скиллы</div>
-   <div class="sk-sub">Скилл — инструкция для Меты: как отвечать, что знать. Все скиллы подключаются к каждому ответу.</div>
+   <div class="sk-sub" id="skSub">Скилл — инструкция для Меты: как отвечать, что знать. Все скиллы подключаются к каждому ответу.</div>
    <div class="sk-actions">
     <button id="skAdd">➕ Добавить</button>
     <button id="skClear">🗑 Очистить всё</button>
@@ -297,8 +322,10 @@ function avaUrl(){return getProfile().avatar||AVA}
 function applyProfile(){
  var p=getProfile(),n=p.name||'Мета',a=p.avatar||AVA;
  $('#logoText').textContent=n;
- $('#avaImg').src=a;$('#thinkImg').src=a;
+ $('#avaImg').src=a;$('#thinkImg').src=a;$('#pAvaImg').src=a;
  $('#thinkLabel').textContent=n+' думает…';
+ $('#pName').textContent=n;
+ $('#skSub').textContent='Скилл — инструкция для '+n+': как отвечать, что знать. Все скиллы подключаются к каждому ответу.';
  $('#inp').placeholder='Спроси '+n+' или попроси сделать сайт…';
  document.title=n+' — сайты, файлы, ответы на всё';
 }
@@ -321,6 +348,35 @@ $('#avaPick').onchange=function(){
  if(!f)return;
  fitImage(f,function(d){pendingAva=d;mMsg('Фото выбрано — нажми «ОК»',false,true)});
 };
+$('#pAva').onclick=function(){$('#avaPick').click()};
+$('#pEdit').onclick=openProfileModal;
+
+function profileFields(){
+ var p=getProfile();
+ return [
+  {id:'name',label:'Никнейм ассистента',ph:p.name||'Мета'},
+  {id:'avatar',label:'Фото — ссылка (URL), или выбери файл кнопкой ниже',ph:p.avatar||AVA}
+ ];
+}
+function saveProfileFrom(v){
+ var np={};
+ if(v.name.trim())np.name=v.name.trim();
+ if(pendingAva){np.avatar=pendingAva;pendingAva=null}
+ else if(v.avatar.trim()&&v.avatar.trim()!==AVA)np.avatar=v.avatar.trim();
+ localStorage.setItem(LS.profile,JSON.stringify(np));applyProfile();
+}
+function addPhotoBtn(){
+ var fb=document.createElement('button');
+ fb.type='button';fb.textContent='📷 Выбрать фото с устройства';
+ fb.style.cssText='width:100%;margin-top:12px;padding:12px;border-radius:12px;background:var(--panel2);border:1px solid var(--border);font-weight:600;font-size:14px';
+ fb.onclick=function(){$('#avaPick').click()};
+ $('#mBody').appendChild(fb);
+}
+function openProfileModal(){
+ pendingAva=null;
+ openModal('Профиль ассистента',profileFields(),function(v){saveProfileFrom(v);return null});
+ addPhotoBtn();
+}
 
 /* ---------- skills ---------- */
 function getSkills(){try{return JSON.parse(localStorage.getItem(LS.skills))||[]}catch(e){return[]}}
@@ -396,33 +452,22 @@ $('#mOk').onclick=function(){
  if(res){mMsg(res,true)}else closeModal();
 };
 
-/* ---------- settings (ИИ + профиль) ---------- */
+/* ---------- settings (ИИ) ---------- */
 function getAI(){try{return JSON.parse(localStorage.getItem(LS.ai))||{}}catch(e){return{}}}
 $('#gear').onclick=function(){
- var c=getAI(),p=getProfile();
- pendingAva=null;
- openModal('Настройки (v5)',[
-  {id:'name',label:'Никнейм ассистента',ph:p.name||'Мета'},
-  {id:'avatar',label:'Фото — ссылка (URL), или выбери файл кнопкой ниже',ph:p.avatar||AVA},
+ var c=getAI();pendingAva=null;
+ openModal('Настройки (v5)',profileFields().concat([
   {id:'endpoint',label:'Endpoint. ModelScope (по умолчанию) или Claude Opus: '+ANTHROPIC_EP,ph:c.endpoint||DEFAULT_EP},
   {id:'model',label:'Модель. Для Opus: claude-opus-4-5 | для ModelScope: deepseek-ai/DeepSeek-V3.2',ph:c.model||DEFAULT_MODEL},
   {id:'key',label:'API-ключ: sk-ant-… (для Opus) или sk-ms-… (для ModelScope)',ph:'sk-…'}
- ],function(v){
-  var np={};
-  if(v.name.trim())np.name=v.name.trim();
-  if(pendingAva){np.avatar=pendingAva;pendingAva=null}
-  else if(v.avatar.trim()&&v.avatar.trim()!==AVA)np.avatar=v.avatar.trim();
-  localStorage.setItem(LS.profile,JSON.stringify(np));applyProfile();
+ ]),function(v){
+  saveProfileFrom(v);
   var cfg={endpoint:(v.endpoint.trim()||DEFAULT_EP),
    model:(v.model.trim()||DEFAULT_MODEL),key:v.key.trim()};
   localStorage.setItem(LS.ai,JSON.stringify(cfg));
   return null;
  });
- var fb=document.createElement('button');
- fb.type='button';fb.textContent='📷 Выбрать фото с устройства';
- fb.style.cssText='width:100%;margin-top:12px;padding:12px;border-radius:12px;background:var(--panel2);border:1px solid var(--border);font-weight:600;font-size:14px';
- fb.onclick=function(){$('#avaPick').click()};
- $('#mBody').appendChild(fb);
+ addPhotoBtn();
 };
 
 /* ---------- preview ---------- */
@@ -571,7 +616,7 @@ function callMeta(q,files){
 /* init */
 applyProfile();
 renderSkills();
-addMsg('Привет! Я '+getName()+' 🤖\n\nСпроси что угодно или попроси:\n• «Сделай сайт про кофе» — пришлю готовый HTML с кнопками «👁 Открыть сайт» и «⬇ Скачать»\n• «Напиши текст / план / код»\n• 📎 — прикрепи файл, и я его прочитаю\n\nМеня можно переименовать и дать мне своё фото — нажми ⚙️ вверху. Пока я думаю, увидишь зелёный значок ✨ — ответ приходит не сразу, это нормально!','bot');
+addMsg('Привет! Я '+getName()+' 🤖\n\nСпроси что угодно или попроси:\n• «Сделай сайт про кофе» — пришлю готовый HTML с кнопками «👁 Открыть сайт» и «⬇ Скачать»\n• «Напиши текст / план / код»\n• 📎 — прикрепи файл, и я его прочитаю\n\nМеня можно переименовать и дать мне своё фото — нажми ☰ и «✏️ Изменить профиль». Пока я думаю, увидишь зелёный значок ✨ — ответ приходит не сразу, это нормально!','bot');
 })();
 </script>
 </body>
