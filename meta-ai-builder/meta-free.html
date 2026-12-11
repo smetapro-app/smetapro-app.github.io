@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Мета — ответы на всё</title>
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<link rel="icon" type="image/jpeg" href="https://res.cloudinary.com/fetch-ai/image/upload/v1797000331/68a0290d-8710-431f-ad1c-e5e5bcf46fb5.jpg">
+<link rel="apple-touch-icon" href="https://res.cloudinary.com/fetch-ai/image/upload/v1797000331/68a0290d-8710-431f-ad1c-e5e5bcf46fb5.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+ --bg:#050f09; --panel:#0b1d12; --panel2:#122a1a; --text:#eafff3; --muted:#8fc4a5;
+ --green:#2bff88; --green2:#00c266; --glow:rgba(43,255,136,.45); --border:#1c4429;
+ --font:'Unbounded',-apple-system,'Segoe UI',sans-serif; --body:'Manrope',-apple-system,'Segoe UI',sans-serif;
+ --hh:52px; --ava:url('https://res.cloudinary.com/fetch-ai/image/upload/v1797000331/68a0290d-8710-431f-ad1c-e5e5bcf46fb5.jpg');
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--body);-webkit-font-smoothing:antialiased;
+ height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+button,textarea{font-family:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+
+/* фоновые эффекты */
+.bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bgfx .aurora{position:absolute;inset:-40%;
+ background:
+  radial-gradient(40% 48% at 18% 22%,rgba(43,255,136,.55),transparent 60%),
+  radial-gradient(44% 52% at 82% 72%,rgba(0,194,102,.48),transparent 60%),
+  radial-gradient(32% 38% at 60% 15%,rgba(90,255,190,.38),transparent 60%);
+ filter:blur(6px);animation:aurora 14s ease-in-out infinite alternate}
+@keyframes aurora{0%{transform:translate(-4%,-4%) scale(1.05)}50%{transform:translate(5%,6%) scale(1.15) rotate(4deg)}100%{transform:translate(-5%,4%) scale(1.1) rotate(-3deg)}}
+.bgfx .grid{position:absolute;inset:0;
+ background-image:linear-gradient(rgba(43,255,136,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(43,255,136,.12) 1px,transparent 1px);
+ background-size:44px 44px;mask-image:radial-gradient(70% 60% at 50% 40%,#000 30%,transparent 100%);
+ animation:gridmove 20s linear infinite}
+@keyframes gridmove{to{background-position:44px 44px}}
+.bgfx .stars span{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--green);
+ box-shadow:0 0 10px var(--glow);animation:tw 3.2s ease-in-out infinite,float 12s linear infinite}
+@keyframes tw{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:1;transform:scale(1.4)}}
+@keyframes float{0%{transform:translateY(0)}100%{transform:translateY(-120px)}}
+.shooting{position:absolute;width:90px;height:2px;border-radius:2px;
+ background:linear-gradient(90deg,var(--green),transparent);opacity:.8;animation:shoot 6s linear infinite}
+@keyframes shoot{0%{transform:translateX(-120px) translateY(0);opacity:0}8%{opacity:.9}20%{transform:translateX(110vw) translateY(30vh);opacity:0}100%{opacity:0}}
+
+/* хедер */
+header{position:relative;z-index:5;flex:0 0 auto;height:var(--hh);display:flex;align-items:center;gap:8px;
+ padding:0 12px;padding-top:env(safe-area-inset-top);
+ background:rgba(5,15,9,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+#clear{font-size:18px;width:38px;height:38px;border-radius:10px;flex:0 0 auto}
+#clear:hover{background:var(--panel2)}
+.avatar{width:36px;height:36px;border-radius:50%;flex:0 0 auto;padding:2px;
+ background:linear-gradient(135deg,var(--green),var(--green2));animation:pulse 2.5s ease-in-out infinite}
+.avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+@keyframes pulse{0%,100%{box-shadow:0 0 8px var(--glow)}50%{box-shadow:0 0 26px var(--glow)}}
+.logo{font-family:var(--font);font-weight:800;font-size:17px;color:var(--green);text-shadow:0 0 18px var(--glow)}
+.tag{color:var(--muted);font-size:12.5px}
+
+/* чат */
+main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
+#chatScroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 12px 8px}
+.msg{max-width:88%;padding:12px 14px;border-radius:16px;margin:0 0 10px;line-height:1.55;font-size:15px;
+ white-space:pre-wrap;word-break:break-word;animation:pop .3s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+.msg.user{margin-left:auto;background:linear-gradient(135deg,#0f3d24,#0b2c19);border:1px solid var(--border)}
+.msg.bot{background:var(--panel);border:1px solid var(--border)}
+.botrow{display:flex;align-items:flex-end;gap:8px;margin:0 0 10px;max-width:88%}
+.botrow .msg{margin:0;flex:1 1 auto;max-width:none}
+.mini{width:28px;height:28px;border-radius:50%;flex:0 0 auto;padding:1.5px;
+ background:linear-gradient(135deg,var(--green),var(--green2));box-shadow:0 0 10px var(--glow);
+ animation:miniPulse 2.5s ease-in-out infinite}
+.mini img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+@keyframes miniPulse{0%,100%{box-shadow:0 0 6px var(--glow)}50%{box-shadow:0 0 16px var(--glow)}}
+
+/* мышление */
+#thinking{display:none;align-items:center;gap:10px;margin:0 0 12px;padding:10px 14px;max-width:60%;
+ background:var(--panel);border:1px solid var(--border);border-radius:16px;color:var(--muted);font-size:13px}
+#thinking.on{display:flex}
+.orbit{position:relative;width:18px;height:18px;flex:0 0 auto}
+.orbit i{position:absolute;inset:0;border-radius:50%;border:2px solid transparent;border-top-color:var(--green);animation:spin 1s linear infinite}
+.orbit i:nth-child(2){inset:4px;border-top-color:var(--green2);animation-duration:1.4s;animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ввод */
+#composer{position:relative;z-index:2;flex:0 0 auto;padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+ background:rgba(5,15,9,.9);border-top:1px solid var(--border)}
+.inputRow{display:flex;align-items:flex-end;gap:8px}
+#inp{flex:1 1 auto;min-width:0;resize:none;max-height:120px;border-radius:16px;border:1px solid var(--border);
+ background:var(--panel);padding:12px 14px;font-size:15px;line-height:1.4;outline:none;transition:border .2s,box-shadow .2s}
+#inp:focus{border-color:var(--green);box-shadow:0 0 14px var(--glow)}
+#send{flex:0 0 auto;width:46px;height:46px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:18px;
+ background:linear-gradient(135deg,var(--green),var(--green2));color:#04170c;border:none;box-shadow:0 0 22px var(--glow);
+ animation:glowbtn 2.4s ease-in-out infinite;transition:transform .15s}
+#send:active{transform:scale(.9)}
+#send:disabled{opacity:.5;box-shadow:none;animation:none}
+@keyframes glowbtn{0%,100%{box-shadow:0 0 8px var(--glow)}50%{box-shadow:0 0 22px var(--glow)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<div class="bgfx" aria-hidden="true">
+ <div class="aurora"></div>
+ <div class="grid"></div>
+ <div class="stars">
+  <span style="left:12%;top:20%"></span><span style="left:28%;top:62%"></span>
+  <span style="left:46%;top:14%"></span><span style="left:64%;top:48%"></span>
+  <span style="left:80%;top:24%"></span><span style="left:90%;top:70%"></span>
+ </div>
+ <div class="shooting" style="top:18%"></div>
+</div>
+
+<header>
+ <div class="avatar"><img src="https://res.cloudinary.com/fetch-ai/image/upload/v1797000331/68a0290d-8710-431f-ad1c-e5e5bcf46fb5.jpg" alt=""></div>
+ <div class="logo">Мета</div>
+ <div class="tag">личный ИИ-ассистент</div>
+ <button id="clear" title="Очистить чат" aria-label="Очистить чат">🗑</button>
+</header>
+
+<main>
+<div id="chatScroll">
+ <div class="botrow"><div class="mini"><img src="https://res.cloudinary.com/fetch-ai/image/upload/v1797000331/68a0290d-8710-431f-ad1c-e5e5bcf46fb5.jpg" alt=""></div>
+ <div class="msg bot">Привет! Я Мета — отвечу на любой вопрос. Пиши 👇</div></div>
+</div>
+</main>
+
+<div id="thinking"><div class="orbit"><i></i><i></i></div>Мета думает…</div>
+
+<div id="composer">
+ <div class="inputRow">
+  <textarea id="inp" rows="1" placeholder="Напиши сообщение…"></textarea>
+  <button id="send" aria-label="Отправить">➤</button>
+ </div>
+</div>
+
+<script src="https://js.puter.com/v2/"></script>
+<script>
+(function(){
+ var scroll=document.getElementById('chatScroll'),
+     inp=document.getElementById('inp'),
+     send=document.getElementById('send'),
+     thinking=document.getElementById('thinking'),
+     clear=document.getElementById('clear');
+ var LS='metaFreeChat_v1';
+ var history=[];
+ try{history=JSON.parse(localStorage.getItem(LS)||'[]');}catch(e){}
+ if(!history.length)history=[{role:'assistant',content:'Привет! Я Мета — отвечу на любой вопрос. Пиши 👇'}];
+
+ function render(){
+  scroll.innerHTML='';
+  history.forEach(function(m){
+   if(m.role==='user'){add('user',m.content);}
+   else{var row=document.createElement('div');row.className='botrow';
+    row.innerHTML='<div class="mini"><img src="https://res.cloudinary.com/fetch-ai/image/upload/v1797000331/68a0290d-8710-431f-ad1c-e5e5bcf46fb5.jpg" alt=""></div>';
+    var d=document.createElement('div');d.className='msg bot';d.textContent=m.content;
+    row.appendChild(d);scroll.appendChild(row);scroll.scrollTop=scroll.scrollHeight;}
+  });
+ }
+ function add(role,text){
+  var d=document.createElement('div');
+  d.className='msg '+role;
+  d.textContent=text;
+  scroll.appendChild(d);
+  scroll.scrollTop=scroll.scrollHeight;
+  return d;
+ }
+ function save(){try{localStorage.setItem(LS,JSON.stringify(history.slice(-60)));}catch(e){}}
+
+ render();
+
+ clear.addEventListener('click',function(){
+  history=[{role:'assistant',content:'Привет! Я Мета — отвечу на любой вопрос. Пиши 👇'}];
+  save();render();
+ });
+
+ function go(){
+  var text=inp.value.trim();
+  if(!text)return;
+  inp.value='';inp.style.height='auto';
+  history.push({role:'user',content:text});
+  add('user',text);
+  thinking.classList.add('on');
+  send.disabled=true;
+  var msgs=history.slice(-30).map(function(m){return{role:m.role,content:m.content};});
+  puter.ai.chat(msgs,{model:'anthropic/claude-opus-4-5'}).then(function(res){
+   var out='';
+   try{
+    out=(res&&res.message&&typeof res.message.content==='string')?res.message.content
+       :(res&&res.message&&Array.isArray(res.message.content))?res.message.content.map(function(c){return c.text||'';}).join('')
+       :(res&&res.toString?res.toString():JSON.stringify(res));
+   }catch(e){out=String(res);}
+   thinking.classList.remove('on');
+   send.disabled=false;
+   history.push({role:'assistant',content:out||'(пустой ответ)'});
+   save();render();
+  }).catch(function(err){
+   thinking.classList.remove('on');
+   send.disabled=false;
+   var msg='Нет связи с Метой 😔 '+((err&&err.message)?err.message:err)+'\n\nПри первом запуске спросит вход в бесплатный аккаунт — это нормально.';
+   history.push({role:'assistant',content:msg});
+   save();render();
+  });
+ }
+ send.addEventListener('click',go);
+ inp.addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();go();}
+ });
+ inp.addEventListener('input',function(){
+  inp.style.height='auto';
+  inp.style.height=Math.min(inp.scrollHeight,120)+'px';
+ });
+})();
+</script>
+</body>
+</html>
