@@ -27,16 +27,17 @@ textarea,input{font-family:inherit;color:inherit}
 .bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .bgfx .aurora{position:absolute;inset:-30%;
  background:
-  radial-gradient(38% 45% at 18% 22%,rgba(43,255,136,.16),transparent 60%),
-  radial-gradient(42% 50% at 82% 72%,rgba(0,194,102,.14),transparent 60%),
-  radial-gradient(30% 35% at 60% 15%,rgba(90,255,190,.10),transparent 60%);
+  radial-gradient(38% 45% at 18% 22%,rgba(43,255,136,.34),transparent 60%),
+  radial-gradient(42% 50% at 82% 72%,rgba(0,194,102,.30),transparent 60%),
+  radial-gradient(30% 35% at 60% 15%,rgba(90,255,190,.22),transparent 60%);
  filter:blur(2px);animation:aurora 18s ease-in-out infinite alternate}
 @keyframes aurora{0%{transform:translate(-2%,-2%) scale(1)}50%{transform:translate(3%,4%) scale(1.06) rotate(2deg)}100%{transform:translate(-3%,3%) scale(1.03) rotate(-1.5deg)}}
 .bgfx .grid{position:absolute;inset:0;
- background-image:linear-gradient(rgba(43,255,136,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(43,255,136,.05) 1px,transparent 1px);
+ background-image:linear-gradient(rgba(43,255,136,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(43,255,136,.08) 1px,transparent 1px);
  background-size:44px 44px;mask-image:radial-gradient(70% 60% at 50% 40%,#000 30%,transparent 100%)}
-.bgfx .stars span{position:absolute;width:2px;height:2px;border-radius:50%;background:var(--green);opacity:.5;animation:tw 3.2s ease-in-out infinite}
-@keyframes tw{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:.8;transform:scale(1.2)}}
+.bgfx .stars span{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--green);
+ box-shadow:0 0 8px var(--glow);opacity:.6;animation:tw 3.2s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:.95;transform:scale(1.2)}}
 
 /* ---------- header ---------- */
 header{position:relative;z-index:5;flex:0 0 auto;height:var(--hh);display:flex;align-items:center;gap:10px;
@@ -200,7 +201,7 @@ var DEFAULT_MODEL='deepseek-ai/DeepSeek-V3.2';
 var ANTHROPIC_EP='https://api.anthropic.com/v1/messages';
 
 /* stars */
-(function(){var s=$('#stars');for(var i=0;i<26;i++){var d=document.createElement('span');
+(function(){var s=$('#stars');for(var i=0;i<40;i++){var d=document.createElement('span');
  d.style.left=(Math.random()*100)+'%';d.style.top=(Math.random()*100)+'%';
  d.style.animationDelay=(Math.random()*3)+'s';s.appendChild(d)}})();
 
@@ -291,7 +292,7 @@ $('#mOk').onclick=function(){
 /* ---------- AI settings ---------- */
 function getAI(){try{return JSON.parse(localStorage.getItem(LS.ai))||{}}catch(e){return{}}}
 $('#gear').onclick=function(){var c=getAI();openModal('Настройки ИИ',[
- {id:'endpoint',label:'Endpoint. Варианты: ModelScope (по умолчанию) или Claude Opus: '+ANTHROPIC_EP,ph:c.endpoint||DEFAULT_EP},
+ {id:'endpoint',label:'Endpoint. ModelScope (по умолчанию) или Claude Opus: '+ANTHROPIC_EP,ph:c.endpoint||DEFAULT_EP},
  {id:'model',label:'Модель. Для Opus: claude-opus-4-5 | для ModelScope: deepseek-ai/DeepSeek-V3.2',ph:c.model||DEFAULT_MODEL},
  {id:'key',label:'API-ключ: sk-ant-… (для Opus) или sk-ms-… (для ModelScope)',ph:'sk-…'}
 ],function(v){
@@ -373,7 +374,7 @@ function callMeta(q,files){
  var ep=cfg.endpoint||DEFAULT_EP;
  var sys=systemPrompt(),usr=buildUserContent(q,files);
  var isAnthropic=ep.indexOf('api.anthropic.com')>-1;
- var url,ep2body,headers={'Content-Type':'application/json'};
+ var url,body,headers={'Content-Type':'application/json'};
  if(isAnthropic){
   url=ep;
   body={model:cfg.model||'claude-opus-4-5',max_tokens:8000,system:sys,messages:[{role:'user',content:usr}]};
@@ -385,17 +386,34 @@ function callMeta(q,files){
   body={model:cfg.model||DEFAULT_MODEL,messages:[{role:'system',content:sys},{role:'user',content:usr}]};
   if(cfg.key)headers['Authorization']='Bearer '+cfg.key;
  }
- fetch(url,{method:'POST',headers:headers,body:JSON.stringify(body)})
- .then(function(r){if(!r.ok)throw 0;return r.json()})
+ var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+ var timer=ctrl?setTimeout(function(){ctrl.abort()},90000):null;
+ fetch(url,{method:'POST',headers:headers,body:JSON.stringify(body),signal:ctrl?ctrl.signal:undefined})
+ .then(function(r){
+  if(!r.ok){
+   return r.text().then(function(txt){
+    var extra='';
+    if(r.status===429)extra=' Похоже, дневной лимит бесплатных запросов ModelScope исчерпан — попробуй завтра.';
+    if(r.status===401)extra=' Ключ неверный — проверь его в ⚙️ настройках.';
+    throw new Error(r.status+extra);
+   });
+  }
+  return r.json();
+ })
  .then(function(j){
   var t='';
   if(isAnthropic){t=(j&&j.content&&j.content[0]&&j.content[0].text)||''}
   else{t=(j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||''}
-  if(!t)throw 0;
+  if(!t)throw new Error('пустой ответ');
   thinking(false);addRich(t);
  })
- .catch(function(){thinking(false);addMsg('Нет связи с Метой 😔 Проверь endpoint и ключ в ⚙️ настройках и попробуй снова.','bot')})
- .finally(function(){busy=false;send.disabled=false;thinking(false)});
+ .catch(function(e){
+  thinking(false);
+  var m='Нет связи с Метой 😔 Проверь endpoint и ключ в ⚙️ настройках и попробуй снова.';
+  if(e&&e.message)m+=' ('+e.message+')';
+  addMsg(m,'bot');
+ })
+ .finally(function(){if(timer)clearTimeout(timer);busy=false;send.disabled=false;thinking(false)});
 }
 
 /* init */
