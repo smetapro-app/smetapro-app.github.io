@@ -178,6 +178,15 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 </style>
+<style id="ava-anim">
+@media (prefers-reduced-motion: no-preference){
+@keyframes avaFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes avaGlow{0%,100%{box-shadow:0 0 12px 2px rgba(43,255,136,.35)}50%{box-shadow:0 0 22px 6px rgba(43,255,136,.7)}}
+@keyframes avaSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.avatar,.mini{animation:avaFloat 3s ease-in-out infinite,avaGlow 3s ease-in-out infinite}
+#thinking.on .mini{animation:avaSpin 2s linear infinite,avaGlow 1s ease-in-out infinite}
+}
+</style>
 </head>
 <body>
 <div class="bgfx">
