@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Мета — сайты, файлы, ответы на всё</title>
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -23,34 +25,43 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 textarea,input{font-family:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
 
-/* ---------- backgrounds ---------- */
+/* ---------- backgrounds (v3: ярче и живее) ---------- */
 .bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.bgfx .aurora{position:absolute;inset:-30%;
+.bgfx .aurora{position:absolute;inset:-40%;
  background:
-  radial-gradient(38% 45% at 18% 22%,rgba(43,255,136,.34),transparent 60%),
-  radial-gradient(42% 50% at 82% 72%,rgba(0,194,102,.30),transparent 60%),
-  radial-gradient(30% 35% at 60% 15%,rgba(90,255,190,.22),transparent 60%);
- filter:blur(2px);animation:aurora 18s ease-in-out infinite alternate}
-@keyframes aurora{0%{transform:translate(-2%,-2%) scale(1)}50%{transform:translate(3%,4%) scale(1.06) rotate(2deg)}100%{transform:translate(-3%,3%) scale(1.03) rotate(-1.5deg)}}
+  radial-gradient(40% 48% at 18% 22%,rgba(43,255,136,.55),transparent 60%),
+  radial-gradient(44% 52% at 82% 72%,rgba(0,194,102,.48),transparent 60%),
+  radial-gradient(32% 38% at 60% 15%,rgba(90,255,190,.38),transparent 60%);
+ filter:blur(6px);animation:aurora 14s ease-in-out infinite alternate}
+@keyframes aurora{0%{transform:translate(-4%,-4%) scale(1.05)}50%{transform:translate(5%,6%) scale(1.15) rotate(4deg)}100%{transform:translate(-5%,4%) scale(1.1) rotate(-3deg)}}
 .bgfx .grid{position:absolute;inset:0;
- background-image:linear-gradient(rgba(43,255,136,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(43,255,136,.08) 1px,transparent 1px);
- background-size:44px 44px;mask-image:radial-gradient(70% 60% at 50% 40%,#000 30%,transparent 100%)}
+ background-image:linear-gradient(rgba(43,255,136,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(43,255,136,.12) 1px,transparent 1px);
+ background-size:44px 44px;mask-image:radial-gradient(70% 60% at 50% 40%,#000 30%,transparent 100%);
+ animation:gridmove 20s linear infinite}
+@keyframes gridmove{to{background-position:44px 44px}}
 .bgfx .stars span{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--green);
- box-shadow:0 0 8px var(--glow);opacity:.6;animation:tw 3.2s ease-in-out infinite}
-@keyframes tw{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:.95;transform:scale(1.2)}}
+ box-shadow:0 0 10px var(--glow);animation:tw 3.2s ease-in-out infinite,float 12s linear infinite}
+@keyframes tw{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:1;transform:scale(1.4)}}
+@keyframes float{0%{transform:translateY(0)}100%{transform:translateY(-120px)}}
+.shooting{position:absolute;width:90px;height:2px;border-radius:2px;
+ background:linear-gradient(90deg,var(--green),transparent);opacity:.8;
+ animation:shoot 6s linear infinite}
+@keyframes shoot{0%{transform:translateX(-120px) translateY(0);opacity:0}8%{opacity:.9}20%{transform:translateX(110vw) translateY(30vh);opacity:0}100%{opacity:0}}
 
 /* ---------- header ---------- */
-header{position:relative;z-index:5;flex:0 0 auto;height:var(--hh);display:flex;align-items:center;gap:10px;
+header{position:relative;z-index:5;flex:0 0 auto;height:var(--hh);display:flex;align-items:center;gap:8px;
  padding:0 12px;padding-top:env(safe-area-inset-top);
  background:rgba(5,15,9,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
 #burger{font-size:20px;width:40px;height:40px;border-radius:10px;flex:0 0 auto}
 #burger:hover{background:var(--panel2)}
-.avatar{width:32px;height:32px;border-radius:50%;flex:0 0 auto;
+.avatar{width:34px;height:34px;border-radius:50%;flex:0 0 auto;
  background:linear-gradient(135deg,var(--green),var(--green2));
- display:flex;align-items:center;justify-content:center;font-size:17px;
- box-shadow:0 0 14px var(--glow);animation:pulse 3s ease-in-out infinite}
-@keyframes pulse{0%,100%{box-shadow:0 0 10px var(--glow)}50%{box-shadow:0 0 20px var(--glow)}}
+ display:flex;align-items:center;justify-content:center;font-size:18px;
+ animation:pulse 2.5s ease-in-out infinite,wob 6s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 8px var(--glow)}50%{box-shadow:0 0 26px var(--glow)}}
+@keyframes wob{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
 .logo{font-family:var(--font);font-weight:800;font-size:17px;color:var(--green);text-shadow:0 0 18px var(--glow)}
+.vbadge{font-family:var(--mono);font-size:9px;color:#04170c;background:var(--green);border-radius:6px;padding:1px 5px;font-weight:600}
 .tag{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #gear{margin-left:auto;font-size:17px;width:38px;height:38px;border-radius:10px;flex:0 0 auto}
 #gear:hover{background:var(--panel2)}
@@ -64,28 +75,29 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
 #chatScroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
  padding:14px 12px 8px;scroll-behavior:smooth}
 .msg{max-width:88%;padding:12px 14px;border-radius:16px;margin:0 0 10px;line-height:1.55;font-size:15px;
- white-space:pre-wrap;word-break:break-word;animation:pop .25s ease}
-@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+ white-space:pre-wrap;word-break:break-word;animation:pop .3s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
 .msg.user{margin-left:auto;background:linear-gradient(135deg,#0f3d24,#0b2c19);border:1px solid var(--border)}
 .msg.bot{background:var(--panel);border:1px solid var(--border)}
 .msg .filechip{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--border);
  border-radius:8px;padding:3px 8px;margin:4px 6px 2px 0;font-size:12px;font-family:var(--mono);color:var(--muted)}
 .msg a.dl{display:inline-block;margin-top:8px;padding:8px 14px;border-radius:10px;font-weight:700;font-size:13px;
- background:linear-gradient(135deg,var(--green),var(--green2));color:#04170c;text-decoration:none}
+ background:linear-gradient(135deg,var(--green),var(--green2));color:#04170c;text-decoration:none;
+ animation:glowbtn 2s ease-in-out infinite}
+@keyframes glowbtn{0%,100%{box-shadow:0 0 8px var(--glow)}50%{box-shadow:0 0 22px var(--glow)}}
 .msg code{font-family:var(--mono);font-size:13px;background:var(--panel2);padding:1px 5px;border-radius:5px}
 .botrow{display:flex;align-items:flex-end;gap:8px;margin:0 0 10px;max-width:88%}
 .botrow .msg{margin:0;flex:1 1 auto;max-width:none}
-.botrow .mini{width:26px;height:26px;border-radius:50%;flex:0 0 auto;font-size:14px;
+.mini{width:26px;height:26px;border-radius:50%;flex:0 0 auto;font-size:14px;
  background:linear-gradient(135deg,var(--green),var(--green2));
- display:flex;align-items:center;justify-content:center;box-shadow:0 0 10px var(--glow)}
+ display:flex;align-items:center;justify-content:center;box-shadow:0 0 10px var(--glow);
+ animation:miniPulse 2.5s ease-in-out infinite}
+@keyframes miniPulse{0%,100%{box-shadow:0 0 6px var(--glow)}50%{box-shadow:0 0 16px var(--glow)}}
 
 /* thinking */
 #thinking{display:none;align-items:center;gap:10px;margin:0 0 12px;padding:10px 14px;max-width:60%;
  background:var(--panel);border:1px solid var(--border);border-radius:16px;color:var(--muted);font-size:13px}
 #thinking.on{display:flex}
-#thinking .mini{width:26px;height:26px;border-radius:50%;flex:0 0 auto;font-size:14px;
- background:linear-gradient(135deg,var(--green),var(--green2));
- display:flex;align-items:center;justify-content:center;box-shadow:0 0 10px var(--glow)}
 .orbit{position:relative;width:18px;height:18px;flex:0 0 auto}
 .orbit i{position:absolute;inset:0;border-radius:50%;border:2px solid transparent;border-top-color:var(--green);animation:spin 1s linear infinite}
 .orbit i:nth-child(2){inset:4px;border-top-color:var(--green2);animation-duration:1.4s;animation-direction:reverse}
@@ -102,23 +114,27 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
 .chip button{color:var(--err);font-size:13px;line-height:1}
 .inputRow{display:flex;align-items:flex-end;gap:8px}
 #inp{flex:1 1 auto;min-width:0;resize:none;max-height:120px;border-radius:16px;border:1px solid var(--border);
- background:var(--panel);padding:12px 14px;font-size:15px;line-height:1.4;outline:none;transition:border .2s}
-#inp:focus{border-color:var(--green)}
+ background:var(--panel);padding:12px 14px;font-size:15px;line-height:1.4;outline:none;transition:border .2s,box-shadow .2s}
+#inp:focus{border-color:var(--green);box-shadow:0 0 14px var(--glow)}
 .round{flex:0 0 auto;width:46px;height:46px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:18px;
  background:var(--panel2);border:1px solid var(--border);transition:transform .15s}
-.round:active{transform:scale(.92)}
-#send{background:linear-gradient(135deg,var(--green),var(--green2));color:#04170c;border:none;box-shadow:0 0 22px var(--glow)}
-#send:disabled{opacity:.5;box-shadow:none}
+.round:active{transform:scale(.9)}
+#send{background:linear-gradient(135deg,var(--green),var(--green2));color:#04170c;border:none;box-shadow:0 0 22px var(--glow);
+ transition:box-shadow .3s,transform .15s}
+#send:not(:disabled){animation:glowbtn 2.4s ease-in-out infinite}
+#send:active{transform:scale(.9)}
+#send:disabled{opacity:.5;box-shadow:none;animation:none}
 
 /* ---------- skills view ---------- */
 #skillsScroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px calc(16px + env(safe-area-inset-bottom))}
 .sk-head{font-family:var(--font);font-size:16px;font-weight:600;margin-bottom:6px;color:var(--green)}
 .sk-sub{color:var(--muted);font-size:13px;margin-bottom:14px}
 .sk-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
-.sk-actions button{padding:11px 10px;border-radius:12px;background:var(--panel2);border:1px solid var(--border);font-size:13px;font-weight:600}
+.sk-actions button{padding:11px 10px;border-radius:12px;background:var(--panel2);border:1px solid var(--border);font-size:13px;font-weight:600;transition:border .2s,transform .15s}
+.sk-actions button:active{transform:scale(.96)}
 .sk-actions button:hover{border-color:var(--green)}
 #skillList{display:flex;flex-direction:column;gap:8px}
-.skill{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px 14px}
+.skill{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px 14px;animation:pop .3s ease}
 .skill h4{font-size:14px;margin-bottom:2px}
 .skill p{color:var(--muted);font-size:12.5px}
 .skill .del{float:right;color:var(--err);font-size:14px}
@@ -128,11 +144,11 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
 #modal{position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6)}
 #modal.on{display:flex}
 .sheet{width:100%;max-width:520px;background:var(--panel);border:1px solid var(--border);border-radius:20px 20px 0 0;
- padding:18px 16px calc(18px + env(safe-area-inset-bottom));animation:up .25s ease}
-@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+ padding:18px 16px calc(18px + env(safe-area-inset-bottom));animation:up .3s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes up{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
 .sheet h3{font-family:var(--font);font-size:15px;margin-bottom:12px;color:var(--green)}
 .sheet label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
-.sheet input{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--border);background:var(--panel2);font-size:14px;outline:none}
+.sheet input{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--border);background:var(--panel2);font-size:14px;outline:none;transition:border .2s}
 .sheet input:focus{border-color:var(--green)}
 .sheet .row{display:flex;gap:8px;margin-top:16px}
 .sheet .row button{flex:1;padding:12px;border-radius:12px;font-weight:700;font-size:14px}
@@ -147,15 +163,24 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
  #modal{align-items:center}
  .sheet{border-radius:20px}
 }
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 </style>
 </head>
 <body>
-<div class="bgfx"><div class="aurora"></div><div class="grid"></div><div class="stars" id="stars"></div></div>
+<div class="bgfx">
+ <div class="aurora"></div>
+ <div class="grid"></div>
+ <div class="stars" id="stars"></div>
+ <div class="shooting" style="top:12%;animation-delay:1s"></div>
+ <div class="shooting" style="top:34%;animation-delay:4s"></div>
+ <div class="shooting" style="top:58%;animation-delay:2.5s"></div>
+</div>
 
 <header>
  <button id="burger" aria-label="Меню">☰</button>
  <span class="avatar" aria-hidden="true">🤖</span>
  <span class="logo">Мета</span>
+ <span class="vbadge">v3</span>
  <span class="tag">— сайты, файлы, ответы на всё</span>
  <button id="gear" aria-label="Настройки">⚙️</button>
 </header>
@@ -209,17 +234,18 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
 (function(){
 'use strict';
 var $=function(s){return document.querySelector(s)};
-var LS={skills:'meta_skills_v2',ai:'meta_ai_cfg_v2'};
+var LS={skills:'meta_skills_v3',ai:'meta_ai_cfg_v3'};
 var DEFAULT_EP='https://api-inference.modelscope.cn/v1/chat/completions';
 var DEFAULT_MODEL='deepseek-ai/DeepSeek-V3.2';
 var ANTHROPIC_EP='https://api.anthropic.com/v1/messages';
 
-/* stars */
-(function(){var s=$('#stars');for(var i=0;i<40;i++){var d=document.createElement('span');
+/* stars + particles */
+(function(){var s=$('#stars');for(var i=0;i<50;i++){var d=document.createElement('span');
  d.style.left=(Math.random()*100)+'%';d.style.top=(Math.random()*100)+'%';
- d.style.animationDelay=(Math.random()*3)+'s';s.appendChild(d)}})();
+ d.style.animationDelay=(Math.random()*3)+'s,'+(Math.random()*12)+'s';
+ s.appendChild(d)}})();
 
-/* ---------- view switching (robust delegation) ---------- */
+/* ---------- view switching ---------- */
 document.addEventListener('click',function(e){
  if(e.target.closest('#burger')){switchView($('#chatView').classList.contains('active')?'skills':'chat')}
 });
@@ -299,13 +325,13 @@ $('#modal').addEventListener('click',function(e){if(e.target===$('#modal'))close
 $('#mOk').onclick=function(){
  var v={};mFields.forEach(function(f){v[f.id]=$('#m_'+f.id).value});
  var res=mHandler?mHandler(v):null;
- if(res==='pending')return; /* async handler manages its own close */
+ if(res==='pending')return;
  if(res){mMsg(res,true)}else closeModal();
 };
 
 /* ---------- AI settings ---------- */
 function getAI(){try{return JSON.parse(localStorage.getItem(LS.ai))||{}}catch(e){return{}}}
-$('#gear').onclick=function(){var c=getAI();openModal('Настройки ИИ',[
+$('#gear').onclick=function(){var c=getAI();openModal('Настройки ИИ (v3)',[
  {id:'endpoint',label:'Endpoint. ModelScope (по умолчанию) или Claude Opus: '+ANTHROPIC_EP,ph:c.endpoint||DEFAULT_EP},
  {id:'model',label:'Модель. Для Opus: claude-opus-4-5 | для ModelScope: deepseek-ai/DeepSeek-V3.2',ph:c.model||DEFAULT_MODEL},
  {id:'key',label:'API-ключ: sk-ant-… (для Opus) или sk-ms-… (для ModelScope)',ph:'sk-…'}
@@ -414,7 +440,7 @@ function callMeta(q,files){
   if(!r.ok){
    return r.text().then(function(txt){
     var extra='';
-    if(r.status===429)extra=' Похоже, дневной лимит бесплатных запросов ModelScope исчерпан — попробуй завтра.';
+    if(r.status===429)extra=' Дневной лимит бесплатных запросов ModelScope исчерпан — попробуй завтра.';
     if(r.status===401)extra=' Ключ неверный — проверь его в ⚙️ настройках.';
     throw new Error(r.status+extra);
    });
