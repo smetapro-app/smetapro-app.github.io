@@ -1,21 +1,27 @@
-/* profile-nickname-patch.js — v5.6
- * Правка профиля в Мете (v5.6: имя ИИ снова «Мета» ВЕЗДЕ):
- *  1) Имя ИИ принудительно «Мета» везде, где сейчас показывается «Разработчик»:
- *     шапка (.logo / .pname), карточка профиля, подпись скиллов
- *     «инструкция для Разработчика» → «инструкция для Меты».
- *  2) Ник пользователя сохраняется и пишется в карточку профиля ТОЛЬКО если
- *     пользователь сам его задал (то, что пользователь ввёл в «Твой ник»).
- *  3) Поле редактора профиля подписывается «Твой ник».
+/* profile-nickname-patch.js — v5.7 (исправление зависания)
+ * Что было сломано в v5.6: MutationObserver сам триггерил свои же правки
+ * (patchAiName менял текст → observer срабатывал → снова менял = бесконечный цикл),
+ * из-за чего сайт зависал и не отвечал. Плюс селектор '.botrow .mini ~ .msg'
+ * мог перезаписывать текст СООБЩЕНИЙ БОТА. Оба бага устранены.
+ *
+ * Теперь безопасно:
+ *  - все правки обёрнуты в guard-флаг + throttle (не чаще 1 раза в 300 мс,
+ *    и никогда не в ответ на собственные изменения);
+ *  - имя ИИ «Мета» исправляется только там, где было «Разработчик»/«Developer»/пусто;
+ *  - ник пользователя — ТОЛЬКО в карточке профиля (.profileCard .pname);
+ *  - поле редактора — «Твой ник».
  * Подключить ПОСЛЕДНИМ скриптом в index.html:
  *   <script src="profile-nickname-patch.js"></script>
- * Данные берутся из тех же localStorage-ключей, что и раньше (ключи не меняются).
  */
 (function () {
   'use strict';
 
-  var AI_NAME = 'Мета';                       // правильное имя ИИ
-  var WRONG_NAMES = ['Разработчик', 'разработчик', 'Developer'];
+  var AI_NAME = 'Мета';
+  var WRONG_NAMES = { 'Разработчик': 1, 'разработчик': 1, 'Developer': 1, 'developer': 1 };
   var NICK_KEYS = ['metaProfileNick', 'metaNick', 'profileNick', 'metaUserNick'];
+
+  var busy = false;          // guard: не реагируем на собственные правки
+  var pending = false;       // throttle: одна отложенная попытка
 
   function readNick() {
     for (var i = 0; i < NICK_KEYS.length; i++) {
@@ -43,39 +49,37 @@
     try { localStorage.setItem(key, JSON.stringify(nick)); } catch (e) { /* ignore */ }
   }
 
-  /* --- 1. ИМЯ ИИ: везде, где стоит «Разработчик» (или пусто) → «Мета» --- */
-  function patchAiName() {
-    var els = document.querySelectorAll('.logo, .pname, .pname.prole, .sk-head, .botrow .mini ~ .msg, header .logo, #pbar .ptitle, .ptitle');
-    for (var i = 0; i < els.length; i++) {
-      var el = els[i];
-      var t = (el.textContent || '').trim();
-      if (WRONG_NAMES.indexOf(t) !== -1 || t === '') {
-        // .pname в карточке профиля обрабатывается отдельно (см. patchCard)
-        if (!el.classList.contains('pname')) {
-          el.textContent = AI_NAME;
-        }
-      }
-    }
-    /* подпись скиллов: «инструкция для Разработчика» → «инструкция для Меты» */
-    document.querySelectorAll('.sk-sub').forEach(function (s) {
-      var txt = s.textContent || '';
-      if (/для\s+Разработчика/i.test(txt)) {
-        s.textContent = txt.replace(/для\s+Разработчика(и)?/i, 'для Меты');
-      }
-    });
+  function safeSet(el, text) {
+    if ((el.textContent || '') !== text) el.textContent = text;
   }
 
-  /* --- 2. карточка профиля: ник пользователя (если задан), иначе «Мета» --- */
-  function patchCard() {
-    var els = document.querySelectorAll('.profileCard .pname, .profileCard.pname');
-    if (!els.length) return;
-    var nick = readNick();
+  /* --- 1. имя ИИ: «Разработчик»/«Developer»/пусто → «Мета» (только шапка/лого/заголовки) --- */
+  function patchAiName() {
+    var els = document.querySelectorAll('.logo, .ptitle');
     for (var i = 0; i < els.length; i++) {
-      var el = els[i];
-      var want = nick || AI_NAME;
-      if (el.textContent !== want) {
-        el.textContent = want;
-        if (nick) el.setAttribute('data-user-nick', '1'); else el.removeAttribute('data-user-nick');
+      var t = (els[i].textContent || '').trim();
+      if (WRONG_NAMES[t] || t === '') safeSet(els[i], AI_NAME);
+    }
+    /* подпись скиллов: «...для Разработчика» → «...для Меты» */
+    var subs = document.querySelectorAll('.sk-sub');
+    for (var j = 0; j < subs.length; j++) {
+      var txt = subs[j].textContent || '';
+      if (/для\s+Разработчика/i.test(txt)) {
+        safeSet(subs[j], txt.replace(/для\s+Разработчика/ig, 'для Меты'));
+      }
+    }
+  }
+
+  /* --- 2. карточка профиля: ник пользователя, если задан, иначе «Мета» --- */
+  function patchCard() {
+    var els = document.querySelectorAll('.profileCard .pname');
+    if (!els.length) return;
+    var want = readNick() || AI_NAME;
+    for (var i = 0; i < els.length; i++) {
+      if (els[i].textContent !== want) {
+        safeSet(els[i], want);
+        if (want !== AI_NAME) els[i].setAttribute('data-user-nick', '1');
+        else els[i].removeAttribute('data-user-nick');
       }
     }
   }
@@ -85,33 +89,38 @@
     var labels = document.querySelectorAll('label');
     for (var i = 0; i < labels.length; i++) {
       var l = labels[i];
-      var t = (l.textContent || '').trim();
-      if (t === 'Никнейм ассистента') {
-        l.textContent = 'Твой ник';
+      if ((l.textContent || '').trim() === 'Никнейм ассистента') {
+        safeSet(l, 'Твой ник');
         var inp = document.getElementById(l.getAttribute('for')) || l.parentElement.querySelector('input');
-        if (inp) inp.placeholder = 'Например: Андрей';
+        if (inp && inp.placeholder !== 'Например: Андрей') inp.placeholder = 'Например: Андрей';
       }
     }
   }
 
-  /* --- 4. синхронизация: сохраняем ник пользователя из редактора --- */
-  document.addEventListener('input', function (e) {
-    var t = e.target;
-    if (t && t.tagName === 'INPUT') {
-      var box = t.closest('.sheet, #modal, form');
-      var lbl = box && box.querySelector('label[for="' + t.id + '"]');
-      if (lbl && lbl.textContent.trim() === 'Твой ник') {
-        var v = t.value.trim();
-        if (v && v !== AI_NAME) writeNick(v);
-      }
-    }
-  });
+  /* --- применяем с guard-флагом, чтобы MutationObserver не зациклился --- */
+  function applyAll() {
+    if (busy) return;
+    busy = true;
+    try { patchAiName(); patchCard(); patchSheet(); } finally { busy = false; }
+  }
 
-  /* --- 5. применяем сразу и при любых перерисовках --- */
-  function applyAll() { patchAiName(); patchCard(); patchSheet(); }
   applyAll();
 
-  var _obs = new MutationObserver(function () { applyAll(); });
+  /* --- observer с throttle и guard (защита от бесконечного цикла) --- */
+  var last = 0;
+  var _obs = new MutationObserver(function () {
+    if (busy) return;
+    var now = Date.now();
+    if (now - last < 300) {                 // throttle: не чаще раза в 300 мс
+      if (!pending) {
+        pending = true;
+        setTimeout(function () { pending = false; applyAll(); }, 350);
+      }
+      return;
+    }
+    last = now;
+    applyAll();
+  });
   _obs.observe(document.body, { childList: true, subtree: true, characterData: true });
 
   window.addEventListener('storage', applyAll);
