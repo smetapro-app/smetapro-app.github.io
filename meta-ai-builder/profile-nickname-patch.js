@@ -1,25 +1,22 @@
-/* profile-nickname-patch.js — v5.8 (максимально защищённая версия)
- * Цель: сайт НИКОГДА не зависает.
- * Изменения против v5.7:
- *  - весь код обёрнут в try/catch — любая ошибка не ломает страницу;
- *  - MutationObserver вообще убран (частая причина зависаний);
- *  - вместо него: один запуск + лёгкий setInterval раз в 2 секунды;
- *  - правки применяются только к реально нужным элементам.
+/* profile-nickname-patch.js — v5.9 (финальная, максимально тихая версия)
+ * Если чат Меты «не отвечает», виноват мог быть фоновый setInterval,
+ * который каждые 2 секунды трогал DOM и мешал логике чата.
+ * В v5.9 фоновых таймеров и наблюдателей НЕТ вообще: патч применяется
+ * ОДИН раз при загрузке и больше ничего не делает в фоне.
  *
  * Поведение:
- *  - имя ИИ «Мета» в шапке (.logo) и заголовке превью (.ptitle), если там
- *    стоит «Разработчик»/«Developer»/пусто;
+ *  - имя ИИ «Мета» в шапке (.logo) и заголовке превью (.ptitle),
+ *    если там «Разработчик»/«Developer»/пусто;
  *  - подпись скиллов «...для Разработчика» → «...для Меты»;
- *  - ник пользователя — ТОЛЬКО в карточке профиля (.profileCard .pname),
- *    иначе там «Мета»;
+ *  - ник пользователя — ТОЛЬКО в карточке профиля (.profileCard .pname);
  *  - поле редактора профиля «Никнейм ассистента» → «Твой ник».
  * Подключается последним скриптом в index.html:
  *   <script src="profile-nickname-patch.js"></script>
  */
 (function () {
   'use strict';
-  if (window.__metaPatch58) return;
-  window.__metaPatch58 = true;
+  if (window.__metaPatch59) return;
+  window.__metaPatch59 = true;
 
   var AI_NAME = 'Мета';
   var WRONG = { 'Разработчик': 1, 'разработчик': 1, 'Developer': 1, 'developer': 1 };
@@ -66,13 +63,11 @@
 
   function applyAll() {
     try {
-      /* 1. имя ИИ в шапке/заголовках */
       var heads = document.querySelectorAll('.logo, .ptitle');
       for (var i = 0; i < heads.length; i++) {
         var t = (heads[i].textContent || '').trim();
         if (WRONG[t] || t === '') setText(heads[i], AI_NAME);
       }
-      /* 2. подпись скиллов */
       var subs = document.querySelectorAll('.sk-sub');
       for (var j = 0; j < subs.length; j++) {
         var txt = subs[j].textContent || '';
@@ -80,13 +75,11 @@
           setText(subs[j], txt.replace(/для\s+Разработчика/ig, 'для Меты'));
         }
       }
-      /* 3. карточка профиля: ник пользователя или «Мета» */
       var cards = document.querySelectorAll('.profileCard .pname');
       var want = readNick() || AI_NAME;
       for (var k = 0; k < cards.length; k++) {
         setText(cards[k], want);
       }
-      /* 4. поле редактора профиля */
       var labels = document.querySelectorAll('label');
       for (var m = 0; m < labels.length; m++) {
         var l = labels[m];
@@ -100,7 +93,7 @@
     } catch (e) { /* никогда не роняем страницу */ }
   }
 
-  /* синхронизация ника из редактора */
+  /* синхронизация ника из редактора (пассивный слушатель, безопасен) */
   try {
     document.addEventListener('input', function (e) {
       try {
@@ -117,11 +110,10 @@
     window.addEventListener('storage', function () { try { applyAll(); } catch (e) {} });
   } catch (e) { /* ignore */ }
 
-  /* запуск: один раз сразу + лёгкий интервал вместо MutationObserver */
+  /* ОДИН запуск при загрузке — и больше никаких фоновых процессов */
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () { try { applyAll(); } catch (e) {} });
   } else {
     applyAll();
   }
-  try { setInterval(function () { try { applyAll(); } catch (e) {} }, 2000); } catch (e) {}
 })();
