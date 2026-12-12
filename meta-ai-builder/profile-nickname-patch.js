@@ -1,9 +1,11 @@
-/* profile-nickname-patch.js — v5.5
- * Правка профиля в Мете (ТОЛЬКО профиль, ИИ не трогаем):
- *  1) поле редактора профиля подписывается «Твой ник» (раньше «Никнейм ассистента»);
- *  2) ник пользователя показывается ТОЛЬКО в карточке профиля (.profileCard .pname).
- * Всё остальное — имя ИИ «Мета» в шапке, заголовке, приветствии, чате, «думает…» —
- * остаётся как есть и никогда не заменяется.
+/* profile-nickname-patch.js — v5.6
+ * Правка профиля в Мете (v5.6: имя ИИ снова «Мета» ВЕЗДЕ):
+ *  1) Имя ИИ принудительно «Мета» везде, где сейчас показывается «Разработчик»:
+ *     шапка (.logo / .pname), карточка профиля, подпись скиллов
+ *     «инструкция для Разработчика» → «инструкция для Меты».
+ *  2) Ник пользователя сохраняется и пишется в карточку профиля ТОЛЬКО если
+ *     пользователь сам его задал (то, что пользователь ввёл в «Твой ник»).
+ *  3) Поле редактора профиля подписывается «Твой ник».
  * Подключить ПОСЛЕДНИМ скриптом в index.html:
  *   <script src="profile-nickname-patch.js"></script>
  * Данные берутся из тех же localStorage-ключей, что и раньше (ключи не меняются).
@@ -11,7 +13,8 @@
 (function () {
   'use strict';
 
-  var AI_NAME = 'Мета';                       // имя ИИ — никогда не трогаем
+  var AI_NAME = 'Мета';                       // правильное имя ИИ
+  var WRONG_NAMES = ['Разработчик', 'разработчик', 'Developer'];
   var NICK_KEYS = ['metaProfileNick', 'metaNick', 'profileNick', 'metaUserNick'];
 
   function readNick() {
@@ -40,21 +43,44 @@
     try { localStorage.setItem(key, JSON.stringify(nick)); } catch (e) { /* ignore */ }
   }
 
-  /* --- 1. карточка профиля: ТОЛЬКО .profileCard .pname = ник пользователя --- */
-  function patchCard() {
-    var name = readNick();
-    if (!name) return;
-    var els = document.querySelectorAll('.profileCard .pname, .profileCard.pname');
+  /* --- 1. ИМЯ ИИ: везде, где стоит «Разработчик» (или пусто) → «Мета» --- */
+  function patchAiName() {
+    var els = document.querySelectorAll('.logo, .pname, .pname.prole, .sk-head, .botrow .mini ~ .msg, header .logo, #pbar .ptitle, .ptitle');
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
-      if (el.textContent !== name) {
-        el.textContent = name;
-        el.setAttribute('data-user-nick', '1');
+      var t = (el.textContent || '').trim();
+      if (WRONG_NAMES.indexOf(t) !== -1 || t === '') {
+        // .pname в карточке профиля обрабатывается отдельно (см. patchCard)
+        if (!el.classList.contains('pname')) {
+          el.textContent = AI_NAME;
+        }
+      }
+    }
+    /* подпись скиллов: «инструкция для Разработчика» → «инструкция для Меты» */
+    document.querySelectorAll('.sk-sub').forEach(function (s) {
+      var txt = s.textContent || '';
+      if (/для\s+Разработчика/i.test(txt)) {
+        s.textContent = txt.replace(/для\s+Разработчика(и)?/i, 'для Меты');
+      }
+    });
+  }
+
+  /* --- 2. карточка профиля: ник пользователя (если задан), иначе «Мета» --- */
+  function patchCard() {
+    var els = document.querySelectorAll('.profileCard .pname, .profileCard.pname');
+    if (!els.length) return;
+    var nick = readNick();
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      var want = nick || AI_NAME;
+      if (el.textContent !== want) {
+        el.textContent = want;
+        if (nick) el.setAttribute('data-user-nick', '1'); else el.removeAttribute('data-user-nick');
       }
     }
   }
 
-  /* --- 2. редактор профиля: подпись поля «Твой ник» --- */
+  /* --- 3. редактор профиля: подпись поля «Твой ник» --- */
   function patchSheet() {
     var labels = document.querySelectorAll('label');
     for (var i = 0; i < labels.length; i++) {
@@ -68,7 +94,7 @@
     }
   }
 
-  /* --- 3. синхронизация: сохраняем ник пользователя из редактора --- */
+  /* --- 4. синхронизация: сохраняем ник пользователя из редактора --- */
   document.addEventListener('input', function (e) {
     var t = e.target;
     if (t && t.tagName === 'INPUT') {
@@ -81,8 +107,8 @@
     }
   });
 
-  /* --- 4. применяем сразу и при любых перерисовках --- */
-  function applyAll() { patchCard(); patchSheet(); }
+  /* --- 5. применяем сразу и при любых перерисовках --- */
+  function applyAll() { patchAiName(); patchCard(); patchSheet(); }
   applyAll();
 
   var _obs = new MutationObserver(function () { applyAll(); });
