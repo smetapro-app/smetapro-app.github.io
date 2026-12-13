@@ -240,7 +240,7 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
  <button id="burger" aria-label="Меню">☰</button>
  <span class="avatar" aria-hidden="true"><img id="avaImg" src="https://res.cloudinary.com/fetch-ai/image/upload/v1797000331/68a0290d-8710-431f-ad1c-e5e5bcf46fb5.jpg" alt="Мета"></span>
  <span class="logo" id="logoText">Мета</span>
- <span class="vbadge">v7.2</span>
+ <span class="vbadge">v7.3</span>
  <span class="tag">— мощный ИИ, работает без ключей</span>
  <button id="gear" aria-label="Настройки">⚙️</button>
 </header>
@@ -325,8 +325,10 @@ var LS={skills:'meta_skills_v3',ai:'meta_ai_cfg_v3',profile:'meta_profile_v1',mo
 var DEFAULT_EP='https://api-inference.modelscope.cn/v1/chat/completions';
 var DEFAULT_MODEL='deepseek-ai/DeepSeek-V3.2';
 var ANTHROPIC_EP='https://api.anthropic.com/v1/messages';
-/* v7.2: бесплатный канал без ключей — цепочка из 8 моделей от сильной к быстрой (защита от «все модели заняты») */
+/* v7.3: бесплатный канал без ключей — цепочка из 8 моделей от сильной к быстрой */
 var POLL_MODELS=['openai-large','openai-reasoning','openai','mistral','deepseek','llama','openai-fast','qwen-coder'];
+/* v7.3: полностью независимый запасной провайдер — Hack Club AI (бесплатно, без ключа, CORS открыт) */
+var HACKCLAW_EP='https://ai.hackclub.com/chat/completions';
 
 /* stars */
 (function(){var s=$('#stars');for(var i=0;i<50;i++){var d=document.createElement('span');
@@ -486,7 +488,7 @@ $('#mOk').onclick=function(){
 function getAI(){try{return JSON.parse(localStorage.getItem(LS.ai))||{}}catch(e){return{}}}
 $('#gear').onclick=function(){
  var c=getAI();pendingAva=null;
- openModal('Настройки (v7.2)',profileFields().concat([
+ openModal('Настройки (v7.3)',profileFields().concat([
   {id:'endpoint',label:'Endpoint (необязательно). ModelScope: '+DEFAULT_EP+' | Claude: '+ANTHROPIC_EP,ph:c.endpoint||''},
   {id:'model',label:'Модель (необязательно). Для Opus: claude-opus-4-5 | для ModelScope: deepseek-ai/DeepSeek-V3.2',ph:c.model||''},
   {id:'key',label:'API-ключ (необязательно!) — БЕЗ ключа уже работает на бесплатных моделях',ph:'sk-…'}
@@ -672,7 +674,7 @@ function genImage(q){
  img.src='https://image.pollinations.ai/prompt/'+encodeURIComponent(p)+'?width=1024&height=1024&nologo=true&seed='+Math.floor(Math.random()*1e6);
 }
 
-/* ===== v7.2: бесплатный ключевой канал (Pollinations) — 4 разных транспорта × 8 моделей ===== */
+/* ===== v7.3: бесплатные каналы (Pollinations) — 4 транспорта × 8 моделей ===== */
 function pollPost(model,prompt,timeoutMs){
  var ctrl=new AbortController();
  var timer=setTimeout(function(){ctrl.abort()},timeoutMs||45000);
@@ -684,7 +686,6 @@ function pollPost(model,prompt,timeoutMs){
  .then(function(t){if(!t||!t.trim())throw new Error('empty');return t.trim()})
  .catch(function(e){clearTimeout(timer);throw e});
 }
-/* v7.2: OpenAI-совместимый POST на /openai — второй транспорт, иногда жив, когда основной лежит */
 function pollOpenai(model,prompt,timeoutMs){
  var ctrl=new AbortController();
  var timer=setTimeout(function(){ctrl.abort()},timeoutMs||45000);
@@ -708,13 +709,28 @@ function pollGet(model,prompt,timeoutMs){
  .then(function(t){if(!t||!t.trim())throw new Error('empty');return t.trim()})
  .catch(function(e){clearTimeout(timer);throw e});
 }
-/* v7.2: GET без указания модели — третий транспорт, часто работает, когда модельные роуты заняты */
 function pollGetPlain(prompt,timeoutMs){
  var ctrl=new AbortController();
  var timer=setTimeout(function(){ctrl.abort()},timeoutMs||60000);
  return fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt)+'?referrer=meta-ai-builder-v7&seed='+Math.floor(Math.random()*1e6),{signal:ctrl.signal})
  .then(function(r){clearTimeout(timer);if(!r.ok)throw new Error('http '+r.status);return r.text()})
  .then(function(t){if(!t||!t.trim())throw new Error('empty');return t.trim()})
+ .catch(function(e){clearTimeout(timer);throw e});
+}
+/* v7.3: ЗАПАСНОЙ ПРОВАЙДЕР — Hack Club AI, полностью независимый от Pollinations */
+function hackClub(prompt,timeoutMs){
+ var ctrl=new AbortController();
+ var timer=setTimeout(function(){ctrl.abort()},timeoutMs||60000);
+ return fetch(HACKCLAW_EP,{
+  method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({messages:[{role:'user',content:prompt}]}),
+  signal:ctrl.signal
+ }).then(function(r){clearTimeout(timer);if(!r.ok)throw new Error('http '+r.status);return r.json()})
+ .then(function(j){
+  var t=(j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'';
+  if(!t||!t.trim())throw new Error('empty');
+  return t.trim();
+ })
  .catch(function(e){clearTimeout(timer);throw e});
 }
 function askPollinations(prompt){
@@ -732,9 +748,14 @@ function askPollinations(prompt){
  }
  function next(){
   if(i>=POLL_MODELS.length){
-   /* последний шанс: GET вообще без модели */
-   $('#thinkLabel').textContent=getName()+' думает… (последний канал)';
-   return pollGetPlain(prompt,60000).then(function(t){return {text:t,engine:'free'}})
+   /* канал 4: GET без модели; канал 5: запасной провайдер Hack Club AI */
+   $('#thinkLabel').textContent=getName()+' думает… (резервный канал)';
+   return pollGetPlain(prompt,60000)
+    .then(function(t){return {text:t,engine:'free'}})
+    .catch(function(){
+     $('#thinkLabel').textContent=getName()+' думает… (запасной провайдер)';
+     return hackClub(prompt).then(function(t){return {text:t,engine:'hackclub-ai'}});
+    })
     .catch(function(){return Promise.reject(new Error('all_failed'))});
   }
   var model=POLL_MODELS[i];
@@ -743,7 +764,7 @@ function askPollinations(prompt){
  return next();
 }
 
-/* главный вызов: с ключом — ModelScope/Claude, без ключа — бесплатная мощная цепочка */
+/* главный вызов: с ключом — ModelScope/Claude, без ключа — бесплатная мощная цепочка + запасной провайдер */
 function callMeta(q,files){
  busy=true;send.disabled=true;thinking(true);
  /* запрос картинки — генерируем сразу, без текстовой модели */
@@ -754,13 +775,13 @@ function callMeta(q,files){
  var cfg=getAI();
  var sys=systemPrompt(),usr=buildUserContent(q,files);
  if(!cfg.key){
-  /* БЕЗ КЛЮЧА: бесплатная много-модельная цепочка (Нейро v3 engine) */
+  /* БЕЗ КЛЮЧА: бесплатная много-модельная цепочка + независимый запасной провайдер */
   var prompt=sys+'\n\n'+usr;
   askPollinations(prompt).then(function(res){
    thinking(false);addRich(res.text,res.engine);
   }).catch(function(){
    thinking(false);
-   addMsg('Все бесплатные модели сейчас перегружены 😔 Попробуй ещё раз через минуту — я подключаюсь к 8 моделям через 4 разных канала, обычно помогает повтор. Если хочется максимальной стабильности, вставь API-ключ в ⚙️ настройках.','bot');
+   addMsg('Все бесплатные модели сейчас перегружены 😔 Попробуй ещё раз через минуту — я подключаюсь к 8 моделям через 5 разных каналов, включая независимый запасной провайдер. Обычно помогает повтор. Если хочется максимальной стабильности, вставь API-ключ в ⚙️ настройках.','bot');
   }).finally(function(){busy=false;send.disabled=false;thinking(false)});
   return;
  }
@@ -812,7 +833,7 @@ function callMeta(q,files){
 /* init */
 applyProfile();
 renderSkills();
-addMsg('Привет! Я '+getName()+' v7.2 🤖\n\nЧто нового:\n• 🛡 Надёжность: теперь 8 бесплатных моделей через 4 разных канала подключения — стало заметно меньше ошибок «модели заняты»\n• 💬 Режимы «Обычный / Эксперт / Кодер» — кнопки над полем ввода\n• 🎨 Генерация картинок — «нарисуй кота в космосе» прямо в чате\n• 🎤 Голосовой ввод — нажми 🎤 и говори\n• 🔊 Озвучка ответов — кнопка «Озвучить» под ответом\n• «Сделай сайт про кофе» — пришлю готовый HTML с кнопками «👁 Открыть сайт» и «⬇ Скачать»\n• 📎 — прикрепи файл, и я его прочитаю\n\nВсё работает БЕЗ ключей, а меня можно переименовать и дать мне фото (☰ → «✏️ Изменить профиль»).','bot');
+addMsg('Привет! Я '+getName()+' v7.3 🤖\n\nЧто нового:\n• 🛡 Надёжность: добавлен полностью независимый запасной ИИ-провайдер — если основной бесплатный канал лежит, я всё равно отвечу\n• 💬 Режимы «Обычный / Эксперт / Кодер» — кнопки над полем ввода\n• 🎨 Генерация картинок — «нарисуй кота в космосе» прямо в чате\n• 🎤 Голосовой ввод — нажми 🎤 и говори\n• 🔊 Озвучка ответов — кнопка «Озвучить» под ответом\n• «Сделай сайт про кофе» — пришлю готовый HTML с кнопками «👁 Открыть сайт» и «⬇ Скачать»\n• 📎 — прикрепи файл, и я его прочитаю\n\nВсё работает БЕЗ ключей, а меня можно переименовать и дать мне фото (☰ → «✏️ Изменить профиль»).','bot');
 })();
 </script>
 </body>
