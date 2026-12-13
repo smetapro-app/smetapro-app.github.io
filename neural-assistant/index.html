@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Нейро — твоя нейросеть без ключей</title>
+<meta http-equiv="Cache-Control" content="no-store">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+ --bg:#06090f; --panel:#0d1520; --panel2:#142033; --text:#e8f2ff; --muted:#8fb3d9;
+ --cyan:#3fd6ff; --cyan2:#0a8fd6; --glow:rgba(63,214,255,.45); --err:#ff6b6b; --border:#1e3category;
+ --border:#1e3350; --font:'Unbounded',sans-serif; --body:'Manrope',sans-serif; --mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--body);height:100dvh;display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+textarea,input{font-family:inherit;color:inherit}
+.bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bgfx .aur{position:absolute;inset:-40%;
+ background:radial-gradient(40% 48% at 18% 22%,rgba(63,214,255,.45),transparent 60%),
+ radial-gradient(44% 52% at 82% 72%,rgba(10,143,214,.4),transparent 60%);
+ filter:blur(6px);animation:aur 14s ease-in-out infinite alternate}
+@keyframes aur{0%{transform:translate(-4%,-4%) scale(1.05)}50%{transform:translate(5%,6%) scale(1.15)}100%{transform:translate(-5%,4%) scale(1.1)}}
+.bgfx .grid{position:absolute;inset:0;
+ background-image:linear-gradient(rgba(63,214,255,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(63,214,255,.1) 1px,transparent 1px);
+ background-size:44px 44px;mask-image:radial-gradient(70% 60% at 50% 40%,#000 30%,transparent 100%);
+ animation:gm 20s linear infinite}
+@keyframes gm{to{background-position:44px 44px}}
+header{position:relative;z-index:5;flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));
+ background:rgba(6,9,15,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.logo{font-family:var(--font);font-weight:800;font-size:17px;color:var(--cyan);text-shadow:0 0 18px var(--glow)}
+.vbadge{font-family:var(--mono);font-size:9px;color:#041018;background:var(--cyan);border-radius:6px;padding:1px 5px;font-weight:600}
+.tag{color:var(--muted);font-size:12.5px}
+#gear{margin-left:auto;font-size:17px;width:38px;height:38px;border-radius:10px}
+#gear:hover{background:var(--panel2)}
+main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+#chat{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 12px 8px}
+.msg{max-width:88%;padding:12px 14px;border-radius:16px;margin:0 0 10px;line-height:1.55;font-size:15px;
+ white-space:pre-wrap;word-break:break-word;animation:pop .3s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+.msg.user{margin-left:auto;background:linear-gradient(135deg,#0e3550,#0a2540);border:1px solid var(--border)}
+.msg.bot{background:var(--panel);border:1px solid var(--border)}
+.msg code{font-family:var(--mono);font-size:13px;background:var(--panel2);padding:1px 5px;border-radius:5px}
+.msg a.dl{display:inline-block;margin-top:8px;padding:8px 14px;border-radius:10px;font-weight:700;font-size:13px;margin-right:6px;
+ background:linear-gradient(135deg,var(--cyan),var(--cyan2));color:#041018;text-decoration:none;animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 8px var(--glow)}50%{box-shadow:0 0 22px var(--glow)}}
+#thinking{display:none;align-items:center;gap:10px;margin:0 0 12px;padding:10px 14px;max-width:60%;
+ background:var(--panel);border:1px solid var(--border);border-radius:16px;color:var(--muted);font-size:13px}
+#thinking.on{display:flex}
+.orbit{position:relative;width:18px;height:18px}
+.orbit i{position:absolute;inset:0;border-radius:50%;border:2px solid transparent;border-top-color:var(--cyan);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#composer{flex:0 0 auto;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(6,9,15,.9);border-top:1px solid var(--border)}
+.inputRow{display:flex;align-items:flex-end;gap:8px}
+#inp{flex:1 1 auto;min-width:0;resize:none;max-height:120px;border-radius:16px;border:1px solid var(--border);
+ background:var(--panel);padding:12px 14px;font-size:15px;line-height:1.4;outline:none}
+#inp:focus{border-color:var(--cyan);box-shadow:0 0 14px var(--glow)}
+#send{flex:0 0 auto;width:46px;height:46px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:18px;
+ background:linear-gradient(135deg,var(--cyan),var(--cyan2));color:#041018;box-shadow:0 0 22px var(--glow)}
+#send:disabled{opacity:.5;box-shadow:none}
+#hint{color:var(--muted);font-size:11.5px;margin-top:6px;text-align:center}
+#modal{position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6)}
+#modal.on{display:flex}
+.sheet{width:100%;max-width:520px;background:var(--panel);border:1px solid var(--border);border-radius:20px 20px 0 0;
+ padding:18px 16px calc(18px + env(safe-area-inset-bottom));animation:up .3s}
+@keyframes up{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+.sheet h3{font-family:var(--font);font-size:15px;margin-bottom:12px;color:var(--cyan)}
+.sheet label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+.sheet input{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--border);background:var(--panel2);font-size:14px;outline:none}
+.sheet .row{display:flex;gap:8px;margin-top:16px}
+.sheet .row button{flex:1;padding:12px;border-radius:12px;font-weight:700;font-size:14px}
+#mOk{background:linear-gradient(135deg,var(--cyan),var(--cyan2));color:#041018}
+#mCancel{background:var(--panel2);border:1px solid var(--border)}
+</style>
+</head>
+<body>
+<div class="bgfx"><div class="aur"></div><div class="grid"></div></div>
+<header>
+ <span class="logo">Нейро</span><span class="vbadge">v1</span>
+ <span class="tag">— твоя нейросеть, работает без ключей</span>
+ <button id="gear" title="Настройки">⚙️</button>
+</header>
+<main>
+ <div id="chat"></div>
+ <div id="thinking"><div class="orbit"><i></i><i style="animation-duration:1.4s"></i></div>Нейро думает…</div>
+ <div id="composer">
+  <div class="inputRow">
+   <textarea id="inp" rows="1" placeholder="Спроси Нейро о чём угодно…"></textarea>
+   <button id="send">➤</button>
+  </div>
+  <div id="hint">Работает на бесплатном ИИ (Pollinations.ai) — без API-ключей</div>
+ </div>
+</main>
+<div id="modal">
+ <div class="sheet">
+  <h3>⚙️ Настройки</h3>
+  <label for="nick">Твой ник</label>
+  <input id="nick" placeholder="Например: Андрей">
+  <label for="aiName">Имя нейросети</label>
+  <input id="aiName" placeholder="Например: Нейро">
+  <div class="row"><button id="mCancel">Отмена</button><button id="mOk">OK</button></div>
+ </div>
+</div>
+<script>
+(function(){
+'use strict';
+var chatEl=document.getElementById('chat'),inp=document.getElementById('inp'),send=document.getElementById('send'),
+    think=document.getElementById('thinking');
+function store(){try{return JSON.parse(localStorage.getItem('neuro_settings')||'{}');}catch(e){return{};}}
+function save(o){try{localStorage.setItem('neuro_settings',JSON.stringify(o));}catch(e){}}
+function aiName(){return store().aiName||'Нейро';}
+function nick(){return store().nick||'';}
+function saveHistory(h){try{localStorage.setItem('neuro_chat',JSON.stringify(h.slice(-60)));}catch(e){}}
+function loadHistory(){try{return JSON.parse(localStorage.getItem('neuro_chat')||'[]');}catch(e){return[];}}
+function addMsg(role,text,html){var d=document.createElement('div');d.className='msg '+(role==='user'?'user':'bot');
+ if(html){d.innerHTML=html;}else{d.textContent=text;}
+ chatEl.appendChild(d);chatEl.scrollTop=chatEl.scrollHeight;return d;}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function renderBot(text){
+ /* если ответ содержит целый HTML-документ — сделать кнопки открыть/скачать */
+ var m=/<\/html>/i.exec(text);
+ if(m){
+  var html=text;
+  var blob=new Blob([html],{type:'text/html'});
+  var url=URL.createObjectURL(blob);
+  var name='site-'+Date.now()+'.html';
+  var d=addMsg('bot','');
+  d.innerHTML='Сделал сайт! 🎉<br><a class="dl" target="_blank" rel="noopener" href="'+url+'">↗ Открыть сайт</a>'+
+   '<a class="dl" download="'+name+'" href="'+url+'">⬇ Скачать</a>';
+  chatEl.scrollTop=chatEl.scrollHeight;
+  saveHistory(loadHistory().concat([{role:'bot',text:'Сделал сайт с кнопками открыть/скачать.'}]));
+  return;
+ }
+ var html=esc(text).replace(/`([^`]+)`/g,'<code>$1</code>');
+ var d=addMsg('bot','',html);
+ saveHistory(loadHistory().concat([{role:'bot',text:text}]));
+}
+function loadHTML(h){chatEl.innerHTML='';h.forEach(function(m){addMsg(m.role,m.text);});}
+function ask(){
+ var q=(inp.value||'').trim();if(!q)return;
+ inp.value='';addMsg('user',q);send.disabled=true;think.classList.add('on');
+ var hist=loadHistory();hist.push({role:'user',text:q});
+ var sys='Ты — дружелюбная личная нейросеть по имени '+aiName()+(nick()?', разговариваешь с пользователем '+nick():'')+
+  '. Отвечай по-русски, кратко и полезно, с эмодзи.'+
+  ' Если просят сделать сайт — верни ТОЛЬКО полный готовый HTML-код одним сообщением, без пояснений.';
+ var prompt=sys+'\n\n' + hist.slice(-10).map(function(m){return (m.role==='user'?'Пользователь: ':'Нейро: ')+m.text;}).join('\n')+'\nНейро:';
+ fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt)+'?model=openai&referrer=neuro-assistant')
+ .then(function(r){if(!r.ok)throw new Error(r.status);return r.text();})
+ .then(function(t){think.classList.remove('on');send.disabled=false;
+  if(!t||!t.trim()){addMsg('bot','Ответ пришёл пустым — попробуй ещё раз 🙏');return;}
+  renderBot(t.trim());})
+ .catch(function(){think.classList.remove('on');send.disabled=false;
+  addMsg('bot','⚠️ Нет связи с ИИ-сервером. Проверь интернет и попробуй снова.');});
+}
+send.addEventListener('click',ask);
+inp.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask();}});
+var modal=document.getElementById('modal');
+document.getElementById('gear').addEventListener('click',function(){
+ var s=store();document.getElementById('nick').value=s.nick||'';document.getElementById('aiName').value=s.aiName||'Нейро';modal.classList.add('on');});
+document.getElementById('mCancel').addEventListener('click',function(){modal.classList.remove('on');});
+document.getElementById('mOk').addEventListener('click',function(){
+ save({nick:document.getElementById('nick').value.trim(),aiName:document.getElementById('aiName').value.trim()||'Нейро'});
+ document.querySelector('.logo').textContent=aiName();modal.classList.remove('on');});
+loadHistory();
+if(!loadHistory().length){
+ addMsg('bot','Привет'+(nick()?', '+nick():'')+'! 👋 Я '+aiName()+' — твоя нейросеть.\n\nЯ работаю БЕЗ ключей и настроек — просто спроси о чём угодно или попроси сделать сайт: например «сделай сайт про кофе» — и я выдам кнопки «Открыть сайт» и «Скачать».\n\n⚙️ В настройках можно поменять моё имя и свой ник.');
+}
+var s=store();if(s.aiName)document.querySelector('.logo').textContent=s.aiName;
+})();
+</script>
+</body>
+</html>
