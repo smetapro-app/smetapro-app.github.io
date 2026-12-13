@@ -240,7 +240,7 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
  <button id="burger" aria-label="Меню">☰</button>
  <span class="avatar" aria-hidden="true"><img id="avaImg" src="https://res.cloudinary.com/fetch-ai/image/upload/v1797000331/68a0290d-8710-431f-ad1c-e5e5bcf46fb5.jpg" alt="Мета"></span>
  <span class="logo" id="logoText">Мета</span>
- <span class="vbadge">v7.3</span>
+ <span class="vbadge">v7.4</span>
  <span class="tag">— мощный ИИ, работает без ключей</span>
  <button id="gear" aria-label="Настройки">⚙️</button>
 </header>
@@ -325,10 +325,13 @@ var LS={skills:'meta_skills_v3',ai:'meta_ai_cfg_v3',profile:'meta_profile_v1',mo
 var DEFAULT_EP='https://api-inference.modelscope.cn/v1/chat/completions';
 var DEFAULT_MODEL='deepseek-ai/DeepSeek-V3.2';
 var ANTHROPIC_EP='https://api.anthropic.com/v1/messages';
-/* v7.3: бесплатный канал без ключей — цепочка из 8 моделей от сильной к быстрой */
+/* v7.4: бесплатный канал без ключей — цепочка из 8 моделей от сильной к быстрой */
 var POLL_MODELS=['openai-large','openai-reasoning','openai','mistral','deepseek','llama','openai-fast','qwen-coder'];
-/* v7.3: полностью независимый запасной провайдер — Hack Club AI (бесплатно, без ключа, CORS открыт) */
-var HACKCLAW_EP='https://ai.hackclub.com/chat/completions';
+/* v7.4: полностью независимый запасной провайдер — Hack Club AI.
+   Старый адрес /chat/completions отдаёт 404 — API переехал на /proxy/v1/chat/completions
+   и теперь требует поле model (qwen/qwen3-32b — бесплатная дефолтная модель Hack Club). */
+var HACKCLAW_EP='https://ai.hackclub.com/proxy/v1/chat/completions';
+var HACKCLAW_MODEL='qwen/qwen3-32b';
 
 /* stars */
 (function(){var s=$('#stars');for(var i=0;i<50;i++){var d=document.createElement('span');
@@ -488,7 +491,7 @@ $('#mOk').onclick=function(){
 function getAI(){try{return JSON.parse(localStorage.getItem(LS.ai))||{}}catch(e){return{}}}
 $('#gear').onclick=function(){
  var c=getAI();pendingAva=null;
- openModal('Настройки (v7.3)',profileFields().concat([
+ openModal('Настройки (v7.4)',profileFields().concat([
   {id:'endpoint',label:'Endpoint (необязательно). ModelScope: '+DEFAULT_EP+' | Claude: '+ANTHROPIC_EP,ph:c.endpoint||''},
   {id:'model',label:'Модель (необязательно). Для Opus: claude-opus-4-5 | для ModelScope: deepseek-ai/DeepSeek-V3.2',ph:c.model||''},
   {id:'key',label:'API-ключ (необязательно!) — БЕЗ ключа уже работает на бесплатных моделях',ph:'sk-…'}
@@ -674,7 +677,7 @@ function genImage(q){
  img.src='https://image.pollinations.ai/prompt/'+encodeURIComponent(p)+'?width=1024&height=1024&nologo=true&seed='+Math.floor(Math.random()*1e6);
 }
 
-/* ===== v7.3: бесплатные каналы (Pollinations) — 4 транспорта × 8 моделей ===== */
+/* ===== v7.4: бесплатные каналы (Pollinations) — 4 транспорта × 8 моделей ===== */
 function pollPost(model,prompt,timeoutMs){
  var ctrl=new AbortController();
  var timer=setTimeout(function(){ctrl.abort()},timeoutMs||45000);
@@ -717,13 +720,14 @@ function pollGetPlain(prompt,timeoutMs){
  .then(function(t){if(!t||!t.trim())throw new Error('empty');return t.trim()})
  .catch(function(e){clearTimeout(timer);throw e});
 }
-/* v7.3: ЗАПАСНОЙ ПРОВАЙДЕР — Hack Club AI, полностью независимый от Pollinations */
+/* v7.4: ЗАПАСНОЙ ПРОВАЙДЕР — Hack Club AI, полностью независимый от Pollinations.
+   Новый API: POST /proxy/v1/chat/completions, обязателен model (qwen/qwen3-32b), без ключа. */
 function hackClub(prompt,timeoutMs){
  var ctrl=new AbortController();
  var timer=setTimeout(function(){ctrl.abort()},timeoutMs||60000);
  return fetch(HACKCLAW_EP,{
   method:'POST',headers:{'Content-Type':'application/json'},
-  body:JSON.stringify({messages:[{role:'user',content:prompt}]}),
+  body:JSON.stringify({model:HACKCLAW_MODEL,messages:[{role:'user',content:prompt}],stream:false}),
   signal:ctrl.signal
  }).then(function(r){clearTimeout(timer);if(!r.ok)throw new Error('http '+r.status);return r.json()})
  .then(function(j){
@@ -833,7 +837,7 @@ function callMeta(q,files){
 /* init */
 applyProfile();
 renderSkills();
-addMsg('Привет! Я '+getName()+' v7.3 🤖\n\nЧто нового:\n• 🛡 Надёжность: добавлен полностью независимый запасной ИИ-провайдер — если основной бесплатный канал лежит, я всё равно отвечу\n• 💬 Режимы «Обычный / Эксперт / Кодер» — кнопки над полем ввода\n• 🎨 Генерация картинок — «нарисуй кота в космосе» прямо в чате\n• 🎤 Голосовой ввод — нажми 🎤 и говори\n• 🔊 Озвучка ответов — кнопка «Озвучить» под ответом\n• «Сделай сайт про кофе» — пришлю готовый HTML с кнопками «👁 Открыть сайт» и «⬇ Скачать»\n• 📎 — прикрепи файл, и я его прочитаю\n\nВсё работает БЕЗ ключей, а меня можно переименовать и дать мне фото (☰ → «✏️ Изменить профиль»).','bot');
+addMsg('Привет! Я '+getName()+' v7.4 🤖\n\nЧто нового:\n• 🛡 Починен запасной канал: Hack Club AI переехал на новый API (старый адрес отдавал 404) — теперь резервный провайдер снова отвечает, даже когда основной бесплатный канал лежит\n• 💬 Режимы «Обычный / Эксперт / Кодер» — кнопки над полем ввода\n• 🎨 Генерация картинок — «нарисуй кота в космосе» прямо в чате\n• 🎤 Голосовой ввод — нажми 🎤 и говори\n• 🔊 Озвучка ответов — кнопка «Озвучить» под ответом\n• «Сделай сайт про кофе» — пришлю готовый HTML с кнопками «👁 Открыть сайт» и «⬇ Скачать»\n• 📎 — прикрепи файл, и я его прочитаю\n\nВсё работает БЕЗ ключей, а меня можно переименовать и дать мне фото (☰ → «✏️ Изменить профиль»).','bot');
 })();
 </script>
 </body>
