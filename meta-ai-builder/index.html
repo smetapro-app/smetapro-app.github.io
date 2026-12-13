@@ -90,6 +90,11 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
 @keyframes glowbtn{0%,100%{box-shadow:0 0 8px var(--glow)}50%{box-shadow:0 0 22px var(--glow)}}
 .msg code{font-family:var(--mono);font-size:13px;background:var(--panel2);padding:1px 5px;border-radius:5px}
 .msg .engine{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:8px;opacity:.8}
+.msg img.genimg{max-width:100%;border-radius:12px;margin-top:8px;display:block}
+.msg .speak{margin-top:8px;margin-right:6px;background:var(--panel2);border:1px solid var(--border);color:var(--muted);border-radius:10px;padding:6px 12px;font-size:12.5px}
+.msg .speak:hover{border-color:var(--green);color:var(--green)}
+.caret{display:inline-block;width:7px;height:15px;background:var(--green);animation:blink .8s steps(1) infinite;vertical-align:text-bottom}
+@keyframes blink{50%{opacity:0}}
 .botrow{display:flex;align-items:flex-end;gap:8px;margin:0 0 10px;max-width:88%}
 .botrow .msg{margin:0;flex:1 1 auto;max-width:none}
 .mini{width:28px;height:28px;border-radius:50%;flex:0 0 auto;padding:1.5px;
@@ -120,6 +125,9 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
 /* ---------- composer ---------- */
 #composer{flex:0 0 auto;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(5,15,9,.9);
  border-top:1px solid var(--border)}
+#modes{display:flex;gap:6px;padding:0 0 6px;flex-wrap:wrap}
+#modes button{font-size:12px;font-weight:600;padding:6px 12px;border-radius:20px;background:var(--panel2);border:1px solid var(--border);color:var(--muted);transition:all .2s}
+#modes button.on{color:#04170c;background:linear-gradient(135deg,var(--green),var(--green2));border-color:transparent;box-shadow:0 0 14px var(--glow)}
 #attachRow{display:none;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 #attachRow.on{display:flex}
 .chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;background:var(--panel2);border:1px solid var(--border);
@@ -133,6 +141,7 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
 .round{flex:0 0 auto;width:46px;height:46px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:18px;
  background:var(--panel2);border:1px solid var(--border);transition:transform .15s}
 .round:active{transform:scale(.9)}
+#mic.rec{background:var(--err);border-color:var(--err);color:#fff;animation:glowbtn 1s ease-in-out infinite}
 #send{background:linear-gradient(135deg,var(--green),var(--green2));color:#04170c;border:none;box-shadow:0 0 22px var(--glow);
  transition:box-shadow .3s,transform .15s}
 #send:not(:disabled){animation:glowbtn 2.4s ease-in-out infinite}
@@ -231,7 +240,7 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
  <button id="burger" aria-label="Меню">☰</button>
  <span class="avatar" aria-hidden="true"><img id="avaImg" src="https://res.cloudinary.com/fetch-ai/image/upload/v1797000331/68a0290d-8710-431f-ad1c-e5e5bcf46fb5.jpg" alt="Мета"></span>
  <span class="logo" id="logoText">Мета</span>
- <span class="vbadge">v6</span>
+ <span class="vbadge">v7</span>
  <span class="tag">— мощный ИИ, работает без ключей</span>
  <button id="gear" aria-label="Настройки">⚙️</button>
 </header>
@@ -244,10 +253,16 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
    <div id="thinking"><span class="mini"><img id="thinkImg" src="https://res.cloudinary.com/fetch-ai/image/upload/v1797000331/68a0290d-8710-431f-ad1c-e5e5bcf46fb5.jpg" alt=""></span><div class="orbit"><i></i><i></i></div><span id="thinkLabel">Мета думает…</span></div>
   </div>
   <div id="composer">
+   <div id="modes">
+    <button data-mode="normal" class="on">💬 Обычный</button>
+    <button data-mode="expert">🧠 Эксперт</button>
+    <button data-mode="coder">💻 Кодер</button>
+   </div>
    <div id="attachRow"></div>
    <div class="inputRow">
     <button class="round" id="attach" aria-label="Прикрепить файл">📎</button>
-    <textarea id="inp" rows="1" placeholder="Спроси Мету или попроси сделать сайт…"></textarea>
+    <textarea id="inp" rows="1" placeholder="Спроси Мету, попроси сайт или картинку…"></textarea>
+    <button class="round" id="mic" aria-label="Голосовой ввод">🎤</button>
     <button class="round" id="send" aria-label="Отправить">➤</button>
    </div>
    <div style="color:var(--muted);font-size:11px;text-align:center;margin-top:6px">Работает без ключей на бесплатных ИИ-моделях с авто-выбором (ключ в ⚙️ — опция для ещё большей мощности)</div>
@@ -306,11 +321,11 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
 'use strict';
 var $=function(s){return document.querySelector(s)};
 var AVA='https://res.cloudinary.com/fetch-ai/image/upload/v1797000331/68a0290d-8710-431f-ad1c-e5e5bcf46fb5.jpg';
-var LS={skills:'meta_skills_v3',ai:'meta_ai_cfg_v3',profile:'meta_profile_v1'};
+var LS={skills:'meta_skills_v3',ai:'meta_ai_cfg_v3',profile:'meta_profile_v1',mode:'meta_mode_v1'};
 var DEFAULT_EP='https://api-inference.modelscope.cn/v1/chat/completions';
 var DEFAULT_MODEL='deepseek-ai/DeepSeek-V3.2';
 var ANTHROPIC_EP='https://api.anthropic.com/v1/messages';
-/* v6.3: бесплатный канал без ключей — цепочка моделей от сильной к быстрой */
+/* v7: бесплатный канал без ключей — цепочка моделей от сильной к быстрой */
 var POLL_MODELS=['openai-large','openai-reasoning','openai','mistral'];
 
 /* stars */
@@ -341,7 +356,7 @@ function applyProfile(){
  $('#thinkLabel').textContent=n+' думает…';
  $('#pName').textContent=n;
  $('#skSub').textContent='Скилл — инструкция для '+n+': как отвечать, что знать. Все скиллы подключаются к каждому ответу.';
- $('#inp').placeholder='Спроси '+n+' или попроси сделать сайт…';
+ $('#inp').placeholder='Спроси '+n+', попроси сайт или картинку…';
  document.title=n+' — сайты, файлы, ответы на всё';
 }
 function fitImage(file,cb){
@@ -471,7 +486,7 @@ $('#mOk').onclick=function(){
 function getAI(){try{return JSON.parse(localStorage.getItem(LS.ai))||{}}catch(e){return{}}}
 $('#gear').onclick=function(){
  var c=getAI();pendingAva=null;
- openModal('Настройки (v6)',profileFields().concat([
+ openModal('Настройки (v7)',profileFields().concat([
   {id:'endpoint',label:'Endpoint (необязательно). ModelScope: '+DEFAULT_EP+' | Claude: '+ANTHROPIC_EP,ph:c.endpoint||''},
   {id:'model',label:'Модель (необязательно). Для Opus: claude-opus-4-5 | для ModelScope: deepseek-ai/DeepSeek-V3.2',ph:c.model||''},
   {id:'key',label:'API-ключ (необязательно!) — БЕЗ ключа уже работает на бесплатных моделях',ph:'sk-…'}
@@ -517,31 +532,66 @@ function addMsg(text,role,files){
  if(role==='bot'){botWrap().appendChild(d)}else{feed.appendChild(d)}
  scrollToBottom();return d;
 }
+/* озвучка ответа */
+function speak(text){
+ if(!window.speechSynthesis)return;
+ var u=new SpeechSynthesisUtterance(String(text).replace(/```[\s\S]*?```/g,' код ').slice(0,600));
+ u.lang='ru-RU';u.rate=1.05;
+ if(speechSynthesis.speaking)speechSynthesis.cancel();
+ speechSynthesis.speak(u);
+}
+function speakBtn(getText){
+ var b=document.createElement('button');b.className='speak';b.textContent='🔊 Озвучить';
+ b.onclick=function(){if(window.speechSynthesis&&speechSynthesis.speaking){speechSynthesis.cancel();b.textContent='🔊 Озвучить';return;}
+  speak(getText());b.textContent='⏹ Стоп';};
+ return b;
+}
+/* эффект печати (стриминг) */
+function typeInto(el,text,done){
+ var i=0,caret=document.createElement('span');caret.className='caret';
+ var iv=setInterval(function(){
+  i=Math.min(text.length,i+5);
+  el.textContent=text.slice(0,i);el.appendChild(caret);
+  scrollToBottom();
+  if(i>=text.length){clearInterval(iv);caret.remove();done&&done();}
+ },14);
+}
 function addRich(t,engine){
  var d=document.createElement('div');d.className='msg bot';
- d.textContent=t;
  var m=t.match(/```html\n([\s\S]*?)```/);
- if(m){
-  var html=m[1];
+ var htmlTag=/<\/html>/i.test(t);
+ if(m||htmlTag){
+  var html=m?m[1]:t;
+  d.textContent='Сделал сайт! 🎉';
   var a=document.createElement('a');a.className='dl';a.textContent='⬇ Скачать HTML';
   a.href='data:text/html;charset=utf-8,'+encodeURIComponent(html);a.download='meta-site.html';d.appendChild(a);
   var v=document.createElement('a');v.className='dl view';v.textContent='👁 Открыть сайт';
   v.href='#';v.onclick=function(e){e.preventDefault();openPreview(html,'Сайт от '+getName())};d.appendChild(v);
  }else{
-  var m2=/<\/html>/i.exec(t);
-  if(m2){
-   var html2=t;lastHtml=html2;
-   var a2=document.createElement('a');a2.className='dl';a2.textContent='⬇ Скачать HTML';
-   a2.href='data:text/html;charset=utf-8,'+encodeURIComponent(html2);a2.download='meta-site.html';d.appendChild(a2);
-   var v2=document.createElement('a');v2.className='dl view';v2.textContent='👁 Открыть сайт';
-   v2.href='#';v2.onclick=function(e){e.preventDefault();openPreview(html2,'Сайт от '+getName())};d.appendChild(v2);
-  }
+  /* эффект печати, затем оформление */
+  typeInto(d,t,function(){
+   d.innerHTML='';
+   d.innerHTML=String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/`([^`]+)`/g,'<code>$1</code>');
+   d.appendChild(speakBtn(function(){return t;}));
+   if(engine){var e=document.createElement('div');e.className='engine';e.textContent='модель: '+engine;d.appendChild(e)}
+   scrollToBottom();
+  });
+  botWrap().appendChild(d);scrollToBottom();
+  return;
  }
- if(engine){var e=document.createElement('div');e.className='engine';e.textContent='модель: '+engine;d.appendChild(e)}
+ if(engine){var e2=document.createElement('div');e2.className='engine';e2.textContent='модель: '+engine;d.appendChild(e2)}
  botWrap().appendChild(d);scrollToBottom();
 }
 function scrollToBottom(){scroll.scrollTop=scroll.scrollHeight}
 function thinking(on){$('#thinking').classList.toggle('on',on)}
+
+/* ---------- режимы (Обычный/Эксперт/Кодер) ---------- */
+function getMode(){try{return localStorage.getItem(LS.mode)||'normal'}catch(e){return 'normal'}}
+function setMode(m){try{localStorage.setItem(LS.mode,m)}catch(e){}}
+var modeBtns=document.querySelectorAll('#modes button');
+function paintModes(){modeBtns.forEach(function(b){b.classList.toggle('on',b.dataset.mode===getMode())})}
+modeBtns.forEach(function(b){b.addEventListener('click',function(){setMode(b.dataset.mode);paintModes()})});
+paintModes();
 
 /* attachments */
 $('#attach').onclick=function(){$('#filePick').click()};
@@ -579,9 +629,26 @@ send.onclick=function(){
 inp.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send.onclick()}});
 inp.addEventListener('input',function(){inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,120)+'px'});
 
+/* ---------- голосовой ввод (Web Speech API) ---------- */
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,recOn=false;
+if(SR){
+ rec=new SR();rec.lang='ru-RU';rec.interimResults=false;rec.maxAlternatives=1;
+ rec.onresult=function(e){inp.value=e.results[0][0].transcript;inp.dispatchEvent(new Event('input'))};
+ rec.onend=function(){recOn=false;$('#mic').classList.remove('rec')};
+ rec.onerror=function(){recOn=false;$('#mic').classList.remove('rec')};
+}
+$('#mic').onclick=function(){
+ if(!SR){alert('Голосовой ввод не поддерживается этим браузером. Попробуй Chrome.');return}
+ if(recOn){rec.stop();return}
+ recOn=true;$('#mic').classList.add('rec');try{rec.start()}catch(e){}
+};
+
 function systemPrompt(){
  var sk=getSkills();
  var p='Ты — '+getName()+', дружелюбный ИИ-помощник на русском языке. Отвечай полезно и по делу. Можешь писать тексты, планы, код и целые HTML-сайты (в блоке ```html — тогда появится кнопка «Открыть сайт» для просмотра).';
+ var md=getMode();
+ if(md==='expert')p+=' РЕЖИМ «ЭКСПЕРТ»: отвечай глубоко и структурно — как эксперт в теме. Разбивай ответ на пункты, давай конкретные советы, цифры и примеры.';
+ if(md==='coder')p+=' РЕЖИМ «КОДЕР»: ты опытный программист. Давай рабочий, готовый к запуску код с пояснениями и учётом edge cases, лучшие практики. Если просят сайт — верни полный готовый HTML в блоке ```html.';
  if(sk.length)p+='\n\nСкиллы (всегда учитывай):\n'+sk.map(function(s){return '- '+s.title+': '+(s.desc||'')}).join('\n');
  return p;
 }
@@ -591,13 +658,27 @@ function buildUserContent(q,files){
  return t;
 }
 
-/* ===== v6: бесплатный ключевой канал (Pollinations) с перебором моделей ===== */
+/* ===== v7: генерация картинок (Pollinations Image API, бесплатно) ===== */
+function drawReq(q){
+ return /(нарисуй|нарисуйте|сгенерируй\s*(картинк|изображен|фото)|сделай\s*(картинк|изображен|фото)|картинка|рисунок|draw\s|image\s*of|generate\s*image)/i.test(q);
+}
+function genImage(q){
+ var p=(q||'').replace(/^(пожалуйста|нарисуй|нарисуйте|сгенерируй|сделай)\s*/i,'').trim()||'beautiful abstract art';
+ var d=document.createElement('div');d.className='msg bot';d.textContent='🎨 Генерирую картинку по запросу «'+p+'»…';
+ botWrap().appendChild(d);scrollToBottom();
+ var img=new Image();img.className='genimg';img.alt=p;
+ img.onload=function(){d.textContent='Вот картинка по запросу «'+p+'»: ';d.appendChild(img);scrollToBottom()};
+ img.onerror=function(){d.textContent='⚠️ Не удалось сгенерировать картинку. Попробуй переформулировать запрос.'};
+ img.src='https://image.pollinations.ai/prompt/'+encodeURIComponent(p)+'?width=1024&height=1024&nologo=true&seed='+Math.floor(Math.random()*1e6);
+}
+
+/* ===== v6.3+: бесплатный ключевой канал (Pollinations) с перебором моделей ===== */
 function pollPost(model,prompt,timeoutMs){
  var ctrl=new AbortController();
  var timer=setTimeout(function(){ctrl.abort()},timeoutMs||45000);
  return fetch('https://text.pollinations.ai/',{
   method:'POST',headers:{'Content-Type':'application/json'},
-  body:JSON.stringify({messages:[{role:'user',content:prompt}],model:model,referrer:'meta-ai-builder-v6',seed:Math.floor(Math.random()*1e6)}),
+  body:JSON.stringify({messages:[{role:'user',content:prompt}],model:model,referrer:'meta-ai-builder-v7',seed:Math.floor(Math.random()*1e6)}),
   signal:ctrl.signal
  }).then(function(r){clearTimeout(timer);if(!r.ok)throw new Error('http '+r.status);return r.text()})
  .then(function(t){if(!t||!t.trim())throw new Error('empty');return t.trim()})
@@ -606,7 +687,7 @@ function pollPost(model,prompt,timeoutMs){
 function pollGet(model,prompt,timeoutMs){
  var ctrl=new AbortController();
  var timer=setTimeout(function(){ctrl.abort()},timeoutMs||60000);
- return fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt)+'?model='+encodeURIComponent(model)+'&referrer=meta-ai-builder-v6',{signal:ctrl.signal})
+ return fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt)+'?model='+encodeURIComponent(model)+'&referrer=meta-ai-builder-v7',{signal:ctrl.signal})
  .then(function(r){clearTimeout(timer);if(!r.ok)throw new Error('http '+r.status);return r.text()})
  .then(function(t){if(!t||!t.trim())throw new Error('empty');return t.trim()})
  .catch(function(e){clearTimeout(timer);throw e});
@@ -627,10 +708,15 @@ function askPollinations(prompt){
 /* главный вызов: с ключом — ModelScope/Claude, без ключа — бесплатная мощная цепочка */
 function callMeta(q,files){
  busy=true;send.disabled=true;thinking(true);
+ /* запрос картинки — генерируем сразу, без текстовой модели */
+ if(q&&drawReq(q)&&!files.length){
+  thinking(false);busy=false;send.disabled=false;
+  genImage(q);return;
+ }
  var cfg=getAI();
  var sys=systemPrompt(),usr=buildUserContent(q,files);
  if(!cfg.key){
-  /* БЕЗ КЛЮЧА: бесплатная много-модельная цепочка (Нейро v2 engine) */
+  /* БЕЗ КЛЮЧА: бесплатная много-модельная цепочка (Нейро v3 engine) */
   var prompt=sys+'\n\n'+usr;
   askPollinations(prompt).then(function(res){
    thinking(false);addRich(res.text,res.engine);
@@ -688,8 +774,8 @@ function callMeta(q,files){
 /* init */
 applyProfile();
 renderSkills();
-addMsg('Привет! Я '+getName()+' v6 🤖\n\nТеперь я мощнее и работаю БЕЗ ключей:\n• Авто-выбор из 4 ИИ-моделей — если одна занята, переключаюсь на другую\n• «Сделай сайт про кофе» — пришлю готовый HTML с кнопками «👁 Открыть сайт» и «⬇ Скачать»\n• «Напиши текст / план / код»\n• 📎 — прикрепи файл, и я его прочитаю\n\nМеня можно переименовать и дать мне своё фото — нажми ☰ и «✏️ Изменить профиль».','bot');
+addMsg('Привет! Я '+getName()+' v7 🤖\n\nЧто нового:\n• 💬 Режимы «Обычный / Эксперт / Кодер» — кнопки над полем ввода\n• 🎨 Генерация картинок — «нарисуй кота в космосе» прямо в чате\n• 🎤 Голосовой ввод — нажми 🎤 и говори\n• 🔊 Озвучка ответов — кнопка «Озвучить» под ответом\n• ⌨️ Ответы появляются по буквам, как в живом чате\n• «Сделай сайт про кофе» — пришлю готовый HTML с кнопками «👁 Открыть сайт» и «⬇ Скачать»\n• 📎 — прикрепи файл, и я его прочитаю\n\nВсё по-прежнему работает БЕЗ ключей, а меня можно переименовать и дать мне фото (☰ → «✏️ Изменить профиль»).','bot');
 })();
-</script> 
+</script>
 </body> <script src="profile-nickname-patch.js"></script>
 </html>
