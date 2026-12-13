@@ -240,7 +240,7 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
  <button id="burger" aria-label="Меню">☰</button>
  <span class="avatar" aria-hidden="true"><img id="avaImg" src="https://res.cloudinary.com/fetch-ai/image/upload/v1797000331/68a0290d-8710-431f-ad1c-e5e5bcf46fb5.jpg" alt="Мета"></span>
  <span class="logo" id="logoText">Мета</span>
- <span class="vbadge">v7</span>
+ <span class="vbadge">v7.2</span>
  <span class="tag">— мощный ИИ, работает без ключей</span>
  <button id="gear" aria-label="Настройки">⚙️</button>
 </header>
@@ -325,8 +325,8 @@ var LS={skills:'meta_skills_v3',ai:'meta_ai_cfg_v3',profile:'meta_profile_v1',mo
 var DEFAULT_EP='https://api-inference.modelscope.cn/v1/chat/completions';
 var DEFAULT_MODEL='deepseek-ai/DeepSeek-V3.2';
 var ANTHROPIC_EP='https://api.anthropic.com/v1/messages';
-/* v7.1: бесплатный канал без ключей — цепочка из 6 моделей от сильной к быстрой (защита от «все модели заняты») */
-var POLL_MODELS=['openai-large','openai-reasoning','openai','mistral','deepseek','llama'];
+/* v7.2: бесплатный канал без ключей — цепочка из 8 моделей от сильной к быстрой (защита от «все модели заняты») */
+var POLL_MODELS=['openai-large','openai-reasoning','openai','mistral','deepseek','llama','openai-fast','qwen-coder'];
 
 /* stars */
 (function(){var s=$('#stars');for(var i=0;i<50;i++){var d=document.createElement('span');
@@ -486,7 +486,7 @@ $('#mOk').onclick=function(){
 function getAI(){try{return JSON.parse(localStorage.getItem(LS.ai))||{}}catch(e){return{}}}
 $('#gear').onclick=function(){
  var c=getAI();pendingAva=null;
- openModal('Настройки (v7)',profileFields().concat([
+ openModal('Настройки (v7.2)',profileFields().concat([
   {id:'endpoint',label:'Endpoint (необязательно). ModelScope: '+DEFAULT_EP+' | Claude: '+ANTHROPIC_EP,ph:c.endpoint||''},
   {id:'model',label:'Модель (необязательно). Для Opus: claude-opus-4-5 | для ModelScope: deepseek-ai/DeepSeek-V3.2',ph:c.model||''},
   {id:'key',label:'API-ключ (необязательно!) — БЕЗ ключа уже работает на бесплатных моделях',ph:'sk-…'}
@@ -672,7 +672,7 @@ function genImage(q){
  img.src='https://image.pollinations.ai/prompt/'+encodeURIComponent(p)+'?width=1024&height=1024&nologo=true&seed='+Math.floor(Math.random()*1e6);
 }
 
-/* ===== v7.1: бесплатный ключевой канал (Pollinations) с перебором 6 моделей ===== */
+/* ===== v7.2: бесплатный ключевой канал (Pollinations) — 4 разных транспорта × 8 моделей ===== */
 function pollPost(model,prompt,timeoutMs){
  var ctrl=new AbortController();
  var timer=setTimeout(function(){ctrl.abort()},timeoutMs||45000);
@@ -684,6 +684,22 @@ function pollPost(model,prompt,timeoutMs){
  .then(function(t){if(!t||!t.trim())throw new Error('empty');return t.trim()})
  .catch(function(e){clearTimeout(timer);throw e});
 }
+/* v7.2: OpenAI-совместимый POST на /openai — второй транспорт, иногда жив, когда основной лежит */
+function pollOpenai(model,prompt,timeoutMs){
+ var ctrl=new AbortController();
+ var timer=setTimeout(function(){ctrl.abort()},timeoutMs||45000);
+ return fetch('https://text.pollinations.ai/openai',{
+  method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({model:model,messages:[{role:'user',content:prompt}],referrer:'meta-ai-builder-v7'}),
+  signal:ctrl.signal
+ }).then(function(r){clearTimeout(timer);if(!r.ok)throw new Error('http '+r.status);return r.json()})
+ .then(function(j){
+  var t=(j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'';
+  if(!t||!t.trim())throw new Error('empty');
+  return t.trim();
+ })
+ .catch(function(e){clearTimeout(timer);throw e});
+}
 function pollGet(model,prompt,timeoutMs){
  var ctrl=new AbortController();
  var timer=setTimeout(function(){ctrl.abort()},timeoutMs||60000);
@@ -692,15 +708,37 @@ function pollGet(model,prompt,timeoutMs){
  .then(function(t){if(!t||!t.trim())throw new Error('empty');return t.trim()})
  .catch(function(e){clearTimeout(timer);throw e});
 }
+/* v7.2: GET без указания модели — третий транспорт, часто работает, когда модельные роуты заняты */
+function pollGetPlain(prompt,timeoutMs){
+ var ctrl=new AbortController();
+ var timer=setTimeout(function(){ctrl.abort()},timeoutMs||60000);
+ return fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt)+'?referrer=meta-ai-builder-v7&seed='+Math.floor(Math.random()*1e6),{signal:ctrl.signal})
+ .then(function(r){clearTimeout(timer);if(!r.ok)throw new Error('http '+r.status);return r.text()})
+ .then(function(t){if(!t||!t.trim())throw new Error('empty');return t.trim()})
+ .catch(function(e){clearTimeout(timer);throw e});
+}
 function askPollinations(prompt){
- var i=0,attempt=0;
+ var i=0;
+ var transports=[
+  function(m){return pollPost(m,prompt,45000)},
+  function(m){return pollOpenai(m,prompt,45000)},
+  function(m){return pollGet(m,prompt,60000)}
+ ];
+ function tryTransport(ti,model){
+  if(ti>=transports.length)return Promise.reject(new Error('transport_failed'));
+  $('#thinkLabel').textContent=getName()+' думает… (модель '+model+', канал '+(ti+1)+'/3)';
+  return transports[ti](model).then(function(t){return {text:t,engine:model}})
+   .catch(function(){return tryTransport(ti+1,model)});
+ }
  function next(){
-  if(i>=POLL_MODELS.length)return Promise.reject(new Error('all_failed'));
+  if(i>=POLL_MODELS.length){
+   /* последний шанс: GET вообще без модели */
+   $('#thinkLabel').textContent=getName()+' думает… (последний канал)';
+   return pollGetPlain(prompt,60000).then(function(t){return {text:t,engine:'free'}})
+    .catch(function(){return Promise.reject(new Error('all_failed'))});
+  }
   var model=POLL_MODELS[i];
-  $('#thinkLabel').textContent=getName()+' думает… (модель '+model+(attempt?' · повтор':'')+')';
-  var fn=attempt===0?pollPost:pollGet;
-  return fn(model,prompt,attempt===0?45000:60000).then(function(t){return {text:t,engine:model}})
-   .catch(function(){attempt++;if(attempt>1){attempt=0;i++;}return next();});
+  return tryTransport(0,model).catch(function(){i++;return next()});
  }
  return next();
 }
@@ -722,7 +760,7 @@ function callMeta(q,files){
    thinking(false);addRich(res.text,res.engine);
   }).catch(function(){
    thinking(false);
-   addMsg('Все бесплатные модели сейчас заняты — попробуй ещё раз через минуту 🙏 (или вставь API-ключ в ⚙️ настройках для максимальной мощности)','bot');
+   addMsg('Все бесплатные модели сейчас перегружены 😔 Попробуй ещё раз через минуту — я подключаюсь к 8 моделям через 4 разных канала, обычно помогает повтор. Если хочется максимальной стабильности, вставь API-ключ в ⚙️ настройках.','bot');
   }).finally(function(){busy=false;send.disabled=false;thinking(false)});
   return;
  }
@@ -774,7 +812,7 @@ function callMeta(q,files){
 /* init */
 applyProfile();
 renderSkills();
-addMsg('Привет! Я '+getName()+' v7 🤖\n\nЧто нового:\n• 💬 Режимы «Обычный / Эксперт / Кодер» — кнопки над полем ввода\n• 🎨 Генерация картинок — «нарисуй кота в космосе» прямо в чате\n• 🎤 Голосовой ввод — нажми 🎤 и говори\n• 🔊 Озвучка ответов — кнопка «Озвучить» под ответом\n• ⌨️ Ответы появляются по буквам, как в живом чате\n• «Сделай сайт про кофе» — пришлю готовый HTML с кнопками «👁 Открыть сайт» и «⬇ Скачать»\n• 📎 — прикрепи файл, и я его прочитаю\n\nВсё по-прежнему работает БЕЗ ключей, а меня можно переименовать и дать мне фото (☰ → «✏️ Изменить профиль»).','bot');
+addMsg('Привет! Я '+getName()+' v7.2 🤖\n\nЧто нового:\n• 🛡 Надёжность: теперь 8 бесплатных моделей через 4 разных канала подключения — стало заметно меньше ошибок «модели заняты»\n• 💬 Режимы «Обычный / Эксперт / Кодер» — кнопки над полем ввода\n• 🎨 Генерация картинок — «нарисуй кота в космосе» прямо в чате\n• 🎤 Голосовой ввод — нажми 🎤 и говори\n• 🔊 Озвучка ответов — кнопка «Озвучить» под ответом\n• «Сделай сайт про кофе» — пришлю готовый HTML с кнопками «👁 Открыть сайт» и «⬇ Скачать»\n• 📎 — прикрепи файл, и я его прочитаю\n\nВсё работает БЕЗ ключей, а меня можно переименовать и дать мне фото (☰ → «✏️ Изменить профиль»).','bot');
 })();
 </script>
 </body>
