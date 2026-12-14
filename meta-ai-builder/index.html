@@ -3,32 +3,41 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Мета — ИИ-конструктор сайтов</title>
-<meta name="description" content="Опиши сайт словами — Мета его соберёт. ИИ-чат на весь экран.">
+<title>Разработчик — ИИ-конструктор сайтов</title>
+<meta name="description" content="Опиши сайт словами — Разработчик соберёт. ИИ-чат на весь экран.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0A0C12; --side:#0D0F17; --panel:#11141D; --panel2:#161A26; --line:#232838;
-  --text:#ECEAF6; --dim:#8B8FA5; --violet:#8B7BFF; --cyan:#5BD9D9;
+  --bg:#051205; --side:#071807; --panel:#0D2B0D; --panel2:#0F2F0F; --line:#1B4A22;
+  --text:#E0F7EA; --dim:#7FA88A; --green:#00FF8C;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100%}
-body{background:var(--bg);color:var(--text);font-family:'Manrope',sans-serif;overflow:hidden}
+body{
+  background:radial-gradient(circle at center, #0A1F0A 0%, #051205 60%, #000 100%);
+  color:var(--text);font-family:'Manrope',sans-serif;overflow:hidden;position:relative
+}
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(0,255,140,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,140,.05) 1px, transparent 1px);
+  background-size:40px 40px;
+}
 .mono{font-family:'JetBrains Mono',monospace}
 button{font-family:inherit;cursor:pointer}
-:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:4px}
-
-.app{display:flex;height:100vh}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:4px}
+.app{display:flex;height:100vh;position:relative;z-index:1}
 
 /* ---- sidebar ---- */
-.side{width:280px;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;
+.side{width:280px;background:rgba(7,24,7,.92);border-right:1px solid var(--line);display:flex;flex-direction:column;
   transition:margin-left .25s ease}
 .side.hide{margin-left:-280px}
 .side-head{display:flex;align-items:center;gap:10px;padding:18px 16px;border-bottom:1px solid var(--line)}
-.logo{display:flex;align-items:center;gap:10px;font-family:'Unbounded';font-weight:800;font-size:16px;letter-spacing:.04em}
-.logo-mark{width:24px;height:24px;border-radius:8px;background:linear-gradient(135deg,var(--violet),var(--cyan))}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Unbounded';font-weight:800;font-size:16px;letter-spacing:.04em;color:var(--green);text-shadow:0 0 10px rgba(0,255,140,.6)}
+.logo-mark{width:24px;height:24px;border-radius:8px;background:linear-gradient(135deg,var(--green),#00B36B);box-shadow:0 0 12px rgba(0,255,140,.6)}
 .side-body{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px}
 .side-btn{display:flex;align-items:center;gap:10px;width:100%;background:none;border:1px solid transparent;color:var(--dim);
   border-radius:12px;padding:11px 14px;font-size:14px;text-align:left}
@@ -36,85 +45,94 @@ button{font-family:inherit;cursor:pointer}
 .side-btn.active{background:var(--panel2);color:var(--text);border-color:var(--line)}
 .side-sep{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);padding:14px 14px 4px}
 .side-foot{padding:14px 16px;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;font-size:13px;color:var(--dim)}
-.side-foot .ava{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--violet),#6C8CFF);
-  display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px}
+.side-foot .ava{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--green),#00B36B);
+  display:grid;place-items:center;color:#031503;font-weight:700;font-size:13px;box-shadow:0 0 10px rgba(0,255,140,.6)}
 .side-foot strong{color:var(--text);display:block;font-size:13.5px}
 .side-foot .edit{margin-left:auto;background:none;border:1px solid var(--line);color:var(--dim);border-radius:8px;padding:5px 10px;font-size:12px}
-.side-foot .edit:hover{color:var(--text);border-color:var(--violet)}
+.side-foot .edit:hover{color:var(--green);border-color:var(--green)}
 
 /* ---- main ---- */
 .main{flex:1;display:flex;flex-direction:column;min-width:0}
-.topbar{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line);background:rgba(10,12,18,.85)}
+.topbar{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line);background:rgba(3,10,3,.85)}
 .burger{background:none;border:1px solid var(--line);color:var(--dim);border-radius:10px;padding:7px 11px;font-size:15px}
-.burger:hover{color:var(--text);border-color:var(--violet)}
-.topbar .ttl{font-weight:700;font-size:15px}
-.topbar .st{font-size:12px;color:var(--cyan);display:flex;align-items:center;gap:6px}
-.topbar .st .dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);animation:pl 2s infinite}
-@keyframes pl{50%{opacity:.35}}
+.burger:hover{color:var(--green);border-color:var(--green)}
+.topbar .ttl{font-weight:800;font-size:17px;color:var(--green);text-shadow:0 0 12px rgba(0,255,140,.65)}
+.ver-badge{background:#2A2A2A;color:var(--green);border:1px solid rgba(0,255,140,.35);border-radius:99px;
+  font-family:'JetBrains Mono',monospace;font-size:11px;padding:3px 10px;text-shadow:0 0 6px rgba(0,255,140,.5)}
+.topbar .st{font-size:12px;color:var(--green);display:flex;align-items:center;gap:6px}
+.topbar .st .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
 .lang{margin-left:auto;display:flex;border:1px solid var(--line);border-radius:99px;overflow:hidden}
 .lang button{background:none;border:0;color:var(--dim);font-size:12px;padding:6px 12px}
-.lang button.on{background:var(--panel2);color:var(--text)}
+.lang button.on{background:var(--panel2);color:var(--green)}
 
-.view{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.view{flex:1;overflow-y:auto;display:flex;flex-direction:column;position:relative;z-index:1}
 
 /* chat view */
-.chat-wrap{width:min(820px,100%);margin:0 auto;padding:28px 20px 120px;display:flex;flex-direction:column;gap:16px}
+.chat-wrap{width:min(820px,100%);margin:0 auto;padding:28px 20px 150px;display:flex;flex-direction:column;gap:16px}
 .hero-empty{text-align:center;padding-top:8vh}
-.hero-empty h1{font-size:clamp(22px,3.4vw,34px);font-weight:800;line-height:1.2}
-.hero-empty h1 .grad{background:linear-gradient(100deg,var(--violet),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-empty h1{font-size:clamp(22px,3.4vw,34px);font-weight:800;line-height:1.2;color:var(--green);text-shadow:0 0 18px rgba(0,255,140,.55)}
 .hero-empty p{color:var(--dim);margin-top:10px;font-size:14.5px}
 .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:22px}
 .chip{background:var(--panel2);border:1px solid var(--line);color:var(--dim);font-size:13px;border-radius:99px;padding:9px 16px}
-.chip:hover{color:var(--text);border-color:var(--violet)}
+.chip:hover{color:var(--green);border-color:var(--green)}
 .msg{max-width:82%;padding:13px 17px;border-radius:16px;font-size:14.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
-.msg.ai{background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:5px;align-self:flex-start}
-.msg.me{background:linear-gradient(135deg,rgba(139,123,255,.28),rgba(108,140,255,.2));border:1px solid var(--violet);
+.msg.ai{background:rgba(0,50,20,.85);border:1px solid rgba(0,255,140,.22);border-bottom-left-radius:5px;align-self:flex-start;
+  box-shadow:0 0 14px rgba(0,255,140,.08)}
+.msg.me{background:#0D2B0D;border:1px solid var(--line);
   border-bottom-right-radius:5px;align-self:flex-end}
-.msg .who{display:block;font-size:11.5px;color:var(--cyan);margin-bottom:5px;font-weight:700}
-.msg.me .who{color:#BFC6FF}
-.typing{display:inline-flex;gap:4px;padding:4px 2px}
-.typing i{width:6px;height:6px;border-radius:50%;background:var(--dim);animation:tp 1s infinite}
-.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
-@keyframes tp{50%{opacity:.25}}
+.msg .who{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--green);margin-bottom:7px;font-weight:700}
+.bot-ava{width:22px;height:22px;border-radius:50%;background:#0A1F0A;border:1px solid var(--green);
+  box-shadow:0 0 10px #00FF8C, 0 0 18px rgba(0,255,140,.35);
+  display:grid;place-items:center;font-size:12px;flex:0 0 auto}
+.typing{color:var(--dim);font-size:13.5px}
 .plan{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);overflow:hidden}
 .plan .p-row{display:flex;align-items:center;gap:10px;padding:10px 14px;font-size:13px;color:var(--dim);
   border-bottom:1px solid var(--line);opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s}
 .plan .p-row.in{opacity:1;transform:none}
 .plan .p-row:last-child{border-bottom:0}
-.plan .p-ico{width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,rgba(139,123,255,.2),rgba(91,217,217,.15));
+.plan .p-ico{width:24px;height:24px;border-radius:7px;background:rgba(0,255,140,.12);
   display:grid;place-items:center;font-size:12px}
-.plan .p-t{color:var(--text);font-weight:600}
+.plan .p-t{color:var(--green);font-weight:600}
+
+/* mode buttons */
+.modebar{position:fixed;left:0;right:0;bottom:104px;display:flex;justify-content:center;gap:10px;z-index:5;pointer-events:none}
+.modebar-inner{pointer-events:auto;display:flex;gap:10px;background:rgba(3,10,3,.7);border:1px solid var(--line);
+  border-radius:99px;padding:6px}
+.mode-btn{background:#2A2A2A;border:1px solid transparent;color:#E6E6E6;border-radius:99px;padding:9px 18px;font-size:13.5px;font-weight:600}
+.mode-btn:hover{border-color:var(--line)}
+.mode-btn.active{background:var(--green);color:#fff;box-shadow:0 0 14px rgba(0,255,140,.55)}
 
 /* input bar (fixed bottom, как в ChatGPT) */
-.composer{position:fixed;left:0;right:0;bottom:0;padding:0 20px 18px;
-  background:linear-gradient(to top,var(--bg) 62%,transparent);pointer-events:none}
-.composer-inner{width:min(820px,100%);margin:0 auto;pointer-events:auto;background:var(--panel);
-  border:1px solid var(--line);border-radius:20px;display:flex;gap:10px;align-items:flex-end;padding:10px 12px;
-  box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.composer{position:fixed;left:0;right:0;bottom:0;padding:0 20px 18px;z-index:4;
+  background:linear-gradient(to top,#051205 62%,transparent);pointer-events:none}
+.composer-inner{width:min(820px,100%);margin:0 auto;pointer-events:auto;background:rgba(10,30,12,.95);
+  border:1px solid rgba(0,255,140,.25);border-radius:20px;display:flex;gap:10px;align-items:flex-end;padding:10px 12px;
+  box-shadow:0 12px 40px rgba(0,0,0,.5), 0 0 18px rgba(0,255,140,.1)}
 #chatText{flex:1;background:none;border:0;color:var(--text);font-family:'JetBrains Mono',monospace;
   font-size:14.5px;padding:10px 6px;resize:none;max-height:160px;outline:none}
-#chatText::placeholder{color:var(--dim)}
-.send{background:linear-gradient(135deg,var(--violet),#6C8CFF);border:0;color:#fff;border-radius:14px;
-  width:44px;height:44px;font-size:17px;display:grid;place-items:center;flex:0 0 auto}
-.send:hover{filter:brightness(1.12)}
+#chatText::placeholder{color:#9AA79B}
+.send{background:var(--green);border:0;color:#fff;border-radius:50%;
+  width:48px;height:48px;font-size:18px;display:grid;place-items:center;flex:0 0 auto;
+  box-shadow:0 0 16px rgba(0,255,140,.55)}
+.send:hover{filter:brightness(1.1)}
 .composer .hint{text-align:center;color:var(--dim);font-size:11.5px;margin-top:8px}
 
-/* skills view (панель внутри чата, на весь экран) */
+/* skills view */
 .view-skills{width:min(900px,100%);margin:0 auto;padding:28px 20px 120px}
-.view-skills h2{font-size:22px;font-weight:800;margin-bottom:6px}
+.view-skills h2{font-size:22px;font-weight:800;margin-bottom:6px;color:var(--green);text-shadow:0 0 12px rgba(0,255,140,.5)}
 .view-skills .sub2{color:var(--dim);font-size:14px;margin-bottom:24px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media(max-width:760px){.grid2{grid-template-columns:1fr}}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
-.panel h3{font-size:16px;margin-bottom:12px}
+.panel{background:rgba(13,43,13,.8);border:1px solid var(--line);border-radius:16px;padding:22px}
+.panel h3{font-size:16px;margin-bottom:12px;color:var(--green)}
 .panel input,.panel textarea{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;
   color:var(--text);font-family:'JetBrains Mono',monospace;font-size:13.5px;padding:11px 13px;margin-bottom:10px;resize:vertical}
 .panel input::placeholder,.panel textarea::placeholder{color:var(--dim)}
 .gh-hint{color:var(--dim);font-size:13px;margin-bottom:12px}
-.gh-status{font-size:12.5px;color:var(--cyan);margin-top:8px;min-height:18px}
+.gh-status{font-size:12.5px;color:var(--green);margin-top:8px;min-height:18px}
 .gh-status.err{color:#FF7A7A}
 .btn{display:inline-flex;align-items:center;gap:8px;border-radius:99px;border:0;padding:11px 22px;font-size:14px;font-weight:700}
-.btn-primary{background:linear-gradient(135deg,var(--violet),#6C8CFF);color:#fff}
+.btn-primary{background:var(--green);color:#031503;box-shadow:0 0 14px rgba(0,255,140,.45)}
 .btn-primary:hover{filter:brightness(1.1)}
 .sk-title{margin:28px 0 14px;font-size:17px;font-weight:700}
 .skills-list{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
@@ -122,7 +140,7 @@ button{font-family:inherit;cursor:pointer}
 .skill-card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:7px}
 .skill-card .st{font-weight:700;font-size:14px}
 .skill-card .sd{color:var(--dim);font-size:13px;flex:1}
-.skill-card .src{font-size:11px;color:var(--violet)}
+.skill-card .src{font-size:11px;color:var(--green)}
 .skill-card .sx{color:#FF7A7A;background:none;border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:12px;align-self:flex-start}
 .skill-card .sx:hover{border-color:#FF7A7A}
 
@@ -131,6 +149,7 @@ button{font-family:inherit;cursor:pointer}
   .side.hide{margin-left:-280px}
   .side.open{margin-left:0}
   .msg{max-width:95%}
+  .modebar{bottom:118px}
 }
 </style>
 </head>
@@ -159,7 +178,8 @@ button{font-family:inherit;cursor:pointer}
   <main class="main">
     <div class="topbar">
       <button class="burger" id="burger">☰</button>
-      <span class="ttl" id="topTtl" data-i="app_title">Мета — конструктор сайтов</span>
+      <span class="ttl" id="topTtl" data-i="app_title">Разработчик</span>
+      <span class="ver-badge">v7.4</span>
       <span class="st"><span class="dot"></span><span data-i="online">онлайн</span></span>
       <div class="lang" role="group" aria-label="Language">
         <button id="langRu" class="on">RU</button>
@@ -171,7 +191,7 @@ button{font-family:inherit;cursor:pointer}
       <!-- CHAT -->
       <div class="chat-wrap" id="chatWrap">
         <div class="hero-empty" id="heroEmpty">
-          <h1><span data-i="h1a">Опиши сайт словами —</span> <span class="grad" data-i="h1b">Мета соберёт</span></h1>
+          <h1><span data-i="h1a">Опиши сайт словами —</span> <span data-i="h1b">Разработчик соберёт</span></h1>
           <p data-i="hsub">Напишите, что нужно — соберу структуру, тексты и дизайн за минуту.</p>
           <div class="chips" id="chips"></div>
         </div>
@@ -203,13 +223,22 @@ button{font-family:inherit;cursor:pointer}
       </div>
     </div>
 
+    <!-- MODE BUTTONS -->
+    <div class="modebar" id="modebar">
+      <div class="modebar-inner">
+        <button class="mode-btn" data-mode="normal">💬 <span data-i="mode_normal">Обычный</span></button>
+        <button class="mode-btn active" data-mode="expert">🧠 <span data-i="mode_expert">Эксперт</span></button>
+        <button class="mode-btn" data-mode="coder">💻 <span data-i="mode_coder">Кодер</span></button>
+      </div>
+    </div>
+
     <!-- COMPOSER: строка ввода внизу на весь экран -->
     <div class="composer" id="composer">
       <div class="composer-inner">
-        <textarea id="chatText" rows="1" placeholder="Спросите Мету…"></textarea>
-        <button class="send" id="chatSend" aria-label="Send">↑</button>
+        <textarea id="chatText" rows="1" placeholder="Спроси Разработчика, попроси сайт или…"></textarea>
+        <button class="send" id="chatSend" aria-label="Send">➤</button>
       </div>
-      <div class="hint" data-i="hint">Мета может ошибаться. Первые сайты — бесплатно.</div>
+      <div class="hint" data-i="hint">Работает без ключей на бесплатных ИИ-моделях с автовыбором (ключ в ⚙️ — опция для ещё большей мощности)</div>
     </div>
   </main>
 </div>
@@ -218,16 +247,17 @@ button{font-family:inherit;cursor:pointer}
 const I18N={
 ru:{
   nav_chat:"Чат",nav_skills:"Мои скиллы",side_recent:"Недавние темы",rename:"Имя",
-  app_title:"Мета — конструктор сайтов",online:"онлайн",
-  h1a:"Опиши сайт словами —",h1b:"Мета соберёт",
+  app_title:"Разработчик",online:"онлайн",
+  h1a:"Опиши сайт словами —",h1b:"Разработчик соберёт",
   hsub:"Напишите, что нужно — соберу структуру, тексты и дизайн за минуту.",
-  ph:"Спросите Мету…",hint:"Мета может ошибаться. Первые сайты — бесплатно.",
+  ph:"Спроси Разработчика, попроси сайт или…",hint:"Работает без ключей на бесплатных ИИ-моделях с автовыбором (ключ в ⚙️ — опция для ещё большей мощности)",
   you:"Вы",meta:"Мета",
-  greet:"Привет! Я Мета — соберу сайт по вашему описанию. Как вас зовут?",
+  greet:"Привет! Я Разработчик — соберу сайт по вашему описанию. Как вас зовут?",
   named:"Приятно познакомиться, {name}! Теперь опишите словами, какой сайт нужен — я соберу структуру, тексты и дизайн.",
   build:"Отлично! Собираю сайт по вашему описанию…",
   done:"Готово! Вот структура сайта. Скажите, что изменить — или опишите подробнее.",
   generic:"Понял вас! Уточните пару деталей — какой бизнес, что должно быть на сайте — и я соберу структуру. Или напишите «собери сайт».",
+  mode_normal:"Обычный",mode_expert:"Эксперт",mode_coder:"Кодер",
   sk_h:"Мои скиллы",
   sk_sub:"Добавляйте скиллы вручную или импортируйте прямо с GitHub — введите репозиторий, и файлы подтянутся сами.",
   sk_add_t:"Добавить скилл",sk_add_btn:"Добавить",added:"Скилл добавлен.",needTitle:"Введите название скилла.",
@@ -241,16 +271,17 @@ ru:{
 },
 en:{
   nav_chat:"Chat",nav_skills:"My skills",side_recent:"Recent topics",rename:"Name",
-  app_title:"Meta — website builder",online:"online",
-  h1a:"Describe your site in words —",h1b:"Meta builds it",
+  app_title:"Developer",online:"online",
+  h1a:"Describe your site in words —",h1b:"Developer builds it",
   hsub:"Tell me what you need — I'll put together structure, copy and design in a minute.",
-  ph:"Ask Meta…",hint:"Meta can make mistakes. First sites are free.",
+  ph:"Ask the Developer, request a site or…",hint:"Works without keys on free AI models with auto-selection (key in ⚙️ — an option for even more power)",
   you:"You",meta:"Meta",
-  greet:"Hi! I'm Meta — I build sites from your description. What's your name?",
+  greet:"Hi! I'm the Developer — I build sites from your description. What's your name?",
   named:"Nice to meet you, {name}! Now describe what site you need — I'll put together structure, copy and design.",
   build:"Great! Building your site…",
   done:"Done! Here's the site structure. Tell me what to change — or describe it in more detail.",
   generic:"Got it! Add a couple of details — what's the business, what should be on the site — and I'll draft the structure. Or just say “build the site”.",
+  mode_normal:"Normal",mode_expert:"Expert",mode_coder:"Coder",
   sk_h:"My skills",
   sk_sub:"Add skills by hand or import them straight from GitHub — enter a repo and the files come in automatically.",
   sk_add_t:"Add a skill",sk_add_btn:"Add",added:"Skill added.",needTitle:"Enter a skill title.",
@@ -277,6 +308,15 @@ function renderUser(){
   $('#ava').textContent=u?u.name[0].toUpperCase():'?';
 }
 let awaitingName=!getUser();
+let mode='expert';
+
+/* ---- mode buttons ---- */
+document.querySelectorAll('.mode-btn').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('.mode-btn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');mode=b.dataset.mode;
+  };
+});
 
 /* ---- routing (chat / skills) ---- */
 function show(view){
@@ -284,6 +324,7 @@ function show(view){
   $('#chatWrap').hidden=!chat;
   $('#skillsView').hidden=chat;
   $('#composer').style.display=chat?'':'none';
+  $('#modebar').style.display=chat?'':'none';
   $('#topTtl').textContent=chat?T().app_title:T().sk_h;
   $('#navChat').classList.toggle('active',chat);
   $('#navSkills').classList.toggle('active',!chat);
@@ -304,11 +345,16 @@ function addMsg(text,who){
   const log=$('#chatLog');
   const d=document.createElement('div');
   d.className='msg '+who;
-  d.innerHTML='<span class="who"></span>';
-  d.querySelector('.who').textContent=who==='me'?T().you:T().meta;
+  const w=document.createElement('span');w.className='who';
+  if(who==='ai'){
+    const a=document.createElement('span');a.className='bot-ava';a.textContent='🤖';
+    w.appendChild(a);
+  }
+  w.appendChild(document.createTextNode(who==='me'?T().you:T().meta));
+  d.appendChild(w);
   d.appendChild(document.createTextNode(text));
   log.appendChild(d);
-  if($('#heroEmpty'))$('#heroEmpty').style.display='none';
+  const he=$('#heroEmpty');if(he)he.style.display='none';
   $('#chatWrap').scrollTop=1e9;
   return d;
 }
@@ -316,16 +362,19 @@ function pushAi(text){addMsg(text,'ai')}
 function showTyping(){
   const log=$('#chatLog');
   const d=document.createElement('div');
-  d.className='msg ai';
-  d.innerHTML='<span class="who"></span><span class="typing"><i></i><i></i><i></i></span>';
-  d.querySelector('.who').textContent=T().meta;
+  d.className='msg ai typing';
+  const w=document.createElement('span');w.className='who';
+  const a=document.createElement('span');a.className='bot-ava';a.textContent='🤖';
+  w.appendChild(a);w.appendChild(document.createTextNode(T().meta));
+  d.appendChild(w);
+  d.appendChild(document.createTextNode(lang==='ru'?'Мета думает…':'Meta is thinking…'));
   log.appendChild(d);$('#chatWrap').scrollTop=1e9;
   return d;
 }
 function buildPlan(){
   const log=$('#chatLog');
   const p=document.createElement('div');
-  p.className='plan msg';p.style.cssText='background:var(--panel);border:1px solid var(--line);padding:6px;align-self:stretch;max-width:100%';
+  p.className='plan msg';p.style.cssText='background:rgba(0,50,20,.85);border:1px solid var(--line);padding:6px;align-self:stretch;max-width:100%';
   T().b.forEach(x=>{
     const r=document.createElement('div');r.className='p-row';
     r.innerHTML='<span class="p-ico"></span><span><span class="p-t"></span> — <span class="p-d"></span></span>';
