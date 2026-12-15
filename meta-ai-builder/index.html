@@ -117,7 +117,7 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
 .orbit i:nth-child(2){inset:4px;border-top-color:var(--green2);animation-duration:1.4s;animation-direction:reverse}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-/* ---------- preview (отдельный просмотр сайта) ---------- */
+/* ---------- preview ---------- */
 #preview{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;background:var(--bg)}
 #preview.on{display:flex}
 #preview .pbar{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));
@@ -210,7 +210,7 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 
-/* v5.2: профиль — компактный чип внизу слева */
+/* профиль — компактный чип внизу слева */
 .profileCard{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;
  display:flex;align-items:center;gap:10px;border-radius:999px;padding:6px 16px 6px 6px;margin:0;
  background:var(--panel);border:1px solid var(--border);
@@ -245,7 +245,7 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
  <button id="burger" aria-label="Меню">☰</button>
  <span class="avatar" aria-hidden="true"><img id="avaImg" src="https://res.cloudinary.com/fetch-ai/image/upload/v1797000331/68a0290d-8710-431f-ad1c-e5e5bcf46fb5.jpg" alt="Мета"></span>
  <span class="logo" id="logoText">Мета</span>
- <span class="vbadge">v7.4.1</span>
+ <span class="vbadge">v7.4.2</span>
  <span class="tag">— мощный ИИ, работает без ключей</span>
  <button id="gear" aria-label="Настройки">⚙️</button>
 </header>
@@ -299,7 +299,7 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
  </section>
 </main>
 
-<!-- PREVIEW: отдельный просмотр созданного сайта -->
+<!-- PREVIEW -->
 <div id="preview">
  <div class="pbar">
   <span class="ptitle" id="pTitle">Сайт от Меты</span>
@@ -331,9 +331,13 @@ var LS={skills:'meta_skills_v3',ai:'meta_ai_cfg_v3',profile:'meta_profile_v1',mo
 var DEFAULT_EP='https://api-inference.modelscope.cn/v1/chat/completions';
 var DEFAULT_MODEL='deepseek-ai/DeepSeek-V3.2';
 var ANTHROPIC_EP='https://api.anthropic.com/v1/messages';
-/* v7.4.1: без ключа основной канал — бесплатный Pollinations. ModelScope нужен ТОЛЬКО с ключом. */
+/* v7.4.2: несколько серверов-фолбэков без ключа. Если Pollinations молчит — авто-переход на запасные серверы. */
 var POLL_MODELS=['openai-large','openai-reasoning','openai','mistral','deepseek','llama','openai-fast','qwen-coder'];
-var GREET='Привет! Я '+null+' v7.4.1 🤖\n\nЧто нового:\n• 🆓 Без ключа я отвечаю через бесплатный канал (8 моделей × 4 канала, авто-выбор)\n• 🔁 Автоповтор: если модели перегружены, я сам повторю запрос через 30 секунд — и только потом покажу кнопку «Повторить»\n• ⏱ Таймер «думает…» — видно, сколько секунд идёт запрос и какая модель подключена\n• 💾 История чата сохраняется, «🗑 Очистить чат» стирает её\n• 💬 Режимы «Обычный / Эксперт / Кодер»\n• 🎨 Генерация картинок, 🎤 голосовой ввод, 🔊 озвучка ответов\n• 📎 — прикрепи файл, и я его прочитаю\n\nВсё работает БЕЗ ключей, а меня можно переименовать и дать мне фото (☰ → «✏️ Изменить профиль»).';
+/* резервные серверы (OpenAI-совместимые, без ключа) — перебираются после всех каналов Pollinations */
+var FALLBACK_SERVERS=[
+ {name:'hackclub',url:'https://ai.hackclub.com/chat/completions',body:function(prompt){return {messages:[{role:'user',content:prompt}]}}}
+];
+var GREET='Привет! Я [ИМЯ] v7.4.2 🤖\n\nЧто нового:\n• 🆓 Без ключа я отвечаю через бесплатные серверы (8 моделей × 4 канала + запасные серверы)\n• 🔄 v7.4.2: если основной сервер не отвечает — я САМ переключаюсь на запасной сервер, без твоего участия\n• 🔁 Автоповтор при перегрузке через 30 секунд\n• ⏱ Таймер «думает…» — видно, сколько секунд идёт запрос и какой сервер подключён\n• 💾 История чата сохраняется, «🗑 Очистить чат» стирает её\n• 💬 Режимы «Обычный / Эксперт / Кодер»\n• 🎨 Генерация картинок, 🎤 голосовой ввод, 🔊 озвучка ответов\n• 📎 — прикрепи файл, и я его прочитаю\n\nВсё работает БЕЗ ключей, а меня можно переименовать и дать мне фото (☰ → «✏️ Изменить профиль»).';
 
 /* stars */
 (function(){var s=$('#stars');for(var i=0;i<50;i++){var d=document.createElement('span');
@@ -351,12 +355,12 @@ function switchView(v){
  $('#burger').textContent=v==='chat'?'☰':'💬';
 }
 
-/* ---------- profile (фото и никнейм) ---------- */
+/* ---------- profile ---------- */
 var pendingAva=null;
 function getProfile(){try{return JSON.parse(localStorage.getItem(LS.profile))||{}}catch(e){return{}}}
 function getName(){return getProfile().name||'Мета'}
 function avaUrl(){return getProfile().avatar||AVA}
-function greeting(){return GREET.replace(null,getName())}
+function greeting(){return GREET.replace('[ИМЯ]',getName())}
 function applyProfile(){
  var p=getProfile(),n=p.name||'Мета',a=p.avatar||AVA;
  $('#logoText').textContent=n;
@@ -494,10 +498,10 @@ $('#mOk').onclick=function(){
 function getAI(){try{return JSON.parse(localStorage.getItem(LS.ai))||{}}catch(e){return{}}}
 $('#gear').onclick=function(){
  var c=getAI();pendingAva=null;
- openModal('Настройки (v7.4.1)',profileFields().concat([
+ openModal('Настройки (v7.4.2)',profileFields().concat([
   {id:'endpoint',label:'Endpoint (необязательно, только с ключом). ModelScope: '+DEFAULT_EP+' | Claude: '+ANTHROPIC_EP,ph:c.endpoint||''},
   {id:'model',label:'Модель (необязательно). Для Opus: claude-opus-4-5 | для ModelScope: deepseek-ai/DeepSeek-V3.2',ph:c.model||''},
-  {id:'key',label:'API-ключ (необязательно!) — БЕЗ ключа я отвечаю через бесплатный канал',ph:'sk-…'}
+  {id:'key',label:'API-ключ (необязательно!) — БЕЗ ключа я отвечаю через бесплатные серверы',ph:'sk-…'}
  ]),function(v){
   saveProfileFrom(v);
   var cfg={endpoint:(v.endpoint.trim()||DEFAULT_EP),
@@ -526,7 +530,6 @@ $('#pNew').onclick=function(){
 /* ---------- chat ---------- */
 var feed=$('#feed'),scroll=$('#chatScroll'),inp=$('#inp'),send=$('#send'),busy=false,attachments=[];
 var lastQ='',lastFiles=[];
-/* история чата в localStorage */
 function histLoad(){try{return JSON.parse(localStorage.getItem(LS.chat))||[]}catch(e){return[]}}
 function histSave(l){try{localStorage.setItem(LS.chat,JSON.stringify(l))}catch(e){}}
 function histPush(role,text,files){
@@ -551,7 +554,6 @@ function addMsg(text,role,files,skipHist){
  if(!skipHist)histPush(role,text,files);
  scrollToBottom();return d;
 }
-/* кнопка «Повторить» под сообщением об ошибке */
 function showErr(m){
  var d=addMsg(m,'bot',null,true);
  var b=document.createElement('button');b.className='speak';b.textContent='🔁 Повторить';
@@ -559,7 +561,6 @@ function showErr(m){
  d.appendChild(document.createElement('br'));d.appendChild(b);
  scrollToBottom();
 }
-/* озвучка ответа */
 function speak(text){
  if(!window.speechSynthesis)return;
  var u=new SpeechSynthesisUtterance(String(text).replace(/```[\s\S]*?```/g,' код ').slice(0,600));
@@ -573,7 +574,6 @@ function speakBtn(getText){
   speak(getText());b.textContent='⏹ Стоп';};
  return b;
 }
-/* эффект печати (стриминг) */
 function typeInto(el,text,done){
  var i=0,caret=document.createElement('span');caret.className='caret';
  var iv=setInterval(function(){
@@ -597,7 +597,6 @@ function addRich(t,engine){
   v.href='#';v.onclick=function(e){e.preventDefault();openPreview(html,'Сайт от '+getName())};d.appendChild(v);
  }else{
   histPush('bot',t,[]);
-  /* эффект печати, затем оформление */
   typeInto(d,t,function(){
    d.innerHTML='';
    d.innerHTML=String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/`([^`]+)`/g,'<code>$1</code>');
@@ -612,7 +611,6 @@ function addRich(t,engine){
  botWrap().appendChild(d);scrollToBottom();
 }
 function scrollToBottom(){scroll.scrollTop=scroll.scrollHeight}
-/* индикатор «думает» с таймером */
 var tInt=null;
 function thinking(on){
  $('#thinking').classList.toggle('on',on);
@@ -625,14 +623,13 @@ function thinking(on){
  }else if(tInt){clearInterval(tInt);tInt=null;tEl.textContent=''}
 }
 
-/* ---------- режимы (Обычный/Эксперт/Кодер) ---------- */
+/* ---------- режимы ---------- */
 function getMode(){try{return localStorage.getItem(LS.mode)||'normal'}catch(e){return 'normal'}}
 function setMode(m){try{localStorage.setItem(LS.mode,m)}catch(e){}}
 var modeBtns=document.querySelectorAll('#modes button[data-mode]');
 function paintModes(){modeBtns.forEach(function(b){b.classList.toggle('on',b.dataset.mode===getMode())})}
 modeBtns.forEach(function(b){b.addEventListener('click',function(){setMode(b.dataset.mode);paintModes()})});
 paintModes();
-/* очистка истории чата */
 $('#clrChat').onclick=function(){
  if(!confirm('Очистить историю чата?'))return;
  try{localStorage.removeItem(LS.chat)}catch(e){}
@@ -677,7 +674,7 @@ send.onclick=function(){
 inp.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send.onclick()}});
 inp.addEventListener('input',function(){inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,120)+'px'});
 
-/* ---------- голосовой ввод (Web Speech API) ---------- */
+/* ---------- голосовой ввод ---------- */
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,recOn=false;
 if(SR){
  rec=new SR();rec.lang='ru-RU';rec.interimResults=false;rec.maxAlternatives=1;
@@ -706,7 +703,7 @@ function buildUserContent(q,files){
  return t;
 }
 
-/* ===== генерация картинок (Pollinations Image API, бесплатно) ===== */
+/* ===== генерация картинок ===== */
 function drawReq(q){
  return /(нарисуй|нарисуйте|сгенерируй\s*(картинк|изображен|фото)|сделай\s*(картинк|изображен|фото)|картинка|рисунок|draw\s|image\s*of|generate\s*image)/i.test(q);
 }
@@ -721,7 +718,7 @@ function genImage(q){
  img.src='https://image.pollinations.ai/prompt/'+encodeURIComponent(p)+'?width=1024&height=1024&nologo=true&seed='+Math.floor(Math.random()*1e6);
 }
 
-/* ===== v7.4.1: бесплатный канал без ключей — цепочка из 8 моделей × 4 транспорта ===== */
+/* ===== v7.4.2: многосерверная цепочка без ключей ===== */
 function pollPost(model,prompt,timeoutMs){
  var ctrl=new AbortController();
  var timer=setTimeout(function(){ctrl.abort()},timeoutMs||45000);
@@ -733,7 +730,6 @@ function pollPost(model,prompt,timeoutMs){
  .then(function(t){if(!t||!t.trim())throw new Error('empty');return t.trim()})
  .catch(function(e){clearTimeout(timer);throw e});
 }
-/* OpenAI-совместимый POST на /openai — второй транспорт */
 function pollOpenai(model,prompt,timeoutMs){
  var ctrl=new AbortController();
  var timer=setTimeout(function(){ctrl.abort()},timeoutMs||45000);
@@ -757,13 +753,28 @@ function pollGet(model,prompt,timeoutMs){
  .then(function(t){if(!t||!t.trim())throw new Error('empty');return t.trim()})
  .catch(function(e){clearTimeout(timer);throw e});
 }
-/* GET без указания модели — четвёртый транспорт */
 function pollGetPlain(prompt,timeoutMs){
  var ctrl=new AbortController();
  var timer=setTimeout(function(){ctrl.abort()},timeoutMs||60000);
  return fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt)+'?referrer=meta-ai-builder&seed='+Math.floor(Math.random()*1e6),{signal:ctrl.signal})
  .then(function(r){clearTimeout(timer);if(!r.ok)throw new Error('http '+r.status);return r.text()})
  .then(function(t){if(!t||!t.trim())throw new Error('empty');return t.trim()})
+ .catch(function(e){clearTimeout(timer);throw e});
+}
+/* v7.4.2: запасной сервер (OpenAI-совместимый, без ключа) */
+function fallbackServerPost(server,prompt,timeoutMs){
+ var ctrl=new AbortController();
+ var timer=setTimeout(function(){ctrl.abort()},timeoutMs||60000);
+ return fetch(server.url,{
+  method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify(server.body(prompt)),
+  signal:ctrl.signal
+ }).then(function(r){clearTimeout(timer);if(!r.ok)throw new Error('http '+r.status);return r.json()})
+ .then(function(j){
+  var t=(j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||j||'';
+  if(typeof t!=='string'||!t.trim())throw new Error('empty');
+  return t.trim();
+ })
  .catch(function(e){clearTimeout(timer);throw e});
 }
 function askPollinations(prompt){
@@ -779,12 +790,19 @@ function askPollinations(prompt){
   return transports[ti](model).then(function(t){return {text:t,engine:model}})
    .catch(function(){return tryTransport(ti+1,model)});
  }
+ function tryFallbackServers(si){
+  if(si>=FALLBACK_SERVERS.length)return Promise.reject(new Error('all_failed'));
+  var s=FALLBACK_SERVERS[si];
+  $('#thinkLabel').textContent=getName()+' думает… (запасной сервер '+(si+1)+'/'+FALLBACK_SERVERS.length+')';
+  return fallbackServerPost(s,prompt,60000).then(function(t){return {text:t,engine:'резерв: '+s.name}})
+   .catch(function(){return tryFallbackServers(si+1)});
+ }
  function next(){
   if(i>=POLL_MODELS.length){
-   /* последний шанс: GET вообще без модели */
+   /* последний шанс на Pollinations: GET без модели, затем запасные серверы */
    $('#thinkLabel').textContent=getName()+' думает… (последний канал)';
    return pollGetPlain(prompt,60000).then(function(t){return {text:t,engine:'free'}})
-    .catch(function(){return Promise.reject(new Error('all_failed'))});
+    .catch(function(){return tryFallbackServers(0)});
   }
   var model=POLL_MODELS[i];
   return tryTransport(0,model).catch(function(){i++;return next()});
@@ -802,11 +820,10 @@ function askWithRetry(prompt,attempt){
  });
 }
 
-/* главный вызов: БЕЗ ключа — бесплатная цепочка Pollinations; с ключом — ModelScope/Claude */
+/* главный вызов: БЕЗ ключа — бесплатные серверы; с ключом — ModelScope/Claude */
 function callMeta(q,files){
  busy=true;send.disabled=true;thinking(true);
  lastQ=q||lastQ;lastFiles=files&&files.length?files:lastFiles;
- /* запрос картинки — генерируем сразу, без текстовой модели */
  if(q&&drawReq(q)&&!files.length){
   thinking(false);busy=false;send.disabled=false;
   genImage(q);return;
@@ -814,17 +831,15 @@ function callMeta(q,files){
  var cfg=getAI();
  var sys=systemPrompt(),usr=buildUserContent(q,files);
  if(!cfg.key){
-  /* БЕЗ КЛЮЧА: бесплатная много-модельная цепочка — основной путь */
   var prompt=sys+'\n\n'+usr;
   askWithRetry(prompt,0).then(function(res){
    thinking(false);addRich(res.text,res.engine);
   }).catch(function(){
    thinking(false);
-   showErr('Бесплатные модели сейчас недоступны 😔 Я уже попробовал 8 моделей через 4 канала и повторил сам через 30 секунд.\n\nЧто делать:\n1) Нажми «🔁 Повторить» — часто помогает.\n2) Если не помогает — вставь бесплатный API-ключ в ⚙️ настройках (получить на modelscope.cn/my/myaccesstoken) — тогда я переключусь на прямой канал.');
+   showErr('Бесплатные серверы сейчас недоступны 😔 Я уже перебрал 8 моделей через 4 канала, все запасные серверы и повторил сам через 30 секунд.\n\nЧто делать:\n1) Нажми «🔁 Повторить» — часто помогает.\n2) Если не помогает — вставь бесплатный API-ключ в ⚙️ настройках (получить на modelscope.cn/my/myaccesstoken) — тогда я переключусь на прямой канал.');
   }).finally(function(){busy=false;send.disabled=false;thinking(false)});
   return;
  }
- /* С КЛЮЧОМ: прямой путь ModelScope / Claude Opus */
  var ep=cfg.endpoint||DEFAULT_EP;
  var isAnthropic=ep.indexOf('api.anthropic.com')>-1;
  var url,body,headers={'Content-Type':'application/json'};
@@ -869,7 +884,7 @@ function callMeta(q,files){
  .finally(function(){if(timer)clearTimeout(timer);busy=false;send.disabled=false;thinking(false)});
 }
 
-/* ---------- PWA-манифест (установка на телефон как приложения) ---------- */
+/* ---------- PWA-манифест ---------- */
 (function(){
  try{
   var m={name:(getProfile().name||'Мета')+' — ИИ-помощник',short_name:getProfile().name||'Мета',
@@ -886,7 +901,6 @@ function callMeta(q,files){
 /* init */
 applyProfile();
 renderSkills();
-/* восстанавливаем историю чата, иначе показываем приветствие */
 var hist=histLoad();
 if(hist.length){
  hist.forEach(function(m){
