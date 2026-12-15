@@ -240,7 +240,7 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
  <button id="burger" aria-label="Меню">☰</button>
  <span class="avatar" aria-hidden="true"><img id="avaImg" src="https://res.cloudinary.com/fetch-ai/image/upload/v1797000331/68a0290d-8710-431f-ad1c-e5e5bcf46fb5.jpg" alt="Мета"></span>
  <span class="logo" id="logoText">Мета</span>
- <span class="vbadge">v7.2</span>
+ <span class="vbadge">v7.3</span>
  <span class="tag">— мощный ИИ, работает без ключей</span>
  <button id="gear" aria-label="Настройки">⚙️</button>
 </header>
@@ -257,6 +257,7 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
     <button data-mode="normal" class="on">💬 Обычный</button>
     <button data-mode="expert">🧠 Эксперт</button>
     <button data-mode="coder">💻 Кодер</button>
+    <button id="clrChat">🗑 Очистить чат</button>
    </div>
    <div id="attachRow"></div>
    <div class="inputRow">
@@ -321,12 +322,13 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
 'use strict';
 var $=function(s){return document.querySelector(s)};
 var AVA='https://res.cloudinary.com/fetch-ai/image/upload/v1797000331/68a0290d-8710-431f-ad1c-e5e5bcf46fb5.jpg';
-var LS={skills:'meta_skills_v3',ai:'meta_ai_cfg_v3',profile:'meta_profile_v1',mode:'meta_mode_v1'};
+var LS={skills:'meta_skills_v3',ai:'meta_ai_cfg_v3',profile:'meta_profile_v1',mode:'meta_mode_v1',chat:'meta_chat_v1'};
 var DEFAULT_EP='https://api-inference.modelscope.cn/v1/chat/completions';
 var DEFAULT_MODEL='deepseek-ai/DeepSeek-V3.2';
 var ANTHROPIC_EP='https://api.anthropic.com/v1/messages';
 /* v7.2: бесплатный канал без ключей — цепочка из 8 моделей от сильной к быстрой (защита от «все модели заняты») */
 var POLL_MODELS=['openai-large','openai-reasoning','openai','mistral','deepseek','llama','openai-fast','qwen-coder'];
+var GREET='Привет! Я '+null+' v7.3 🤖\n\nЧто нового:\n• 💾 История чата сохраняется — перезагрузи страницу, переписка на месте; «🗑 Очистить чат» стирает её\n• 🔁 Кнопка «Повторить» при ошибке — один тап, и запрос уходит заново\n• 🛡 8 бесплатных моделей через 4 канала подключения\n• 💬 Режимы «Обычный / Эксперт / Кодер»\n• 🎨 Генерация картинок, 🎤 голосовой ввод, 🔊 озвучка ответов\n• «Сделай сайт про кофе» — пришлю готовый HTML с «👁 Открыть сайт» и «⬇ Скачать»\n• 📎 — прикрепи файл, и я его прочитаю\n\nВсё работает БЕЗ ключей, а меня можно переименовать и дать мне фото (☰ → «✏️ Изменить профиль»).';
 
 /* stars */
 (function(){var s=$('#stars');for(var i=0;i<50;i++){var d=document.createElement('span');
@@ -349,6 +351,7 @@ var pendingAva=null;
 function getProfile(){try{return JSON.parse(localStorage.getItem(LS.profile))||{}}catch(e){return{}}}
 function getName(){return getProfile().name||'Мета'}
 function avaUrl(){return getProfile().avatar||AVA}
+function greeting(){return GREET.replace(null,getName())}
 function applyProfile(){
  var p=getProfile(),n=p.name||'Мета',a=p.avatar||AVA;
  $('#logoText').textContent=n;
@@ -486,7 +489,7 @@ $('#mOk').onclick=function(){
 function getAI(){try{return JSON.parse(localStorage.getItem(LS.ai))||{}}catch(e){return{}}}
 $('#gear').onclick=function(){
  var c=getAI();pendingAva=null;
- openModal('Настройки (v7.2)',profileFields().concat([
+ openModal('Настройки (v7.3)',profileFields().concat([
   {id:'endpoint',label:'Endpoint (необязательно). ModelScope: '+DEFAULT_EP+' | Claude: '+ANTHROPIC_EP,ph:c.endpoint||''},
   {id:'model',label:'Модель (необязательно). Для Opus: claude-opus-4-5 | для ModelScope: deepseek-ai/DeepSeek-V3.2',ph:c.model||''},
   {id:'key',label:'API-ключ (необязательно!) — БЕЗ ключа уже работает на бесплатных моделях',ph:'sk-…'}
@@ -517,6 +520,16 @@ $('#pNew').onclick=function(){
 
 /* ---------- chat ---------- */
 var feed=$('#feed'),scroll=$('#chatScroll'),inp=$('#inp'),send=$('#send'),busy=false,attachments=[];
+var lastQ='',lastFiles=[];
+/* v7.3: история чата в localStorage */
+function histLoad(){try{return JSON.parse(localStorage.getItem(LS.chat))||[]}catch(e){return[]}}
+function histSave(l){try{localStorage.setItem(LS.chat,JSON.stringify(l))}catch(e){}}
+function histPush(role,text,files){
+ var h=histLoad();
+ h.push({r:role,t:text,f:(files||[]).map(function(f){return f.name||String(f)})});
+ if(h.length>200)h=h.slice(-200);
+ histSave(h);
+}
 function botWrap(){
  var row=document.createElement('div');row.className='botrow';
  var av=document.createElement('span');av.className='mini';
@@ -524,13 +537,22 @@ function botWrap(){
  av.appendChild(img);row.appendChild(av);
  feed.appendChild(row);return row;
 }
-function addMsg(text,role,files){
+function addMsg(text,role,files,skipHist){
  var d=document.createElement('div');d.className='msg '+role;d.textContent=text;
  if(files&&files.length)files.forEach(function(f){
-  var c=document.createElement('span');c.className='filechip';c.textContent='📄 '+f.name;d.appendChild(document.createTextNode(' '));d.appendChild(c);
+  var c=document.createElement('span');c.className='filechip';c.textContent='📄 '+(f.name||f);d.appendChild(document.createTextNode(' '));d.appendChild(c);
  });
  if(role==='bot'){botWrap().appendChild(d)}else{feed.appendChild(d)}
+ if(!skipHist)histPush(role,text,files);
  scrollToBottom();return d;
+}
+/* v7.3: кнопка «Повторить» под сообщением об ошибке */
+function showErr(m){
+ var d=addMsg(m,'bot',null,true);
+ var b=document.createElement('button');b.className='speak';b.textContent='🔁 Повторить';
+ b.onclick=function(){b.remove();callMeta(lastQ,lastFiles)};
+ d.appendChild(document.createElement('br'));d.appendChild(b);
+ scrollToBottom();
 }
 /* озвучка ответа */
 function speak(text){
@@ -562,12 +584,14 @@ function addRich(t,engine){
  var htmlTag=/<\/html>/i.test(t);
  if(m||htmlTag){
   var html=m?m[1]:t;
+  histPush('bot','Сделал сайт! 🎉 (HTML с кнопками «Открыть» и «Скачать»)',[]);
   d.textContent='Сделал сайт! 🎉';
   var a=document.createElement('a');a.className='dl';a.textContent='⬇ Скачать HTML';
   a.href='data:text/html;charset=utf-8,'+encodeURIComponent(html);a.download='meta-site.html';d.appendChild(a);
   var v=document.createElement('a');v.className='dl view';v.textContent='👁 Открыть сайт';
   v.href='#';v.onclick=function(e){e.preventDefault();openPreview(html,'Сайт от '+getName())};d.appendChild(v);
  }else{
+  histPush('bot',t,[]);
   /* эффект печати, затем оформление */
   typeInto(d,t,function(){
    d.innerHTML='';
@@ -588,10 +612,17 @@ function thinking(on){$('#thinking').classList.toggle('on',on)}
 /* ---------- режимы (Обычный/Эксперт/Кодер) ---------- */
 function getMode(){try{return localStorage.getItem(LS.mode)||'normal'}catch(e){return 'normal'}}
 function setMode(m){try{localStorage.setItem(LS.mode,m)}catch(e){}}
-var modeBtns=document.querySelectorAll('#modes button');
+var modeBtns=document.querySelectorAll('#modes button[data-mode]');
 function paintModes(){modeBtns.forEach(function(b){b.classList.toggle('on',b.dataset.mode===getMode())})}
 modeBtns.forEach(function(b){b.addEventListener('click',function(){setMode(b.dataset.mode);paintModes()})});
 paintModes();
+/* v7.3: очистка истории чата */
+$('#clrChat').onclick=function(){
+ if(!confirm('Очистить историю чата?'))return;
+ try{localStorage.removeItem(LS.chat)}catch(e){}
+ feed.innerHTML='';
+ addMsg(greeting(),'bot',null,true);
+};
 
 /* attachments */
 $('#attach').onclick=function(){$('#filePick').click()};
@@ -620,6 +651,7 @@ function renderAttach(){
 /* send */
 send.onclick=function(){
  if(busy)return;var q=inp.value.trim();if(!q&&!attachments.length)return;
+ lastQ=q;lastFiles=attachments.slice();
  inp.value='';inp.style.height='auto';
  addMsg(q||'(файлы)','user',attachments);
  callMeta(q,attachments.slice());
@@ -664,10 +696,11 @@ function drawReq(q){
 }
 function genImage(q){
  var p=(q||'').replace(/^(пожалуйста|нарисуй|нарисуйте|сгенерируй|сделай)\s*/i,'').trim()||'beautiful abstract art';
+ histPush('user',q||'(картинка)',[]);
  var d=document.createElement('div');d.className='msg bot';d.textContent='🎨 Генерирую картинку по запросу «'+p+'»…';
  botWrap().appendChild(d);scrollToBottom();
  var img=new Image();img.className='genimg';img.alt=p;
- img.onload=function(){d.textContent='Вот картинка по запросу «'+p+'»: ';d.appendChild(img);scrollToBottom()};
+ img.onload=function(){d.textContent='Вот картинка по запросу «'+p+'»: ';histPush('bot','🎨 Картинка: '+p,[]);d.appendChild(img);scrollToBottom()};
  img.onerror=function(){d.textContent='⚠️ Не удалось сгенерировать картинку. Попробуй переформулировать запрос.'};
  img.src='https://image.pollinations.ai/prompt/'+encodeURIComponent(p)+'?width=1024&height=1024&nologo=true&seed='+Math.floor(Math.random()*1e6);
 }
@@ -746,6 +779,7 @@ function askPollinations(prompt){
 /* главный вызов: с ключом — ModelScope/Claude, без ключа — бесплатная мощная цепочка */
 function callMeta(q,files){
  busy=true;send.disabled=true;thinking(true);
+ lastQ=q||lastQ;lastFiles=files&&files.length?files:lastFiles;
  /* запрос картинки — генерируем сразу, без текстовой модели */
  if(q&&drawReq(q)&&!files.length){
   thinking(false);busy=false;send.disabled=false;
@@ -760,7 +794,7 @@ function callMeta(q,files){
    thinking(false);addRich(res.text,res.engine);
   }).catch(function(){
    thinking(false);
-   addMsg('Все бесплатные модели сейчас перегружены 😔 Попробуй ещё раз через минуту — я подключаюсь к 8 моделям через 4 разных канала, обычно помогает повтор. Если хочется максимальной стабильности, вставь API-ключ в ⚙️ настройках.','bot');
+   showErr('Все бесплатные модели сейчас перегружены 😔 Нажми «🔁 Повторить» — я подключаюсь к 8 моделям через 4 разных канала, обычно помогает повтор. Если хочется максимальной стабильности, вставь API-ключ в ⚙️ настройках.');
   }).finally(function(){busy=false;send.disabled=false;thinking(false)});
   return;
  }
@@ -802,9 +836,9 @@ function callMeta(q,files){
  })
  .catch(function(e){
   thinking(false);
-  var m='Нет связи с '+getName()+' 😔 Проверь ключ в ⚙️ настройках и попробуй снова. (А без ключа я тоже работаю — можешь его просто стереть!)';
+  var m='Нет связи с '+getName()+' 😔 Проверь ключ в ⚙️ настройках и нажми «🔁 Повторить». (А без ключа я тоже работаю — можешь его просто стереть!)';
   if(e&&e.message)m+=' ('+e.message+')';
-  addMsg(m,'bot');
+  showErr(m);
  })
  .finally(function(){if(timer)clearTimeout(timer);busy=false;send.disabled=false;thinking(false)});
 }
@@ -812,7 +846,20 @@ function callMeta(q,files){
 /* init */
 applyProfile();
 renderSkills();
-addMsg('Привет! Я '+getName()+' v7.2 🤖\n\nЧто нового:\n• 🛡 Надёжность: теперь 8 бесплатных моделей через 4 разных канала подключения — стало заметно меньше ошибок «модели заняты»\n• 💬 Режимы «Обычный / Эксперт / Кодер» — кнопки над полем ввода\n• 🎨 Генерация картинок — «нарисуй кота в космосе» прямо в чате\n• 🎤 Голосовой ввод — нажми 🎤 и говори\n• 🔊 Озвучка ответов — кнопка «Озвучить» под ответом\n• «Сделай сайт про кофе» — пришлю готовый HTML с кнопками «👁 Открыть сайт» и «⬇ Скачать»\n• 📎 — прикрепи файл, и я его прочитаю\n\nВсё работает БЕЗ ключей, а меня можно переименовать и дать мне фото (☰ → «✏️ Изменить профиль»).','bot');
+/* v7.3: восстанавливаем историю чата, иначе показываем приветствие */
+var hist=histLoad();
+if(hist.length){
+ hist.forEach(function(m){
+  var files=(m.f||[]).map(function(n){return {name:n}});
+  if(m.r==='bot'){var d=document.createElement('div');d.className='msg bot';d.textContent=m.t;
+   (files).forEach(function(f){var c=document.createElement('span');c.className='filechip';c.textContent='📄 '+f.name;d.appendChild(document.createTextNode(' '));d.appendChild(c)});
+   botWrap().appendChild(d)}
+  else addMsg(m.t,'user',files,true);
+ });
+ scrollToBottom();
+}else{
+ addMsg(greeting(),'bot',null,true);
+}
 })();
 </script>
 </body>
