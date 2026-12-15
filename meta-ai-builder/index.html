@@ -6,6 +6,10 @@
 <title>Мета — сайты, файлы, ответы на всё</title>
 <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
+<meta name="theme-color" content="#050f09">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Мета">
 <link rel="icon" type="image/jpeg" href="https://res.cloudinary.com/fetch-ai/image/upload/v1797000331/68a0290d-8710-431f-ad1c-e5e5bcf46fb5.jpg">
 <link rel="apple-touch-icon" href="https://res.cloudinary.com/fetch-ai/image/upload/v1797000331/68a0290d-8710-431f-ad1c-e5e5bcf46fb5.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -107,6 +111,7 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
 #thinking{display:none;align-items:center;gap:10px;margin:0 0 12px;padding:10px 14px;max-width:60%;
  background:var(--panel);border:1px solid var(--border);border-radius:16px;color:var(--muted);font-size:13px}
 #thinking.on{display:flex}
+#thinkTimer{font-family:var(--mono);font-size:11px;opacity:.75;white-space:nowrap}
 .orbit{position:relative;width:18px;height:18px;flex:0 0 auto}
 .orbit i{position:absolute;inset:0;border-radius:50%;border:2px solid transparent;border-top-color:var(--green);animation:spin 1s linear infinite}
 .orbit i:nth-child(2){inset:4px;border-top-color:var(--green2);animation-duration:1.4s;animation-direction:reverse}
@@ -240,7 +245,7 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
  <button id="burger" aria-label="Меню">☰</button>
  <span class="avatar" aria-hidden="true"><img id="avaImg" src="https://res.cloudinary.com/fetch-ai/image/upload/v1797000331/68a0290d-8710-431f-ad1c-e5e5bcf46fb5.jpg" alt="Мета"></span>
  <span class="logo" id="logoText">Мета</span>
- <span class="vbadge">v7.3</span>
+ <span class="vbadge">v7.4</span>
  <span class="tag">— мощный ИИ, работает без ключей</span>
  <button id="gear" aria-label="Настройки">⚙️</button>
 </header>
@@ -250,7 +255,7 @@ main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex}
  <section id="chatView" class="view active">
   <div id="chatScroll">
    <div id="feed"></div>
-   <div id="thinking"><span class="mini"><img id="thinkImg" src="https://res.cloudinary.com/fetch-ai/image/upload/v1797000331/68a0290d-8710-431f-ad1c-e5e5bcf46fb5.jpg" alt=""></span><div class="orbit"><i></i><i></i></div><span id="thinkLabel">Мета думает…</span></div>
+   <div id="thinking"><span class="mini"><img id="thinkImg" src="https://res.cloudinary.com/fetch-ai/image/upload/v1797000331/68a0290d-8710-431f-ad1c-e5e5bcf46fb5.jpg" alt=""></span><div class="orbit"><i></i><i></i></div><span id="thinkLabel">Мета думает…</span><span id="thinkTimer"></span></div>
   </div>
   <div id="composer">
    <div id="modes">
@@ -328,7 +333,7 @@ var DEFAULT_MODEL='deepseek-ai/DeepSeek-V3.2';
 var ANTHROPIC_EP='https://api.anthropic.com/v1/messages';
 /* v7.2: бесплатный канал без ключей — цепочка из 8 моделей от сильной к быстрой (защита от «все модели заняты») */
 var POLL_MODELS=['openai-large','openai-reasoning','openai','mistral','deepseek','llama','openai-fast','qwen-coder'];
-var GREET='Привет! Я '+null+' v7.3 🤖\n\nЧто нового:\n• 💾 История чата сохраняется — перезагрузи страницу, переписка на месте; «🗑 Очистить чат» стирает её\n• 🔁 Кнопка «Повторить» при ошибке — один тап, и запрос уходит заново\n• 🛡 8 бесплатных моделей через 4 канала подключения\n• 💬 Режимы «Обычный / Эксперт / Кодер»\n• 🎨 Генерация картинок, 🎤 голосовой ввод, 🔊 озвучка ответов\n• «Сделай сайт про кофе» — пришлю готовый HTML с «👁 Открыть сайт» и «⬇ Скачать»\n• 📎 — прикрепи файл, и я его прочитаю\n\nВсё работает БЕЗ ключей, а меня можно переименовать и дать мне фото (☰ → «✏️ Изменить профиль»).';
+var GREET='Привет! Я '+null+' v7.4 🤖\n\nЧто нового:\n• 📲 PWA: «Мета» ставится на телефон как приложение с иконкой (в Chrome: меню → «Установить приложение»; на iPhone: «Поделиться» → «На экран «Домой»»)\n• 🔁 Автоповтор: если все модели перегружены, я сам повторю запрос через 30 секунд — и только потом покажу кнопку «Повторить»\n• ⏱ Таймер «думает…» — видно, сколько секунд идёт запрос и какая модель подключена\n• 💾 История чата сохраняется, «🗑 Очистить чат» стирает её\n• 💬 Режимы «Обычный / Эксперт / Кодер»\n• 🎨 Генерация картинок, 🎤 голосовой ввод, 🔊 озвучка ответов\n• 📎 — прикрепи файл, и я его прочитаю\n\nВсё работает БЕЗ ключей, а меня можно переименовать и дать мне фото (☰ → «✏️ Изменить профиль»).';
 
 /* stars */
 (function(){var s=$('#stars');for(var i=0;i<50;i++){var d=document.createElement('span');
@@ -489,7 +494,7 @@ $('#mOk').onclick=function(){
 function getAI(){try{return JSON.parse(localStorage.getItem(LS.ai))||{}}catch(e){return{}}}
 $('#gear').onclick=function(){
  var c=getAI();pendingAva=null;
- openModal('Настройки (v7.3)',profileFields().concat([
+ openModal('Настройки (v7.4)',profileFields().concat([
   {id:'endpoint',label:'Endpoint (необязательно). ModelScope: '+DEFAULT_EP+' | Claude: '+ANTHROPIC_EP,ph:c.endpoint||''},
   {id:'model',label:'Модель (необязательно). Для Opus: claude-opus-4-5 | для ModelScope: deepseek-ai/DeepSeek-V3.2',ph:c.model||''},
   {id:'key',label:'API-ключ (необязательно!) — БЕЗ ключа уже работает на бесплатных моделях',ph:'sk-…'}
@@ -607,7 +612,18 @@ function addRich(t,engine){
  botWrap().appendChild(d);scrollToBottom();
 }
 function scrollToBottom(){scroll.scrollTop=scroll.scrollHeight}
-function thinking(on){$('#thinking').classList.toggle('on',on)}
+/* v7.4: индикатор «думает» с таймером */
+var tInt=null;
+function thinking(on){
+ $('#thinking').classList.toggle('on',on);
+ var tEl=$('#thinkTimer');
+ if(on){
+  var t0=Date.now();
+  tEl.textContent='· 0 сек';
+  if(tInt)clearInterval(tInt);
+  tInt=setInterval(function(){tEl.textContent='· '+Math.floor((Date.now()-t0)/1000)+' сек'},1000);
+ }else if(tInt){clearInterval(tInt);tInt=null;tEl.textContent=''}
+}
 
 /* ---------- режимы (Обычный/Эксперт/Кодер) ---------- */
 function getMode(){try{return localStorage.getItem(LS.mode)||'normal'}catch(e){return 'normal'}}
@@ -775,6 +791,16 @@ function askPollinations(prompt){
  }
  return next();
 }
+/* v7.4: автоповтор при перегрузке — 1 повтор с паузой 30 сек перед показом «🔁 Повторить» */
+function askWithRetry(prompt,attempt){
+ return askPollinations(prompt).catch(function(){
+  if(attempt<1){
+   $('#thinkLabel').textContent=getName()+' перегружен — повторяю через 30 секунд…';
+   return new Promise(function(res){setTimeout(res,30000)}).then(function(){return askWithRetry(prompt,attempt+1)});
+  }
+  throw new Error('all_failed');
+ });
+}
 
 /* главный вызов: с ключом — ModelScope/Claude, без ключа — бесплатная мощная цепочка */
 function callMeta(q,files){
@@ -790,11 +816,11 @@ function callMeta(q,files){
  if(!cfg.key){
   /* БЕЗ КЛЮЧА: бесплатная много-модельная цепочка (Нейро v3 engine) */
   var prompt=sys+'\n\n'+usr;
-  askPollinations(prompt).then(function(res){
+  askWithRetry(prompt,0).then(function(res){
    thinking(false);addRich(res.text,res.engine);
   }).catch(function(){
    thinking(false);
-   showErr('Все бесплатные модели сейчас перегружены 😔 Нажми «🔁 Повторить» — я подключаюсь к 8 моделям через 4 разных канала, обычно помогает повтор. Если хочется максимальной стабильности, вставь API-ключ в ⚙️ настройках.');
+   showErr('Все бесплатные модели сейчас перегружены 😔 Я уже повторял сам через 30 секунд, но не помогло. Нажми «🔁 Повторить» — я подключаюсь к 8 моделям через 4 разных канала, обычно помогает повтор. Если хочется максимальной стабильности, вставь API-ключ в ⚙️ настройках.');
   }).finally(function(){busy=false;send.disabled=false;thinking(false)});
   return;
  }
@@ -842,6 +868,20 @@ function callMeta(q,files){
  })
  .finally(function(){if(timer)clearTimeout(timer);busy=false;send.disabled=false;thinking(false)});
 }
+
+/* ---------- v7.4: PWA-манифест (установка на телефон как приложения) ---------- */
+(function(){
+ try{
+  var m={name:(getProfile().name||'Мета')+' — ИИ-помощник',short_name:getProfile().name||'Мета',
+   description:'Мощный ИИ: сайты, файлы, картинки, ответы на всё — без ключей',
+   start_url:'./',scope:'./',display:'standalone',orientation:'portrait',
+   background_color:'#050f09',theme_color:'#050f09',lang:'ru',
+   icons:[{src:AVA,sizes:'512x512',type:'image/jpeg',purpose:'any maskable'}]};
+  var b=new Blob([JSON.stringify(m)],{type:'application/manifest+json'});
+  var l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(b);
+  document.head.appendChild(l);
+ }catch(e){}
+})();
 
 /* init */
 applyProfile();
