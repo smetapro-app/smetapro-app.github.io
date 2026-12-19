@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BinoDex Robot — своя нейросеть, бэктест и paper trading</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#0E1220;--panel:#161B2E;--panel2:#1C2238;--line:#2A3150;
+  --text:#E9EBF5;--muted:#8B93B5;--amber:#F0B24A;--amber-dim:#F0B24A33;
+  --up:#5FD39C;--down:#E4657A;--tie:#8B93B5;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+a:focus-visible,button:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+.mono{font-family:'JetBrains Mono',monospace}
+header{padding:64px 0 48px;overflow:hidden}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);border:1px solid var(--amber-dim);background:var(--amber-dim);border-radius:999px;padding:6px 14px;margin-bottom:26px}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--amber)}
+h1{font-family:'Unbounded',sans-serif;font-weight:700;font-size:clamp(28px,5.2vw,50px);line-height:1.12;max-width:820px}
+h1 .amber{color:var(--amber)}
+.lede{color:var(--muted);font-size:17px;max-width:640px;margin:20px 0 30px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:15px;padding:12px 22px;border-radius:10px;border:1px solid var(--line);color:var(--text);background:none;cursor:pointer;min-height:44px;font-family:inherit;text-decoration:none;transition:border-color .2s,background .2s}
+.btn:hover{border-color:var(--amber);background:var(--panel)}
+.btn.primary{background:var(--amber);color:#141414;border-color:var(--amber)}
+.btn.primary:hover{background:#f6c069}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+section{padding:56px 0}
+.sec-num{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--amber);letter-spacing:.14em;margin-bottom:10px;display:block}
+h2{font-family:'Unbounded',sans-serif;font-weight:500;font-size:clamp(21px,3.2vw,30px);line-height:1.2}
+.sec-sub{color:var(--muted);margin-top:10px;max-width:640px}
+.sec-head{margin-bottom:32px}
+
+.term{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.term-bar{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.term-bar .dot{width:10px;height:10px;border-radius:50%}
+.term-bar .title{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--muted);letter-spacing:.06em}
+.term-bar .live{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--up);display:flex;align-items:center;gap:6px}
+.term-bar .live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--up);animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.term-bar .live::before{animation:none}html{scroll-behavior:auto}}
+.term-body{display:grid;grid-template-columns:1fr 300px}
+@media(max-width:860px){.term-body{grid-template-columns:1fr}}
+.chart-col{padding:18px}
+canvas{width:100%;display:block;border-radius:8px}
+.side{border-left:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:14px}
+@media(max-width:860px){.side{border-left:none;border-top:1px solid var(--line)}}
+.sig{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center}
+.sig .label{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.sig .verdict{font-family:'Unbounded',sans-serif;font-size:26px;font-weight:700;margin:6px 0 2px}
+.verdict.up{color:var(--up)}.verdict.down{color:var(--down)}.verdict.tie{color:var(--tie)}.verdict.idle{color:var(--muted);font-size:18px}
+.sig .conf{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--muted)}
+.bars{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.bar-row{display:grid;grid-template-columns:44px 1fr 42px;gap:8px;align-items:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;transition:width .3s}
+.bar-row.up i{background:var(--up)}.bar-row.down i{background:var(--down)}.bar-row.tie i{background:var(--tie)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat .k{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.stat .v{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:600;margin-top:2px}
+.controls{display:flex;flex-direction:column;gap:8px}
+.journal{font-family:'JetBrains Mono',monospace;font-size:11.5px;max-height:150px;overflow-y:auto;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+.journal div{padding:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.journal .win{color:var(--up)}.journal .loss{color:var(--down)}.journal .stopped{color:var(--amber)}
+.note{font-size:12.5px;color:var(--muted);margin-top:14px}
+.note b{color:var(--amber)}
+
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card h3{font-size:15.5px;font-weight:600;margin-bottom:6px}
+.card p{font-size:13.5px;color:var(--muted)}
+.card .tag{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--amber);display:block;margin-bottom:8px;letter-spacing:.08em}
+.steps{display:flex;flex-direction:column}
+.step{display:grid;grid-template-columns:56px 1fr;gap:18px;padding:20px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:none}
+.step .n{font-family:'Unbounded',sans-serif;font-size:20px;color:var(--amber);opacity:.85}
+.step h3{font-size:15.5px;margin-bottom:4px}
+.step p{color:var(--muted);font-size:13.5px}
+.step .cmd{font-family:'JetBrains Mono',monospace;font-size:12px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin-top:8px;color:#C7CFEE;overflow-x:auto;white-space:pre}
+.truth{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.truth table{width:100%;border-collapse:collapse;font-size:13.5px}
+.truth th{text-align:left;font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:13px 16px;border-bottom:1px solid var(--line)}
+.truth td{padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+.truth tr:last-child td{border-bottom:none}
+.truth td:first-child{font-weight:600;white-space:nowrap}
+.pill{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:11px;padding:3px 10px;border-radius:999px;border:1px solid var(--line)}
+.pill.on{color:var(--up);border-color:#5FD39C44;background:#5FD39C15}
+.pill.off{color:var(--down);border-color:#E4657A44;background:#E4657A15}
+.why{color:var(--muted);font-size:12.5px}
+.warn{border-left:3px solid var(--amber);background:var(--panel);border-radius:0 14px 14px 0;padding:20px 24px;font-size:14.5px}
+.warn b{color:var(--amber)}
+.warn p+p{margin-top:8px;color:var(--muted);font-size:13.5px}
+footer{border-top:1px solid var(--line);padding:36px 0 52px;color:var(--muted);font-size:13px}
+.foot-grid{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer .mono{color:var(--amber)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <span class="eyebrow">MVP · GRU · PyTorch · paper trading</span>
+    <h1>Робот, который <span class="amber">предсказывает</span> — а не притворяется</h1>
+    <p class="lede">BinoDex Robot — не сторонняя стратегия и не «ИИ» на случайных числах. Внутри — рекуррентная нейросеть GRU на PyTorch, честное разделение train / validation / test по времени, расчёт ожидаемой выплаты и жёсткие ограничения риска. Ниже — живое демо его логики прямо в браузере.</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="#demo">Запустить демо</a>
+      <a class="btn" href="#features">Что внутри</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="demo">
+    <div class="sec-head">
+      <span class="sec-num">00</span>
+      <h2>Живое демо в браузере</h2>
+      <p class="sec-sub">Робот идёт по свечам вперёд по времени, как в paper-replay: сигнал даётся только по закрытой свече, вход — по её закрытию, ничья возвращает ставку.</p>
+    </div>
+    <div class="term">
+      <div class="term-bar">
+        <span class="dot" style="background:var(--down)"></span>
+        <span class="dot" style="background:var(--amber)"></span>
+        <span class="dot" style="background:var(--up)"></span>
+        <span class="title">binodex_robot — paper replay · payout 0.80 · stake 10</span>
+        <span class="live">LIVE</span>
+      </div>
+      <div class="term-body">
+        <div class="chart-col">
+          <canvas id="chart" width="760" height="300" aria-label="График свечей"></canvas>
+          <p class="note"><b>Это браузерная демонстрация</b> решения-конвейера (признаки → вероятность → порог входа → риск-лимиты), а не обученная GRU: настоящая модель живёт в <span class="mono">binodex_robot.py</span>. Здесь синтетический рынок, поэтому результат ничего не говорит о прибыльности — только показывает, как робот принимает решения.</p>
+        </div>
+        <aside class="side">
+          <div class="sig">
+            <div class="label">Сигнал по свече</div>
+            <div class="verdict idle" id="verdict">ожидание…</div>
+            <div class="conf" id="conf">—</div>
+            <div class="bars">
+              <div class="bar-row up"><span>UP</span><div class="bar"><i id="bUp" style="width:0%"></i></div><span id="tUp">—</span></div>
+              <div class="bar-row down"><span>DOWN</span><div class="bar"><i id="bDown" style="width:0%"></i></div><span id="tDown">—</span></div>
+              <div class="bar-row tie"><span>TIE</span><div class="bar"><i id="bTie" style="width:0%"></i></div><span id="tTie">—</span></div>
+            </div>
+          </div>
+          <div class="stats">
+            <div class="stat"><div class="k">Баланс</div><div class="v" id="sBal">1000</div></div>
+            <div class="stat"><div class="k">Сделок</div><div class="v" id="sTrades">0</div></div>
+            <div class="stat"><div class="k">P/L</div><div class="v" id="sPl">0</div></div>
+            <div class="stat"><div class="k">Win rate</div><div class="v" id="sWr">—</div></div>
+          </div>
+          <div class="controls">
+            <button class="btn primary" id="btnAuto">▶ Запустить робота</button>
+            <button class="btn" id="btnStep">Следующая свеча</button>
+            <button class="btn" id="btnReset">Сброс</button>
+          </div>
+          <div class="journal" id="journal"><div>Журнал сделок пуст.</div></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="sec-head">
+      <span class="sec-num">01</span>
+      <h2>Что уже работает</h2>
+      <p class="sec-sub">Полный конвейер: от истории свечей BinoDex до журнала каждой сделки и локального API сигналов.</p>
+    </div>
+    <div class="grid">
+      <div class="card"><span class="tag">DATA</span><h3>Приём истории свечей</h3><p>CSV или JSON: timestamp, open, high, low, close, volume. Поддерживаются ISO-время и Unix.</p></div>
+      <div class="card"><span class="tag">FEATURES</span><h3>22 причинных признака</h3><p>Строка t не использует данные после свечи t. Никакой утечки будущего в признаки.</p></div>
+      <div class="card"><span class="tag">MODEL</span><h3>Нейросеть GRU</h3><p>PyTorch, три класса: DOWN, TIE, UP. Ранняя остановка по validation loss.</p></div>
+      <div class="card"><span class="tag">HONESTY</span><h3>Разделение по времени</h3><p>Scaler обучается только на train. Разрыв между выборками не даёт меткам пересекаться.</p></div>
+      <div class="card"><span class="tag">SIM</span><h3>Симуляция контрактов</h3><p>«Выше/Ниже» с выплатой payout, возвратом при ничьей, без наложения сделок.</p></div>
+      <div class="card"><span class="tag">RISK</span><h3>Ограничения риска</h3><p>Дневной стоп по убытку, лимит сделок в день, остановка после серии убытков.</p></div>
+      <div class="card"><span class="tag">REPLAY</span><h3>Forward paper-replay</h3><p>Идёт по истории вперёд по времени — только те решения, что были доступны на каждом шаге.</p></div>
+      <div class="card"><span class="tag">API</span><h3>Сигнал и HTTP API</h3><p>Сигнал по последней закрытой свече и локальный endpoint POST /signal.</p></div>
+    </div>
+  </section>
+
+  <section id="pipeline">
+    <div class="sec-head">
+      <span class="sec-num">02</span>
+      <h2>Четыре шага от данных до решения</h2>
+      <p class="sec-sub">Синтетический рынок проверяет код, а не прибыльность.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="n">01</div><div><h3>Сгенерировать тестовый рынок</h3><div class="cmd">python binodex_robot.py make-demo --output demo_synthetic.csv --rows 20000</div></div></div>
+      <div class="step"><div class="n">02</div><div><h3>Обучить модель на реальных свечах</h3><p>Для 1-минутных свечей и экспирации 5 минут — horizon 5.</p><div class="cmd">python binodex_robot.py train --data data/btc_otc_1m.csv --model artifacts/btc_otc_1m_h5.pt --seq-len 60 --horizon 5 --epochs 40</div></div></div>
+      <div class="step"><div class="n">03</div><div><h3>Прогнать бэктест с риск-лимитами</h3><p>Выплата 0.80: за ставку 10 выигрыш приносит 8 чистыми.</p><div class="cmd">python binodex_robot.py backtest --data data/btc_otc_1m.csv --model artifacts/btc_otc_1m_h5.pt --payout 0.80 --min-ev 0.01 --risk-percent 1</div></div></div>
+      <div class="step"><div class="n">04</div><div><h3>Paper-replay на новых данных</h3><p>Новые строки дописываются в конец CSV — старые не меняются. Перезаписанная история остановит запуск.</p><div class="cmd">python binodex_robot.py paper --data data/btc_otc_1m_with_new.csv --model artifacts/btc_otc_1m_h5.pt --start-time 2027-01-15T00:00:00Z --payout 0.80</div></div></div>
+    </div>
+  </section>
+
+  <section id="truth">
+    <div class="sec-head">
+      <span class="sec-num">03</span>
+      <h2>Что подключено, а что — намеренно нет</h2>
+      <p class="sec-sub">Никаких выдуманных endpoint'ов и обхода авторизации. Live-этап — только через официальный API BinoDex.</p>
+    </div>
+    <div class="truth">
+      <table>
+        <tr><th>Возможность</th><th>Статус</th><th>Почему</th></tr>
+        <tr><td>Обучение, бэктест, paper-replay</td><td><span class="pill on">работает</span></td><td class="why">На записанной истории с виртуальным балансом.</td></tr>
+        <tr><td>Сигнал и POST /signal</td><td><span class="pill on">работает</span></td><td class="why">Только выдаёт сигнал — ничего не покупает.</td></tr>
+        <tr><td>Отправка заявок на BinoDex</td><td><span class="pill off">не подключено</span></td><td class="why">Публичной официальной документации API BinoDex нет — выдумывать endpoint'ы нельзя.</td></tr>
+        <tr><td>Приём пароля</td><td><span class="pill off">не подключено</span></td><td class="why">Программа нигде и никуда не принимает пароль.</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section id="honesty">
+    <div class="sec-head">
+      <span class="sec-num">04</span>
+      <h2>Как читать метрики честно</h2>
+    </div>
+    <div class="warn">
+      <p><b>Красивый accuracy не обещает прибыльности.</b> AUC ≈ 0.5 на «вверх против вниз» — серьёзное предупреждение, а не приговор. Для бинарного контракта важны не средние метрики, а распределение ставок, выплата и цена ошибки.</p>
+      <p>Не подбирайте сотни параметров по одному и тому же test — так модель настроится на прошлое. После изменения архитектуры нужна новая нетронутая история. И: при trades = 0 процент доходности неинтерпретируем — нужны сотни–тысячи сделок на разных периодах.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <span>BinoDex Robot MVP — своя нейросеть, бэктест и paper trading</span>
+    <span class="mono">paper ≠ live · риск-лимиты включены</span>
+  </div>
+</footer>
+
+<script>
+const PAYOUT=0.80, STAKE=10, START_BAL=1000,
+      MIN_CONF=0.58, MIN_EV=0.01, MAX_TRADES=10, MAX_LOSSES_STREAK=5, DAILY_STOP_PCT=0.03;
+let candles=[], bal=START_BAL, trades=0, wins=0, pl=0, streak=0,
+    openTrade=null, running=false, timer=null, stopped=false;
+
+function rnd(a,b){return a+Math.random()*(b-a)}
+function genCandle(prev){
+  const drift=(Math.random()-0.5)*1.6 + Math.sin(candles.length/17)*0.9;
+  const o=prev?prev.c:100, c=Math.max(1,o+drift+rnd(-.6,.6));
+  const h=Math.max(o,c)+rnd(0,.8), l=Math.min(o,c)-rnd(0,.8);
+  return {o,h,l,c,v:Math.round(rnd(500,2500))};
+}
+function seed(){candles=[];for(let i=0;i<40;i++)candles.push(genCandle(candles[i-1]))}
+
+function ema(arr,n){const k=2/(n+1);let e=arr[0];for(let i=1;i<arr.length;i++)e=arr[i]*k+e*(1-k);return e}
+function decide(){
+  if(candles.length<30)return null;
+  const cl=candles.map(x=>x.c);
+  const fast=ema(cl.slice(-12),4), slow=ema(cl.slice(-30),12);
+  const last=cl[cl.length-1];
+  const mom=(last-cl[cl.length-6])/last*100;
+  const raw=1.3*(fast-slow)/last*100 + 0.8*mom;
+  const s=Math.tanh(raw/1.2);
+  let pUp=1/(1+Math.exp(-2.4*s));
+  let pTie=0.06+0.10*Math.exp(-Math.abs(s)*3);
+  let pDown=1-pUp-pTie;
+  if(pDown<0){pUp+=pDown;pDown=0}
+  const sum=pUp+pDown+pTie;
+  pUp/=sum;pDown/=sum;pTie/=sum;
+  return {pUp,pDown,pTie};
+}
+function settleOpen(){
+  if(!openTrade)return;
+  const t=openTrade, cur=candles[candles.length-1].c;
+  if(cur===t.entry)return;
+  const win=t.dir==='UP'?cur>t.entry:cur<t.entry;
+  closeTrade(win);
+}
+function closeTrade(win){
+  const t=openTrade;openTrade=null;
+  trades++;
+  if(win){bal+=STAKE*PAYOUT;pl+=STAKE*PAYOUT;wins++;streak=0}
+  else{bal-=STAKE;pl-=STAKE;streak++}
+  journal(`${win?'WIN ':'LOSS'} ${t.dir} @ ${t.entry.toFixed(2)} → ${candles[candles.length-1].c.toFixed(2)} ${win?'+'+STAKE*PAYOUT:'-'+STAKE}`);
+  updateStats();
+  if(streak>=MAX_LOSSES_STREAK){stopRobot('стоп: серия убытков '+streak)}
+  else if(-pl>=START_BAL*DAILY_STOP_PCT){stopRobot('стоп: дневной лимит убытка')}
+  else if(trades>=MAX_TRADES){stopRobot('стоп: лимит сделок в день')}
+}
+function tryEnter(){
+  if(openTrade||stopped)return;
+  const d=decide();if(!d)return;
+  const dir=d.pUp>=d.pDown?'UP':'DOWN';
+  const conf=dir==='UP'?d.pUp:d.pDown;
+  const ev=conf*PAYOUT-(1-conf);
+  if(conf<MIN_CONF||ev<MIN_EV)return;
+  const stake=Math.min(STAKE,bal);
+  if(stake<1)return;
+  openTrade={dir,entry:candles[candles.length-1].c,conf};
+  showSignal(d,dir,conf,ev,true);
+  journal('ВХОД '+dir+' @ '+openTrade.entry.toFixed(2)+' conf '+(conf*100).toFixed(1)+'%');
+}
+function step(){
+  if(stopped)return;
+  candles.push(genCandle(candles[candles.length-1]));
+  if(candles.length>120)candles.shift();
+  settleOpen();
+  if(!openTrade)tryEnter();
+  if(!openTrade){const d=decide();if(d)showSignal(d,null)}
+  draw();updateStats();
+}
+function showSignal(d,dir,conf,ev){
+  const set=(id,v)=>{document.getElementById(id).style.width=(v*100).toFixed(0)+'%';document.getElementById(id.replace('b','t')).textContent=(v*100).toFixed(0)+'%'};
+  set('bUp',d.pUp);set('bDown',d.pDown);set('bTie',d.pTie);
+  const v=document.getElementById('verdict'), c=document.getElementById('conf');
+  if(dir){
+    v.className='verdict '+(dir==='UP'?'up':'down');v.textContent=dir;
+    c.textContent='conf '+(conf*100).toFixed(1)+'% · EV '+(ev>=0?'+':'')+(ev*100).toFixed(1)+'%';
+  }else{
+    v.className='verdict idle';v.textContent='нет входа';
+    c.textContent='пороги min-conf '+(MIN_CONF*100)+'% / min-ev '+(MIN_EV*100)+'%';
+  }
+}
+function journal(line){
+  const j=document.getElementById('journal');
+  if(j.dataset.clean!=='1'){j.innerHTML='';j.dataset.clean='1'}
+  const d=document.createElement('div');d.textContent=line;
+  if(line.startsWith('WIN'))d.className='win';else if(line.startsWith('LOSS'))d.className='loss';
+  else if(line.startsWith('стоп'))d.className='stopped';
+  j.prepend(d);
+}
+function updateStats(){
+  document.getElementById('sBal').textContent=bal.toFixed(0);
+  document.getElementById('sTrades').textContent=trades;
+  const p=document.getElementById('sPl');p.textContent=(pl>=0?'+':'')+pl.toFixed(0);p.style.color=pl>=0?'var(--up)':'var(--down)';
+  document.getElementById('sWr').textContent=trades?Math.round(wins/trades*100)+'%':'—';
+}
+function draw(){
+  const cv=document.getElementById('chart'), ctx=cv.getContext('2d');
+  const W=cv.width,H=cv.height,pad=10;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#121729';ctx.fillRect(0,0,W,H);
+  const n=candles.length, cw=(W-pad*2)/n;
+  const lo=Math.min(...candles.map(c=>c.l)), hi=Math.max(...candles.map(c=>c.h));
+  const y=v=>H-pad-(v-lo)/(hi-lo||1)*(H-pad*2);
+  candles.forEach((c,i)=>{
+    const x=pad+i*cw+cw/2, up=c.c>=c.o;
+    ctx.strokeStyle=ctx.fillStyle=up?'#5FD39C':'#E4657A';
+    ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x,y(c.h));ctx.lineTo(x,y(c.l));ctx.stroke();
+    const bw=Math.max(2,cw*0.55);
+    ctx.fillRect(x-bw/2,Math.min(y(c.o),y(c.c)),bw,Math.max(1.5,Math.abs(y(c.o)-y(c.c))));
+  });
+  if(openTrade){
+    const ey=y(openTrade.entry);
+    ctx.strokeStyle='#F0B24A';ctx.setLineDash([5,4]);ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(pad,ey);ctx.lineTo(W-pad,ey);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#F0B24A';ctx.font='11px JetBrains Mono';
+    ctx.fillText(openTrade.dir+' @ '+openTrade.entry.toFixed(2),pad+4,ey-5);
+  }
+}
+const btnA=document.getElementById('btnAuto'),btnS=document.getElementById('btnStep'),btnR=document.getElementById('btnReset');
+function stopRobot(reason){
+  stopped=true;running=false;clearInterval(timer);
+  btnA.disabled=false;btnA.textContent='▶ Запустить робота';
+  if(reason){journal('стоп — '+reason)}
+  document.getElementById('verdict').textContent='остановлен';
+  document.getElementById('verdict').className='verdict idle';
+}
+function toggleRun(){
+  if(stopped){reset();return}
+  running=!running;
+  btnA.textContent=running?'⏸ Пауза':'▶ Запустить робота';
+  if(running)timer=setInterval(step,450);else clearInterval(timer);
+}
+function reset(){
+  clearInterval(timer);running=false;stopped=false;openTrade=null;
+  bal=START_BAL;trades=0;wins=0;pl=0;streak=0;
+  seed();draw();updateStats();
+  btnA.disabled=false;btnA.textContent='▶ Запустить робота';
+  const j=document.getElementById('journal');j.innerHTML='<div>Журнал сделок пуст.</div>';j.dataset.clean='';
+  document.getElementById('verdict').className='verdict idle';
+  document.getElementById('verdict').textContent='ожидание…';
+  document.getElementById('conf').textContent='—';
+  ['bUp','bDown','bTie'].forEach(i=>{document.getElementById(i).style.width='0%';document.getElementById(i.replace('b','t')).textContent='—'});
+}
+btnA.onclick=toggleRun;
+btnS.onclick=()=>{if(!running&&!stopped)step()};
+btnR.onclick=reset;
+reset();
+</script>
+</body>
+</html>
